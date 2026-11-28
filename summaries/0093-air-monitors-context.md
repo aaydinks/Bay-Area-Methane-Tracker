@@ -1,6 +1,6 @@
 # PR #93: The air near each landfill, from EPA's monitors
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/93)
+**Status:** merged 2026-11-28 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/93)
 
 ## In one sentence
 
