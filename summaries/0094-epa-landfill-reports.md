@@ -1,6 +1,6 @@
 # PR #94: Dated leak records, from the reports landfills already file with EPA
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/94)
+**Status:** merged 2026-12-01 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/94)
 
 ## In one sentence
 
