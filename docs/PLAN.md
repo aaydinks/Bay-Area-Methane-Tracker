@@ -701,3 +701,28 @@ Sites fall under five air districts (by CARB's 2004 outlines, unconfirmed): Bay 
 ### 16.8 Out of scope
 
 A CO2 emission model. Sources other than landfills, except as a reason to mark a plume ambiguous. Counties south of Merced or east of 120°W. Linking an air monitor to a site by wind direction.
+
+## 17. Records that need no reply (December 2026)
+
+The before/after test (section 7) needs dated records of leaks found and work done. The records requests to the air district and the emails to operators had brought nothing by December 2026. This section adds sources that are already posted publicly, so no step waits on a reply. It changes no rule of sections 1 to 16.
+
+### 17.1 Sources, in build order
+
+Each is its own pull request from `main`. Sources were checked live on 2026-12-01.
+
+| # | Source | What it adds | Status |
+|---|---|---|---|
+| 1 | EPA WebFIRE: the twice-yearly reports landfills file under 40 CFR part 63 subpart AAAA | Per reporting period: surface readings and wellhead measurements the operator lists as over a limit, with dates, and wells added with dates | Pulled and read (ADR 0028). Not published yet |
+| 2 | The same reports, shown and used | Counts per period on a landfill's page; dated records proposed for `data/registry/checks.csv` after a hand check | Not started |
+| 3 | Air district notices and EPA's ECHO service | Dated notices by rule section | Not started |
+| 4 | CARB's satellite plume notices | What each operator reported after a notice. Its emission rates are Carbon Mapper's, so they stay display-only (ADR 0017) | Not started |
+| 5 | Carbon Mapper, 2016 to mid-2022 | Older aircraft passes, with the passes that saw nothing. Each older instrument needs its own sourced detection limit before it enters a fit | Not started |
+| 6 | EPA subpart HH detail tables | Collection efficiency and methane recovered, for the operator comparison | Not started |
+| 7 | CARB and air district emission inventories | Each landfill's own reported air pollutants, one year at a time | Not started |
+
+### 17.2 Rules for these sources
+
+- A machine-read record is the operator's or agency's own statement. Pages say whose statement it is and never call it a finding.
+- A count of readings over a limit is never ranked, coloured or compared between landfills: operators differ in how much they monitor and how fully they report.
+- A record enters `data/registry/checks.csv` only after a person has checked it against its source document (ADR 0010). Machine reading proposes rows; it does not enter them.
+- A report covers its own six months only. A period with no report on file reads "no report on file", never zero.

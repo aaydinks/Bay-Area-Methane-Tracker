@@ -374,6 +374,23 @@ def ingest_aqs(
     typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
 
 
+@ingest_app.command("webfire")
+def ingest_webfire(
+    offline: Annotated[
+        bool, typer.Option(help="Rebuild from the newest reports on disk, no download")
+    ] = False,
+) -> None:
+    """The reports matched landfills file with EPA twice a year under the federal landfill air
+    rule: reporting periods, readings listed as over a limit, wells listed as added
+    (-> data/interim/webfire/)."""
+    from methanewatch.ingest import pipeline
+
+    project = config.load_project()
+    step = pipeline.write_webfire if offline else pipeline.ingest_webfire
+    counts = _run_or_exit(step, project)
+    typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
+
+
 def _bbox(project: config.ProjectConfig, bbox: str | None) -> tuple[float, float, float, float]:
     from methanewatch.ingest.pipeline import registry_bbox
 

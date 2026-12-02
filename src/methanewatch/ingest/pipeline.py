@@ -23,6 +23,9 @@
 - EPA air monitors: EPA's annual file for each of five years -> the nearest fine-particle and
   NO2 monitor to each landfill, in ``interim/site_metrics/epa-aqs.parquet`` (ADR 0027).
   Context only.
+- EPA landfill reports (WebFIRE): the twice-yearly reports matched landfills file under the
+  federal landfill air rule -> their reporting periods, the readings listed as over a limit
+  and the wells listed as added, in ``interim/webfire/`` (ADR 0028). Not published yet.
 
 Footprint tables are rebuilt from every raw pull of that source, deduplicated by
 scene, so repeated or overlapping pulls are safe.
@@ -37,6 +40,7 @@ from pathlib import Path
 import geopandas as gpd
 import pandas as pd
 
+from methanewatch import schemas
 from methanewatch.config import ProjectConfig, load_impact
 from methanewatch.ingest import (
     aqs,
@@ -46,6 +50,7 @@ from methanewatch.ingest import (
     emit,
     ghgrp,
     lmop,
+    webfire,
 )
 from methanewatch.provenance import PullManifest
 from methanewatch.sentinel2 import search as s2
@@ -342,4 +347,55 @@ def write_aqs(project: ProjectConfig) -> dict:
         "sites_with_neither": len(sites) - len(with_any),
         "sites_with_a_provisional_outline": int((~with_any["confirmed"]).sum()),
         "rows": len(rows),
+    }
+
+
+def ingest_webfire(project: ProjectConfig) -> dict:
+    registry = project.resolve(project.paths.registry)
+    crosswalk = webfire.read_crosswalk(registry / "webfire_crosswalk.csv")
+    webfire.pull(project.resolve(project.paths.raw), crosswalk)
+    return write_webfire(project)
+
+
+def write_webfire(project: ProjectConfig) -> dict:
+    """The landfill reports filed with EPA, from the newest pull, as three tables.
+
+    Rerun this after ``data/registry/webfire_crosswalk.csv`` changes. A corrected match needs
+    no download; a newly matched facility does, because only matched reports are downloaded.
+    """
+    pulls = webfire.finished_pulls(project.resolve(project.paths.raw))
+    if not pulls:
+        raise FileNotFoundError("no EPA landfill reports yet; run `mw ingest webfire`")
+    newest = pulls[-1]
+    registry = project.resolve(project.paths.registry)
+    crosswalk = webfire.read_crosswalk(registry / "webfire_crosswalk.csv")
+    got = webfire.tables(newest, crosswalk)
+    filings = schemas.webfire_filings.validate(got["filings"])
+    over = schemas.webfire_over_limit.validate(got["over_limit"])
+    wells = schemas.webfire_wells.validate(got["wells"])
+    out = project.resolve(project.paths.interim) / "webfire"
+    out.mkdir(parents=True, exist_ok=True)
+    filings.to_parquet(out / "filings.parquet")
+    over.to_parquet(out / "over_limit.parquet")
+    wells.to_parquet(out / "wells.parquet")
+    listing = webfire.read_listing(newest)
+    unmatched = webfire.unmatched(listing, crosswalk, [c.name for c in project.counties])
+    unmatched.to_csv(out / "unmatched.csv", index=False)
+    standing = filings[~filings["superseded"]]
+    surface = over[over["kind"] == webfire.SURFACE]
+    return {
+        "newest_pull": newest.name,
+        "california_reports_listed": len(listing),
+        "sites_with_a_report": int(filings["site_id"].nunique()),
+        "reports": int(filings["document_id"].nunique()),
+        "reports_not_read": int((~filings["has_template"]).sum()),
+        "reports_superseded": int(filings.loc[filings["superseded"], "document_id"].nunique()),
+        "matches_checked_by_hand": int(filings.loc[filings["confirmed"], "site_id"].nunique()),
+        "earliest_period_start": str(standing["period_start"].min().date()),
+        "latest_period_end": str(standing["period_end"].max().date()),
+        "surface_readings_over_limit": len(surface),
+        "of_which_with_an_end_date": int(surface["end"].notna().sum()),
+        "wellhead_measurements_over_limit": int((over["kind"] != webfire.SURFACE).sum()),
+        "wells_or_expansions_listed": len(wells),
+        "unmatched_facilities_to_check": len(unmatched),
     }
