@@ -382,7 +382,8 @@ def ingest_webfire(
 ) -> None:
     """The reports matched landfills file with EPA twice a year under the federal landfill air
     rule: reporting periods, readings listed as over a limit, wells listed as added
-    (-> data/interim/webfire/)."""
+    (-> data/interim/webfire/), and a count of each per report for the landfill's page
+    (-> data/interim/site_metrics/epa-webfire.parquet)."""
     from methanewatch.ingest import pipeline
 
     project = config.load_project()

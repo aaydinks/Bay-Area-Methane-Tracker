@@ -80,6 +80,7 @@ const DATA_TERMS = [
   { source: 'epa-lmop', display_name: 'US EPA Landfill Methane Outreach Program database', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-11-27', terms_url: 'https://www.epa.gov/web-policies-and-procedures/epa-disclaimers', credit_line: 'US EPA Landfill Methane Outreach Program, Landfill and Project Database' },
   { source: 'calenviroscreen', display_name: 'CalEnviroScreen 5.0 (California OEHHA)', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-11-28', terms_url: 'https://oehha.ca.gov/public-information/conditions-use', credit_line: 'California Office of Environmental Health Hazard Assessment, CalEnviroScreen 5.0' },
   { source: 'epa-aqs', display_name: 'US EPA Air Quality System, annual monitor summaries', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-11-28', terms_url: 'https://www.epa.gov/web-policies-and-procedures/epa-disclaimers', credit_line: 'US EPA Air Quality System (AirData), readings reported by state and local air agencies' },
+  { source: 'epa-webfire', display_name: "US EPA WebFIRE, landfill operators' twice-yearly reports", raw_publishable: false, derived_publishable: true, confirmed: true, checked_on: '2026-12-02', terms_url: 'https://www.epa.gov/electronic-reporting-air-emissions/cedri', credit_line: 'US EPA WebFIRE, reports filed by landfill operators under 40 CFR part 63 subpart AAAA' },
   { source: 'baaqmd', display_name: 'Bay Area Air District public records', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-10-30', terms_url: null, credit_line: 'Bay Area Air Quality Management District public records' },
   { source: 'census', display_name: 'US Census Bureau ACS and TIGER', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-10-30', terms_url: null, credit_line: 'US Census Bureau, American Community Survey 5-year estimates' },
   { source: 'calrecycle', display_name: 'CalRecycle SWIS', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-10-30', terms_url: null, credit_line: 'CalRecycle Solid Waste Information System (SWIS)' },
@@ -294,6 +295,15 @@ const AQS_CATALOGUE = [
   { metric_id: "aqs_no2_days", unit: "days", label: "Nitrogen dioxide monitor: days measured in that year", caveat: null },
   { metric_id: "aqs_no2_mean", unit: "ppb", label: "Nitrogen dioxide (NO2) at that monitor, average over that year", caveat: "EPA's average of every measured hour, in parts per billion. Nitrogen dioxide comes mostly from burning fuel, so a monitor beside a busy road reads higher." },
 ];
+// Counts from the reports landfills file with EPA twice a year (ADR 0029), worded as
+// config/metrics.yaml words them. A report covers a span of dates, so its rows carry that span
+// as their period.
+const WEBFIRE_CATALOGUE = [
+  { metric_id: 'webfire_surface_over', label: 'Surface methane readings listed as over the limit', caveat: "The federal landfill rule has operators walk the landfill's surface with a methane detector and list each reading of 500 parts per million or more above the background level. The rule says such a reading is not by itself a breach of the limit, as long as the operator works on the spot and checks it again within the days the rule allows." },
+  { metric_id: 'webfire_pressure_over', label: 'Wellhead pressure measurements listed as over the limit', caveat: 'A wellhead is the top of a gas well. The rule expects each one to be kept under suction, with exceptions such as a well that has been taken out of use.' },
+  { metric_id: 'webfire_temperature_over', label: 'Wellhead temperature measurements listed as over the limit', caveat: 'The rule expects the gas at each wellhead to stay under 145 °F (62.8 °C), unless a higher figure has been approved for that well.' },
+  { metric_id: 'webfire_wells_added', label: 'Gas wells or extensions listed as added', caveat: 'Wells and extensions of the gas collection system that the operator listed as installed. Each row the operator listed is counted once.' },
+];
 const metric_catalogue = PUBS.flatMap((pub) => [
   ...CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, unit: 't CO2e', kind: 'reported', source: 'ghgrp', sort_order: i + 1,
@@ -310,7 +320,22 @@ const metric_catalogue = PUBS.flatMap((pub) => [
   ...AQS_CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, kind: 'context', source: 'epa-aqs', sort_order: CATALOGUE.length + CO2_CATALOGUE.length + LMOP_CATALOGUE.length + CES_CATALOGUE.length + i + 1,
   })),
+  ...WEBFIRE_CATALOGUE.map((m, i) => ({
+    publish_id: pub.publish_id, ...m, unit: 'count', kind: 'reported', source: 'epa-webfire', sort_order: CATALOGUE.length + CO2_CATALOGUE.length + LMOP_CATALOGUE.length + CES_CATALOGUE.length + AQS_CATALOGUE.length + i + 1,
+  })),
 ]);
+// Made-up counts from made-up reports. Newby Island has two reports, one with a kind the
+// operator listed nothing for; Sonoma Central's one report gives a period that ends before it
+// starts, kept as written; Kiefer (a screened landfill, review copy only) comes through a
+// match nobody has checked by hand; the other landfills have no report on file.
+const WEBFIRE_REPORTS = [
+  ['newby-island', '900001', true, '2025-02-01/2025-07-31', [1234, 8, 2, null]],
+  ['newby-island', '900002', true, '2025-08-01/2026-01-31', [12, 30, null, 4]],
+  ['sonoma-central', '900003', true, '2026-06-01/2025-11-30', [5, null, null, 1]],
+  ['kiefer', '900004', false, '2025-07-01/2025-12-31', [40, 3, 1, 2]],
+];
+const WEBFIRE_ROWS = WEBFIRE_REPORTS.flatMap(([site_id, document, confirmed, period, counts]) =>
+  WEBFIRE_CATALOGUE.map((m, i) => [site_id, document, confirmed, period, m.metric_id, counts[i], counts[i] == null ? 'none listed' : null]));
 // Made-up figures. Newby Island has every figure; the state gives Sonoma Central's own tract no
 // score, so only its neighbours' range is listed; Kiefer (a screened landfill, review copy
 // only) has a provisional outline; the other landfills have nothing on file.
@@ -421,6 +446,10 @@ const site_metrics = PUBS.flatMap((pub) => MEASURES.map(([site_id, facility, met
 }))).concat(AQS_ROWS.filter(([site_id]) => pub.publish_id === REVIEW || !SCREEN_SITES.some((s) => s.site_id === site_id)).map(([site_id, monitor, confirmed, metric_id, value, value_text]) => ({
   publish_id: pub.publish_id, site_id, metric_id, period: '2021-2025', source: 'epa-aqs', value, value_text, unit: aqsUnit.get(metric_id), kind: 'context',
   confirmed, source_id: monitor, url: 'https://aqs.epa.gov/aqsweb/airdata/download_files.html', restricted: false, display_only: false,
+  public_scope: !SCREEN_SITES.some((s) => s.site_id === site_id),
+}))).concat(WEBFIRE_ROWS.filter(([site_id]) => pub.publish_id === REVIEW || !SCREEN_SITES.some((s) => s.site_id === site_id)).map(([site_id, document, confirmed, period, metric_id, value, value_text]) => ({
+  publish_id: pub.publish_id, site_id, metric_id, period, source: 'epa-webfire', value, value_text, unit: 'count', kind: 'reported',
+  confirmed, source_id: document, url: `https://cfpub.epa.gov/webfire/FIRE/view/dspERTDocumentDetails.cfm?ID=${document}`, restricted: false, display_only: false,
   public_scope: !SCREEN_SITES.some((s) => s.site_id === site_id),
 }))));
 

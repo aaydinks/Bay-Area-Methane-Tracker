@@ -20,7 +20,10 @@ import pandas as pd
 import pytest
 
 from methanewatch import config, provenance, schemas
+from methanewatch.config import load_data_terms
 from methanewatch.ingest import pipeline, webfire
+from tests.test_publish_snapshot import _write_inputs
+from tests.test_site_metrics import _build, _write
 
 FIXTURE = Path(__file__).parent / "fixtures" / "webfire" / "listing_sample.html"
 REPO = Path(__file__).parents[1]
@@ -528,10 +531,15 @@ def test_the_step_writes_the_three_tables_and_the_facilities_left_to_check(tmp_p
     out = project.resolve(project.paths.interim) / "webfire"
     assert sorted(p.name for p in out.iterdir()) == [
         "filings.parquet",
+        "left_off_pages.csv",
         "over_limit.parquet",
         "unmatched.csv",
         "wells.parquet",
     ]
+    measures = pd.read_parquet(out.parent / "site_metrics" / f"{webfire.SOURCE}.parquet")
+    assert measures["source_id"].nunique() == counts["reports_counted_for_pages"] == 3
+    assert counts["reports_left_off_pages"] == 3  # two not read, one replaced
+    assert counts["readings_of_a_kind_not_counted"] == 0
     assert counts["california_reports_listed"] == 11
     assert counts["sites_with_a_report"] == 3
     assert counts["reports"] == 6
@@ -541,6 +549,101 @@ def test_the_step_writes_the_three_tables_and_the_facilities_left_to_check(tmp_p
     assert counts["earliest_period_start"] == "2024-08-01"
     assert counts["latest_period_end"] == "2026-07-31"
     assert pipeline.write_webfire(project) == counts
+
+
+# --- the counts a landfill's page shows
+
+
+def _counted(tmp_path: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Newby Island with a replaced report, the report that replaced it and a later report
+    that lists nothing, and Potrero Hills with a filing that holds no spreadsheet."""
+    first = _template(
+        period=("2025-02-01", "2025-07-31"),
+        over=[[1, "SEM", SURFACE, datetime(2025, 3, 1), None, 37.46, -121.94, 600]],
+    )
+    second = _template(
+        period=("2025-02-01", "2025-07-31"),
+        over=[
+            [1, "SEM", SURFACE, datetime(2025, 3, 1), datetime(2025, 3, 9), 37.46, -121.94, 600],
+            [1, "SEM", SURFACE, datetime(2024, 5, 1), None, 37.46, -121.94, 700],  # an odd date
+            [1, "Well 7", PRESSURE, datetime(2025, 4, 1), None, None, None, None],
+            [1, "Flare", "§63.1958(e) Operate the control system", None, None, None, None, None],
+        ],
+        wells=[[1, "W-1", datetime(2025, 6, 9), "37.46, -121.94"], [1, "W-2", None, None]],
+    )
+    later = _template(period=("2026-02-01", "2026-07-31"))
+    pull_dir = _pull_dir(
+        tmp_path,
+        {
+            "86438867.zip": _archive({"r.xlsx": first}),
+            "86438887.zip": _archive({"r.xlsx": second}),
+            "87334530.zip": _archive({"r.xlsx": later}),
+            "86185774.zip": _archive({"report.pdf": b"%PDF"}),
+        },
+    )
+    got = webfire.tables(pull_dir, _usual_crosswalk(tmp_path))
+    return webfire.measures(got["filings"], got["over_limit"], got["wells"], pull_id=pull_dir.name)
+
+
+def test_a_page_gets_one_count_per_report_and_kind_under_the_reports_own_period(tmp_path):
+    rows, _ = _counted(tmp_path)
+    assert set(rows["site_id"]) == {"newby-island"}
+    assert set(rows["metric_id"]) == set(webfire.MEASURES)
+    assert (rows["kind"] == "reported").all() and (rows["unit"] == "count").all()
+    assert rows["confirmed"].all()  # Newby Island's match is checked by address
+    report = rows[rows["source_id"] == "86438887"].set_index("metric_id")
+    assert set(report["period"]) == {"2025-02-01/2025-07-31"}
+    # every row the operator listed is counted, whatever its date; a row under a limit that
+    # is not one of the three is not
+    assert report.loc[webfire.M_SURFACE, "value"] == 2
+    assert report.loc[webfire.M_PRESSURE, "value"] == 1
+    assert report.loc[webfire.M_WELLS, "value"] == 2
+    assert set(report["url"]) == {webfire.DOCUMENT.format(id="86438887")}
+
+
+def test_a_kind_the_report_lists_nothing_for_reads_none_listed_never_zero(tmp_path):
+    rows, _ = _counted(tmp_path)
+    nothing = rows[rows["value"].isna()]
+    assert set(nothing["value_text"]) == {webfire.NONE_LISTED}
+    assert not (rows["value"] == 0).any()
+    later = rows[rows["source_id"] == "87334530"]
+    assert len(later) == 4 and later["value"].isna().all()
+    temperature = rows[(rows["source_id"] == "86438887")].set_index("metric_id")
+    assert temperature.loc[webfire.M_TEMPERATURE, "value_text"] == webfire.NONE_LISTED
+
+
+def test_a_replaced_report_and_one_that_was_not_read_give_no_counts(tmp_path):
+    rows, left_out = _counted(tmp_path)
+    assert set(rows["source_id"]) == {"86438887", "87334530"}
+    assert left_out.set_index("document_id")["reason"].to_dict() == {
+        "86438867": "replaced by a later report for the same period",
+        "86185774": "not read",
+    }
+
+
+def test_the_catalogue_describes_the_counts_as_the_step_writes_them():
+    measures = config.load_metrics().measures
+    for metric_id in webfire.MEASURES:
+        entry = measures[metric_id]
+        assert (entry.unit, entry.kind, entry.source) == (webfire.UNIT, "reported", webfire.SOURCE)
+        assert "listed" in entry.label  # whose statement it is
+    assert "not by itself a breach" in measures[webfire.M_SURFACE].caveat
+
+
+def test_the_source_is_open_names_its_terms_and_keeps_the_filed_documents_back():
+    term = load_data_terms().sources[webfire.SOURCE]
+    assert term.confirmed and not term.restricted and not term.display_only
+    assert term.terms_url and term.instruments == ()
+    assert not term.raw_publishable
+
+
+def test_published_counts_are_open(tmp_path):
+    rows, _ = _counted(tmp_path)
+    _write_inputs(tmp_path)
+    _write(tmp_path, rows, name=webfire.SOURCE)
+    got = _build(tmp_path).tables["site_metrics"]
+    got = got[got["source"] == webfire.SOURCE]
+    assert len(got) == 8 and not got["restricted"].any() and not got["display_only"].any()
 
 
 def test_the_step_says_what_to_run_when_no_report_is_on_disk(tmp_path):

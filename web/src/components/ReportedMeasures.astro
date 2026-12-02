@@ -5,9 +5,13 @@
 //
 // A source that publishes a file of current facts (ADR 0025) gets a table of measure and
 // figure for each edition of the file. A measure the file leaves blank reads "not listed".
+//
+// A source whose figures come from reports filed for a span of dates (ADR 0029) gets a row for
+// each report, under the period the operator wrote. These are counts of what the operator
+// listed, so the table says whose statement they are and that landfills are not compared.
 import TableWrap from './TableWrap.astro';
 import { reportedMeasuresFor, type MetricEntry, type SiteMetric } from '../lib/data';
-import { listText, month, num } from '../lib/format';
+import { dateSpan, listText, month, num } from '../lib/format';
 
 interface Props { siteId: string }
 const { siteId } = Astro.props;
@@ -56,6 +60,54 @@ function listed(cell: SiteMetric, m: MetricEntry): string {
           <p class="muted" data-testid="match-unchecked">This landfill was matched to the source's record by name and place. The match has not yet been checked by hand.</p>
         )}
         {g.url && <p class="muted"><a href={g.url}>Source file</a></p>}
+      </>
+    ) : g.spans ? (
+      <>
+        <p>
+          What the operator wrote in each report it filed with EPA under the federal landfill air rule. These are the operator's own records of what its surveys and measurements found. They are not findings by EPA or by this project.
+        </p>
+        <TableWrap label={`Counts from the reports filed, ${g.sourceName}`}>
+          <table>
+            <caption>
+              Rows the operator listed in each report, counted as written. "None listed" means the report's spreadsheet lists none; documents attached to a report are not read. Landfills differ in how much they survey and in how fully they fill in the report, so these counts do not show how one landfill compares with another.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Reporting period</th>
+                {g.columns.map((m) => <th scope="col" class="num">{m.label}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {g.periods.map((period) => (
+                <tr>
+                  <th scope="row">{dateSpan(period)}</th>
+                  {g.columns.map((m) => {
+                    const cell = g.cell(period, m.metric_id);
+                    return cell
+                      ? <td class="num">{cell.value != null ? num(cell.value, 6) : cell.value_text}</td>
+                      : <td class="num muted">not reported</td>;
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableWrap>
+        <ul class="muted">
+          {g.columns.filter((m) => m.caveat).map((m) => <li>{m.label}: {m.caveat}</li>)}
+        </ul>
+        {g.periods.some((period) => period.slice(11) < period.slice(0, 10)) && (
+          <p class="muted" data-testid="period-as-written">A period that ends before it starts is shown as the operator wrote it.</p>
+        )}
+        {g.unchecked && (
+          <p class="muted" data-testid="match-unchecked">This landfill was matched to the source's record by name and place. The match has not yet been checked by hand.</p>
+        )}
+        <p class="muted">
+          Each report as filed, from EPA (a zip file):{' '}
+          {g.periods.map((period, i) => {
+            const url = g.columns.map((m) => g.cell(period, m.metric_id)?.url).find(Boolean);
+            return <>{i > 0 && ', '}{url ? <a href={url}>{dateSpan(period)}</a> : dateSpan(period)}</>;
+          })}.
+        </p>
       </>
     ) : g.periods.length ? (
       <>

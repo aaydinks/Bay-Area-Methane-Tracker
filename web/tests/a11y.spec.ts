@@ -294,6 +294,47 @@ test("EPA's landfill gas file is shown as a list of facts, and a blank as \"not 
   await expect(page.locator(lmop)).toContainText('No figures from this source are on file for this landfill');
 });
 
+test("counts from an operator's reports to EPA are shown per reporting period, as the operator's own statement", async ({ page }) => {
+  // In the fixture, Newby Island has two reports, each with one kind the operator listed
+  // nothing for; Sonoma Central's report gives a period that ends before it starts; Kiefer
+  // comes through an unchecked match; Shoreline has no report on file.
+  const filed = '#reported [data-source="epa-webfire"]';
+  const row = (name: string) => page.locator(`${filed} tbody tr`).filter({ has: page.getByRole('rowheader', { name, exact: true }) });
+  await page.goto('/sites/newby-island/');
+  await page.locator('#reported summary').click();
+  await expect(page.locator(`${filed} thead th`).first()).toHaveText('Reporting period');
+  await expect(page.locator(`${filed} thead th`)).toHaveCount(5);
+  await expect(page.locator(`${filed} tbody tr`)).toHaveCount(2);
+  await expect(page.locator(`${filed} tbody th`).first()).toHaveText('Aug 1, 2025 to Jan 31, 2026'); // newest first
+  await expect(row('Feb 1, 2025 to Jul 31, 2025').locator('td').first()).toHaveText('1,234');
+  await expect(row('Feb 1, 2025 to Jul 31, 2025').locator('td').last()).toHaveText('none listed'); // never a zero
+  await expect(row('Aug 1, 2025 to Jan 31, 2026').locator('td').nth(2)).toHaveText('none listed');
+  await expect(page.locator(filed)).toContainText("the operator's own records");
+  await expect(page.locator(filed)).toContainText('not findings by EPA or by this project');
+  await expect(page.locator(`${filed} caption`)).toContainText('do not show how one landfill compares with another');
+  await expect(page.locator(filed)).toContainText('not by itself a breach of the limit');
+  await expect(page.locator(`${filed} a`)).toHaveCount(2); // each report as EPA posts it
+  await expect(page.locator(`${filed} a`).first()).toHaveAttribute('href', /dspERTDocumentDetails\.cfm\?ID=900002$/);
+  await expect(page.locator(`${filed} [data-testid="match-unchecked"]`)).toHaveCount(0);
+  await expect(page.locator(`${filed} [data-testid="period-as-written"]`)).toHaveCount(0);
+  const results = await new AxeBuilder({ page }).include('#reported').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id)).toEqual([]);
+
+  await page.goto('/sites/sonoma-central/');
+  await page.locator('#reported summary').click();
+  await expect(page.locator(`${filed} tbody th`)).toHaveText('Jun 1, 2026 to Nov 30, 2025'); // kept as written
+  await expect(page.locator(`${filed} [data-testid="period-as-written"]`)).toContainText('as the operator wrote it');
+
+  await page.goto('/sites/kiefer/');
+  await page.locator('#reported summary').click();
+  await expect(page.locator(`${filed} [data-testid="match-unchecked"]`)).toContainText('not yet been checked by hand');
+
+  await page.goto('/sites/shoreline/');
+  await page.locator('#reported summary').click();
+  await expect(page.locator(`${filed} table`)).toHaveCount(0);
+  await expect(page.locator(filed)).toContainText('No figures from this source are on file for this landfill');
+});
+
 test('figures about the area around a landfill are shown as context, never as its doing', async ({ page }) => {
   // In the fixture, Newby Island has every figure; the state gives Sonoma Central's own tract no
   // score; Kiefer has a provisional outline; Shoreline has nothing on file.

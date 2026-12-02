@@ -28,6 +28,12 @@ export function date(iso: string | null | undefined): string {
   return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 }
 
+/** A span of dates written start/end (2025-08-01/2026-01-31), both dates as given. */
+export function dateSpan(span: string): string {
+  const [start, end] = span.split('/');
+  return `${date(start)} to ${date(end)}`;
+}
+
 export function month(iso: string | null | undefined): string {
   if (!iso) return MISSING;
   const d = new Date(`${iso.slice(0, 7)}-01T00:00:00Z`);
