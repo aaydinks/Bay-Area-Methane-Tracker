@@ -211,6 +211,65 @@ site_metrics = pa.DataFrameSchema(
     coerce=True,
 )
 
+# EPA WebFIRE landfill reports (ADR 0028), as the operator filed them. ``filings`` has one row
+# per reporting period in a filed report; a filing with no copy of EPA's template has no period.
+WEBFIRE_LIMIT_KINDS = ["surface", "wellhead-temperature", "wellhead-pressure", "other"]
+
+webfire_filings = pa.DataFrameSchema(
+    {
+        "site_id": pa.Column(str),
+        "confirmed": pa.Column(bool),
+        "document_id": pa.Column(str, pa.Check.str_length(min_value=1)),
+        "submitted": pa.Column("datetime64[ns]"),
+        "url": pa.Column(str),
+        "record_id": pa.Column(str, nullable=True),
+        "has_template": pa.Column(bool),
+        "problem": pa.Column(str, nullable=True),
+        "template_version": pa.Column(str, nullable=True),
+        "workbook": pa.Column(str, nullable=True),
+        "facility": pa.Column(str, nullable=True),
+        "state_facility_id": pa.Column(str, nullable=True),
+        "period_start": pa.Column("datetime64[ns]", nullable=True),
+        "period_end": pa.Column("datetime64[ns]", nullable=True),
+        "superseded": pa.Column(bool),
+    },
+    strict=False,
+    coerce=True,
+)
+
+webfire_over_limit = pa.DataFrameSchema(
+    {
+        "site_id": pa.Column(str),
+        "document_id": pa.Column(str),
+        "record_id": pa.Column(str),
+        "kind": pa.Column(str, pa.Check.isin(WEBFIRE_LIMIT_KINDS)),
+        "limit": pa.Column(str, nullable=True),
+        "unit_name": pa.Column(str, nullable=True),
+        "start": pa.Column("datetime64[ns]", nullable=True),
+        "end": pa.Column("datetime64[ns]", nullable=True),
+        "lat": pa.Column(float, nullable=True),
+        "lon": pa.Column(float, nullable=True),
+        "ppm": pa.Column(float, nullable=True),
+    },
+    strict=False,
+    coerce=True,
+)
+
+webfire_wells = pa.DataFrameSchema(
+    {
+        "site_id": pa.Column(str),
+        "document_id": pa.Column(str),
+        "record_id": pa.Column(str),
+        "name": pa.Column(str, nullable=True),
+        "installed": pa.Column("datetime64[ns]", nullable=True),
+        "location": pa.Column(str, nullable=True),
+        "lat": pa.Column(float, nullable=True),
+        "lon": pa.Column(float, nullable=True),
+    },
+    strict=False,
+    coerce=True,
+)
+
 site_estimates = pa.DataFrameSchema(
     {
         "site_id": pa.Column(str),
