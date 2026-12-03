@@ -97,6 +97,22 @@ sources:
     checked_on: 2026-11-28
     terms_url: "https://www.epa.gov/web-policies-and-procedures/epa-disclaimers"
     credit_line: "US EPA Air Quality System (AirData), readings reported by state and local air agencies"
+  epa-webfire:
+    display_name: "US EPA WebFIRE, landfill operators' twice-yearly reports"
+    instruments: []
+    # The filed documents are the operators' own and are not republished here: a page shows
+    # counts made from them and links to EPA's copy.
+    raw_publishable: false
+    derived_publishable: true
+    # EPA's page on its electronic reporting system (CEDRI), read 2026-12-02: "EPA will make
+    # all the information submitted through CEDRI available to the public without further
+    # notice to you", copies of the reports are "sent to WebFIRE where the reports are
+    # available for public access", and under Clean Air Act section 114(c) emissions data
+    # "will be made publicly available".
+    confirmed: true
+    checked_on: 2026-12-02
+    terms_url: "https://www.epa.gov/electronic-reporting-air-emissions/cedri"
+    credit_line: "US EPA WebFIRE, reports filed by landfill operators under 40 CFR part 63 subpart AAAA"
   baaqmd:
     display_name: "Bay Area Air District public records"
     instruments: []

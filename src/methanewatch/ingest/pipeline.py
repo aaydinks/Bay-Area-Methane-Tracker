@@ -25,7 +25,8 @@
   Context only.
 - EPA landfill reports (WebFIRE): the twice-yearly reports matched landfills file under the
   federal landfill air rule -> their reporting periods, the readings listed as over a limit
-  and the wells listed as added, in ``interim/webfire/`` (ADR 0028). Not published yet.
+  and the wells listed as added, in ``interim/webfire/`` (ADR 0028), and a count of each per
+  report in ``interim/site_metrics/epa-webfire.parquet`` (ADR 0029).
 
 Footprint tables are rebuilt from every raw pull of that source, deduplicated by
 scene, so repeated or overlapping pulls are safe.
@@ -381,6 +382,12 @@ def write_webfire(project: ProjectConfig) -> dict:
     listing = webfire.read_listing(newest)
     unmatched = webfire.unmatched(listing, crosswalk, [c.name for c in project.counties])
     unmatched.to_csv(out / "unmatched.csv", index=False)
+    # the counts a landfill's page shows, one set per report that stands (ADR 0029)
+    rows, left_out = webfire.measures(filings, over, wells, pull_id=newest.name)
+    interim = project.resolve(project.paths.interim)
+    (interim / "site_metrics").mkdir(parents=True, exist_ok=True)
+    rows.to_parquet(interim / "site_metrics" / f"{webfire.SOURCE}.parquet")
+    left_out.to_csv(out / "left_off_pages.csv", index=False)
     standing = filings[~filings["superseded"]]
     surface = over[over["kind"] == webfire.SURFACE]
     return {
@@ -398,4 +405,7 @@ def write_webfire(project: ProjectConfig) -> dict:
         "wellhead_measurements_over_limit": int((over["kind"] != webfire.SURFACE).sum()),
         "wells_or_expansions_listed": len(wells),
         "unmatched_facilities_to_check": len(unmatched),
+        "reports_counted_for_pages": int(rows["source_id"].nunique()),
+        "reports_left_off_pages": len(left_out),
+        "readings_of_a_kind_not_counted": int((~over["kind"].isin(webfire.COUNTED)).sum()),
     }

@@ -65,7 +65,11 @@ Rebuild after a publication changes: trigger a deploy from the dashboard, or cal
   published catalogue (`config/metrics.yaml`); a year with no figure reads "not reported". A
   source that publishes a file of current facts under an edition, such as EPA's landfill gas
   file (ADR 0025), gets a list of measure and figure there, with "not listed" for a blank and a
-  note when the landfill's match to the source has not been checked by hand. The
+  note when the landfill's match to the source has not been checked by hand. A source whose
+  figures come from reports filed for a span of dates, such as the reports landfills file with
+  EPA twice a year (ADR 0029), gets a row for each report under its own period, "none listed"
+  where the report lists nothing, a sentence saying the counts are the operator's own records,
+  and a link to each report. The
   section is left out for a copy published before the measures existed. `ObservedMeasures.astro` is its
   twin for counts the project made in a source's lists (today, CO2 plumes near a landfill): a
   year with no count reads as not searched, and the section appears only when the copy holds

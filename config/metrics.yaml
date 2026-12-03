@@ -135,6 +135,46 @@ measures:
     kind: reported
     source: epa-lmop
     caveat: "As EPA names them."
+  # The reports landfills file with EPA twice a year under the federal landfill air rule,
+  # 40 CFR part 63 subpart AAAA (ADR 0028, 0029). Written by `mw ingest webfire`: for each
+  # report that stands, how many rows of each kind the operator listed. These rows carry the
+  # report's own period (such as 2025-08-01/2026-01-31), not a year, and a kind with no row in
+  # the report reads "none listed". The limits below were read from the rule (sections
+  # 63.1958 and 63.1960(c)(4), eCFR edition of 2026-10-01) on 2026-12-02.
+  webfire_surface_over:
+    label: "Surface methane readings listed as over the limit"
+    unit: "count"
+    kind: reported
+    source: epa-webfire
+    caveat: >-
+      The federal landfill rule has operators walk the landfill's surface with a methane
+      detector and list each reading of 500 parts per million or more above the background
+      level. The rule says such a reading is not by itself a breach of the limit, as long as
+      the operator works on the spot and checks it again within the days the rule allows.
+  webfire_pressure_over:
+    label: "Wellhead pressure measurements listed as over the limit"
+    unit: "count"
+    kind: reported
+    source: epa-webfire
+    caveat: >-
+      A wellhead is the top of a gas well. The rule expects each one to be kept under suction,
+      with exceptions such as a well that has been taken out of use.
+  webfire_temperature_over:
+    label: "Wellhead temperature measurements listed as over the limit"
+    unit: "count"
+    kind: reported
+    source: epa-webfire
+    caveat: >-
+      The rule expects the gas at each wellhead to stay under 145 °F (62.8 °C), unless a
+      higher figure has been approved for that well.
+  webfire_wells_added:
+    label: "Gas wells or extensions listed as added"
+    unit: "count"
+    kind: reported
+    source: epa-webfire
+    caveat: >-
+      Wells and extensions of the gas collection system that the operator listed as installed.
+      Each row the operator listed is counted once.
   # CalEnviroScreen 5.0, the state's score for each census tract (ADR 0026). Context only
   # (ADR 0020): these describe the area around a landfill and are never attributed to it.
   # Written by `mw ingest calenviroscreen` from the outline of each landfill; nothing is

@@ -41,6 +41,7 @@ import httpx
 import pandas as pd
 from tenacity import retry, stop_after_attempt, wait_exponential
 
+from methanewatch import schemas
 from methanewatch.provenance import PullManifest
 
 SOURCE = "epa-webfire"
@@ -94,6 +95,20 @@ LIMITS = {
     "63.1958(b)": "wellhead-pressure",
 }
 OTHER = "other"
+
+# What a landfill's page shows from a report (ADR 0029): how many rows of each kind it lists.
+M_SURFACE = "webfire_surface_over"
+M_PRESSURE = "webfire_pressure_over"
+M_TEMPERATURE = "webfire_temperature_over"
+M_WELLS = "webfire_wells_added"
+COUNTED = {
+    SURFACE: M_SURFACE,
+    "wellhead-pressure": M_PRESSURE,
+    "wellhead-temperature": M_TEMPERATURE,
+}
+MEASURES = (*COUNTED.values(), M_WELLS)
+UNIT = "count"
+NONE_LISTED = "none listed"
 
 
 @retry(stop=stop_after_attempt(4), wait=wait_exponential(multiplier=2, max=30))
@@ -636,3 +651,57 @@ def tables(pull_dir: Path, crosswalk: pd.DataFrame) -> dict[str, pd.DataFrame]:
         "over_limit": _joined(over, over_columns),
         "wells": _joined(wells, well_columns),
     }
+
+
+def period_text(start: pd.Timestamp, end: pd.Timestamp) -> str:
+    """A reporting period as the pages read it: both dates as the operator wrote them."""
+    return f"{start:%Y-%m-%d}/{end:%Y-%m-%d}"
+
+
+def measures(
+    filings: pd.DataFrame, over_limit: pd.DataFrame, wells: pd.DataFrame, *, pull_id: str
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """``site_metrics`` rows for a landfill's page: per report, how many rows of each kind the
+    operator listed, under the report's own period.
+
+    Only a report that stands, was read and gives one reporting period is counted. A kind the
+    report lists nothing for is written as the words "none listed", never as zero: the count is
+    of rows in EPA's spreadsheet, and the operator's attached documents are not read. A row is
+    ``confirmed`` when its landfill's match is. Rows are counted as written, whatever their
+    dates.
+
+    Returns the rows and the reports left out, each with the reason.
+    """
+    periods = filings.groupby("document_id")["record_id"].transform("size")
+    reason = pd.Series("", index=filings.index)
+    reason[periods > 1] = "more than one reporting period in the report"
+    reason[filings["period_start"].isna() | filings["period_end"].isna()] = "no reporting period"
+    reason[filings["superseded"]] = "replaced by a later report for the same period"
+    reason[~filings["has_template"]] = "not read"
+    left_out = filings.loc[reason != "", ["site_id", "document_id"]].assign(reason=reason)
+    left_out = left_out.drop_duplicates().reset_index(drop=True)
+    kinds = over_limit.groupby(["document_id", "kind"]).size()
+    added = wells.groupby("document_id").size()
+    rows = []
+    for filed in filings[reason == ""].itertuples():
+        counts = {m: int(kinds.get((filed.document_id, kind), 0)) for kind, m in COUNTED.items()}
+        counts[M_WELLS] = int(added.get(filed.document_id, 0))
+        for metric_id, count in counts.items():
+            rows.append(
+                {
+                    "site_id": filed.site_id,
+                    "metric_id": metric_id,
+                    "period": period_text(filed.period_start, filed.period_end),
+                    "source": SOURCE,
+                    "value": float(count) if count else None,
+                    "value_text": None if count else NONE_LISTED,
+                    "unit": UNIT,
+                    "kind": "reported",
+                    "confirmed": bool(filed.confirmed),
+                    "source_id": filed.document_id,
+                    "url": filed.url,
+                    "pull_id": pull_id,
+                }
+            )
+    out = pd.DataFrame(rows, columns=[*schemas.site_metrics.columns, "pull_id"])
+    return schemas.site_metrics.validate(out), left_out
