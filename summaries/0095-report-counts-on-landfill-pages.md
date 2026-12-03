@@ -1,6 +1,6 @@
 # PR #95: Counts from each landfill's reports to EPA, on the landfill's page
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/95)
+**Status:** merged 2026-12-02 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/95)
 
 ## In one sentence
 
