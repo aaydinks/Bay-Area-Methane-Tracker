@@ -118,7 +118,8 @@ none of the rows that would become a proposal is a slip.
 
 ## What a reader should expect from the test
 
-Counted on 2026-12-04 from the overpass table, without running the test:
+Counted on 2026-12-04 from the usable passes in the overpass table, without running the
+test, so the numbers are close to but not the same as what the test will see:
 
 - **Many after windows are not complete yet.** 83 of the 141 proposals have their full year
   after the record behind them today. A record from 2026 cannot have one until 2027, and

@@ -285,8 +285,9 @@ def _registry(project: config.ProjectConfig) -> Path:
             "notes": ["", ""],
         }
     ).to_csv(registry / "webfire_crosswalk.csv", index=False)
-    header = (REPO / "data" / "registry" / "checks.csv").read_bytes()
-    (registry / "checks.csv").write_bytes(header)
+    # only the header, so the test does not depend on rows the owner has entered
+    header = (REPO / "data" / "registry" / "checks.csv").read_text().splitlines()[0]
+    (registry / "checks.csv").write_text(header + "\n")
     return registry
 
 
