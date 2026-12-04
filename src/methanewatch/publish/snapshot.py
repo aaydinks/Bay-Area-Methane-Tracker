@@ -21,6 +21,7 @@ from typing import Any
 
 import pandas as pd
 
+from methanewatch import schemas as base_schemas
 from methanewatch.config import (
     DataTermsConfig,
     ImpactConfig,
@@ -661,6 +662,12 @@ def build(
     checks_path = registry / "checks.csv"
     if checks_path.exists():
         ck = pd.read_csv(checks_path, dtype=str)
+        if base_schemas.PROPOSAL_MARK in ck:
+            # proposals pasted whole, evidence and all, are not checks (ADR 0030)
+            raise RegulatorError(
+                f"checks.csv has a {base_schemas.PROPOSAL_MARK} column: it holds proposals; "
+                "enter only the first 14 columns of a row once it is checked against its report"
+            )
         if "entered_on" not in ck:
             ck["entered_on"] = None
         # The pages name an air district record's regulator from its site's district, so a

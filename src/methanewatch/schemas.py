@@ -104,6 +104,9 @@ CHECK_TYPES = [
 ]
 REPAIR_KINDS = ["well-field", "cover", "leak-repair", "other"]
 DATE_CONFIDENCE = ["exact", "week", "month"]
+# The column that marks a table of machine-made proposals (ADR 0030). A proposal is not a check
+# until a person has compared it with its report and entered it in checks.csv by hand.
+PROPOSAL_MARK = "hand_check"
 
 # Dated records at a landfill (data/registry/checks.csv, ADR 0010): air district inspections and
 # notices, operator repairs, CARB plume notices. No row without a source document. The before/after
@@ -125,10 +128,17 @@ checks = pa.DataFrameSchema(
         "source_url": pa.Column(str, nullable=True),
         "source_page": pa.Column(str, nullable=True),
     },
-    checks=pa.Check(
-        lambda df: (df["check_type"] != "operator-repair") | df["repair_kind"].notna(),
-        error="an operator repair needs a repair_kind",
-    ),
+    checks=[
+        pa.Check(
+            lambda df: (df["check_type"] != "operator-repair") | df["repair_kind"].notna(),
+            error="an operator repair needs a repair_kind",
+        ),
+        pa.Check(
+            lambda df: PROPOSAL_MARK not in df.columns,
+            error=f"a table with a {PROPOSAL_MARK} column holds proposals, not checks: "
+            "compare each with its report and enter it in checks.csv by hand (ADR 0030)",
+        ),
+    ],
     strict=False,
     coerce=True,
 )
