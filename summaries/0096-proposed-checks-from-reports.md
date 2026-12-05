@@ -1,6 +1,6 @@
 # PR #96: Proposed dated records for the before/after test, from the reports to EPA
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/96)
+**Status:** merged 2026-12-04 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/96)
 
 ## In one sentence
 
