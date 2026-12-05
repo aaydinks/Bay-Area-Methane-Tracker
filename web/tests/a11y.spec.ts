@@ -212,13 +212,14 @@ test('counts of CO2 plumes say when a landfill or a year was not searched', asyn
   // In the fixture, Newby Island was searched in 2024 (no plume) and 2025 (one plume); Potrero
   // Hills has a plume in a year with no listed pass; Shoreline was not searched.
   await page.goto('/sites/newby-island/');
-  const section = page.locator('#observed');
-  await section.locator('summary').click();
+  await page.locator('#observed summary').click();
+  const section = page.locator('#observed [data-source="carbonmapper-co2"]');
   const rows = section.locator('tbody tr');
   await expect(rows).toHaveCount(2);
   await expect(rows.nth(0)).toHaveText(/2025\s*4\s*1/);
   await expect(rows.nth(1)).toHaveText(/2024\s*6\s*0/);
   await expect(section.locator('caption')).toContainText('was not searched');
+  await expect(section.locator('caption')).toContainText('CO2 is not estimated here');
   await expect(section).toContainText('does not mean no CO2');
   // the CO2 source shares Carbon Mapper's credit line, which the footer names once
   expect((await page.locator('footer').innerText()).match(/Carbon Mapper, non-commercial use/g)).toHaveLength(1);
@@ -227,11 +228,41 @@ test('counts of CO2 plumes say when a landfill or a year was not searched', asyn
 
   await page.goto('/sites/potrero-hills/');
   await page.locator('#observed summary').click();
-  await expect(page.locator('#observed tbody tr')).toHaveText(/2025\s*not listed\s*1/);
+  await expect(page.locator('#observed [data-source="carbonmapper-co2"] tbody tr')).toHaveText(/2025\s*not listed\s*1/);
 
   await page.goto('/sites/shoreline/');
   const empty = page.locator('#observed');
   await empty.locator('summary').click();
+  await expect(empty.locator('table')).toHaveCount(0);
+  await expect(empty.locator('[data-source="carbonmapper-co2"]')).toContainText('Not searched');
+});
+
+test('older aircraft passes are counted apart from the estimate and from the CO2 search', async ({ page }) => {
+  // In the fixture, Newby Island was flown over in 2017 (plumes on two days) and 2020 (none),
+  // with a plume day in 2018 and no counted pass; Shoreline was not flown over.
+  await page.goto('/sites/newby-island/');
+  await expect(page.locator('#observed summary')).toHaveText('Plumes searched for near this landfill');
+  await page.locator('#observed summary').click();
+  const section = page.locator('#observed [data-source="carbonmapper-history"]');
+  await expect(section.locator('h3')).toHaveText('Carbon Mapper aircraft passes, 2016 to July 2022');
+  const rows = section.locator('tbody tr');
+  await expect(rows).toHaveCount(3);
+  await expect(rows.nth(0)).toHaveText(/2020\s*2\s*0/);
+  await expect(rows.nth(1)).toHaveText(/2018\s*not listed\s*1/);
+  await expect(rows.nth(2)).toHaveText(/2017\s*3\s*2/);
+  const caption = section.locator('caption');
+  await expect(caption).toContainText('a few days in a few years');
+  await expect(caption).toContainText('not part of the methane estimate');
+  await expect(section).toContainText('AVIRIS-NG');
+  // each source's own sentence stays under its own table
+  await expect(caption).not.toContainText('CO2');
+  await expect(page.locator('#observed [data-source="carbonmapper-co2"] caption')).not.toContainText('aircraft');
+  const results = await new AxeBuilder({ page }).include('#observed').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id)).toEqual([]);
+
+  await page.goto('/sites/shoreline/');
+  await page.locator('#observed summary').click();
+  const empty = page.locator('#observed [data-source="carbonmapper-history"]');
   await expect(empty.locator('table')).toHaveCount(0);
   await expect(empty).toContainText('Not searched');
 });

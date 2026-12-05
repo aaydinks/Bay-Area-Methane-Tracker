@@ -99,6 +99,14 @@ export const DATE_CONFIDENCE: Record<string, string> = {
   month: 'to the month',
 };
 
+// The sentence each counted source adds to its table's caption (ADR 0024, ADR 0035), so a
+// sentence about one gas or one period never appears under another source's counts.
+export const OBSERVED_NOTE: Record<string, string> = {
+  'carbonmapper-co2': 'CO2 is not estimated here.',
+  'carbonmapper-history':
+    'An aircraft campaign flew over a place on a few days in a few years. These earlier passes are not part of the methane estimate above.',
+};
+
 // Sources whose reported figures are one inventory year for one facility record (ADR 0033).
 // Such a source asks for a list of measure and figure for its newest year, not a row a year.
 // The text beside each is printed above its list and says whose figures they are.

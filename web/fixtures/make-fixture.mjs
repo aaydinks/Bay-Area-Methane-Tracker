@@ -74,6 +74,7 @@ const DATA_TERMS = [
   { source: 'cloudsen12', display_name: 'CloudSEN12+ v1.1 expert cloud labels', raw_publishable: true, derived_publishable: true, confirmed: false, checked_on: '2026-10-31', terms_url: 'https://huggingface.co/datasets/tacofoundation/cloudsen12', credit_line: 'CloudSEN12+ (Aybar et al. 2024, Data in Brief 56:110852), CC0' },
   { source: 'carbonmapper', display_name: 'Carbon Mapper (Tanager-1, aircraft)', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-10-30', terms_url: null, credit_line: 'Carbon Mapper, non-commercial use' },
   { source: 'carbonmapper-co2', display_name: 'Carbon Mapper CO2 plume and scene lists', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-11-25', terms_url: null, credit_line: 'Carbon Mapper, non-commercial use' },
+  { source: 'carbonmapper-history', display_name: 'Carbon Mapper aircraft passes, 2016 to July 2022', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: null, credit_line: 'Carbon Mapper, non-commercial use' },
   { source: 'emit-v2', display_name: 'NASA EMIT L2B CH4 v002', raw_publishable: true, derived_publishable: true, confirmed: false, checked_on: '2026-10-30', terms_url: 'https://lpdaac.usgs.gov/products/emitl2bch4plmv002/', credit_line: 'NASA EMIT L2B methane products, LP DAAC' },
   { source: 's2-local', display_name: 'ESA Copernicus Sentinel-2 L1C', raw_publishable: true, derived_publishable: true, confirmed: false, checked_on: '2026-10-30', terms_url: null, credit_line: 'Contains modified Copernicus Sentinel data' },
   { source: 'ghgrp', display_name: 'US EPA Greenhouse Gas Reporting Program', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-10-30', terms_url: 'https://www.epa.gov/ghgreporting', credit_line: 'US EPA Greenhouse Gas Reporting Program, accessed via Envirofacts' },
@@ -269,6 +270,12 @@ const CO2_CATALOGUE = [
   { metric_id: 'cm_co2_passes', label: 'Days searched for CO2', caveat: 'Days on which a scene that Carbon Mapper searched for CO2 covered the landfill. A year with no figure was not searched.' },
   { metric_id: 'cm_co2_plumes', label: 'CO2 plumes found on or beside the landfill', caveat: 'Plumes that start on the landfill\'s outline or within 500 m of it, whatever source Carbon Mapper tagged them with. A plume beside a landfill can come from a neighbouring plant. This search picks up only very large CO2 sources, such as power plants, so "none found" does not mean no CO2.' },
 ];
+// Counts of Carbon Mapper's older aircraft passes (ADR 0035), worded as config/metrics.yaml
+// words them. Their source's terms are not settled either, so every count is restricted.
+const HISTORY_CATALOGUE = [
+  { metric_id: 'cm_history_passes', label: 'Days an aircraft flew over, 2016 to 2022', caveat: "Days on which a methane scene from AVIRIS-NG or the Global Airborne Observatory, the aircraft Carbon Mapper lists for these years, covered at least 80% of the landfill's outline, from 2016 to July 2022. These campaigns flew over a place on a few days in a few years, so a year with no figure was not flown over. These passes are older than the methane estimate on this page and are not part of it." },
+  { metric_id: 'cm_history_plume_days', label: 'Days with a methane plume on or beside the landfill, 2016 to 2022', caveat: "Days on which Carbon Mapper listed at least one methane plume starting on the landfill's outline or within 500 m of it, under the rule the methane estimate uses: a plume tagged with another kind of source, or as close to a neighbouring source, is not counted. A flight that crossed only part of the landfill can find a plume; that day is counted here but not as a day flown over. A count of days is not an amount of gas." },
+];
 // How each landfill is run, from EPA's landfill gas program file (ADR 0025), worded as
 // config/metrics.yaml words it. The file is a list of current facts, so its rows carry the
 // file's edition as their period.
@@ -391,6 +398,9 @@ const metric_catalogue = PUBS.flatMap((pub) => [
   ...CALSMP_CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, unit: 'count', kind: 'reported', source: 'carb-calsmp', sort_order: CATALOGUE.length + GHGRP_DETAIL_CATALOGUE.length + CO2_CATALOGUE.length + LMOP_CATALOGUE.length + CES_CATALOGUE.length + AQS_CATALOGUE.length + WEBFIRE_CATALOGUE.length + NOTICES_CATALOGUE.length + CARB_CATALOGUE.length + i + 1,
   })),
+  ...HISTORY_CATALOGUE.map((m, i) => ({
+    publish_id: pub.publish_id, ...m, unit: 'count', kind: 'observed', source: 'carbonmapper-history', sort_order: 1000 + i + 1,
+  })),
 ]);
 // Made-up counts from made-up reports. Newby Island has two reports, one with a kind the
 // operator listed nothing for; Sonoma Central's one report gives a period that ends before it
@@ -512,6 +522,18 @@ const CO2_COUNTS = [
   ['newby-island', 'cm_co2_plumes', '2025', 1],
   ['potrero-hills', 'cm_co2_plumes', '2025', 1],
 ];
+// Made-up counts of older aircraft passes. Newby Island was flown over in 2017 (plumes on two
+// days) and 2020 (none), and has a plume day in 2018 with no counted pass; Potrero Hills was
+// flown over once in 2020; the other landfills were not flown over.
+const HISTORY_COUNTS = [
+  ['newby-island', 'cm_history_passes', '2017', 3],
+  ['newby-island', 'cm_history_plume_days', '2017', 2],
+  ['newby-island', 'cm_history_plume_days', '2018', 1],
+  ['newby-island', 'cm_history_passes', '2020', 2],
+  ['newby-island', 'cm_history_plume_days', '2020', 0],
+  ['potrero-hills', 'cm_history_passes', '2020', 1],
+  ['potrero-hills', 'cm_history_plume_days', '2020', 0],
+];
 const MEASURES = [
   ['newby-island', '1006179', 'epa_landfill_ch4', '2022', 58640],
   ['newby-island', '1006179', 'epa_landfill_ch4', '2023', 55555],
@@ -559,6 +581,9 @@ const site_metrics = PUBS.flatMap((pub) => MEASURES.map(([site_id, facility, met
   confirmed: true, source_id: facility, url: `https://data.epa.gov/efservice/HH_GAS_COLLECTION_SYSTEM_DETLS/facility_id/=/${facility}`, restricted: false, display_only: false, public_scope: true,
 }))).concat(CO2_COUNTS.map(([site_id, metric_id, period, value]) => ({
   publish_id: pub.publish_id, site_id, metric_id, period, source: 'carbonmapper-co2', value, value_text: null, unit: 'count', kind: 'observed',
+  confirmed: true, source_id: null, url: null, restricted: true, display_only: false, public_scope: true,
+}))).concat(HISTORY_COUNTS.map(([site_id, metric_id, period, value]) => ({
+  publish_id: pub.publish_id, site_id, metric_id, period, source: 'carbonmapper-history', value, value_text: null, unit: 'count', kind: 'observed',
   confirmed: true, source_id: null, url: null, restricted: true, display_only: false, public_scope: true,
 }))).concat(LMOP_ROWS.filter(([site_id]) => pub.publish_id === REVIEW || !SCREEN_SITES.some((s) => s.site_id === site_id)).map(([site_id, landfill, confirmed, metric_id, value, value_text]) => ({
   publish_id: pub.publish_id, site_id, metric_id, period: '2024-09', source: 'epa-lmop', value, value_text, unit: lmopUnit.get(metric_id), kind: 'reported',
