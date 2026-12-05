@@ -411,6 +411,29 @@ def ingest_aqs(
     typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
 
 
+@ingest_app.command("aqi")
+def ingest_aqi(
+    offline: Annotated[
+        bool, typer.Option(help="Rebuild from the newest files on disk, no download")
+    ] = False,
+    year: Annotated[
+        int | None,
+        typer.Option(help="Newest year to read (default: the newest year EPA holds in full)"),
+    ] = None,
+) -> None:
+    """EPA's yearly Air Quality Index by county: the county each landfill sits in, at the
+    county's newest year with a row, as context only
+    (-> data/interim/site_metrics/epa-aqi.parquet)."""
+    from methanewatch.ingest import pipeline
+
+    project = config.load_project()
+    if offline:
+        counts = _run_or_exit(pipeline.write_aqi, project)
+    else:
+        counts = _run_or_exit(pipeline.ingest_aqi, project, year)
+    typer.echo("\n".join(f"{k}: {v}" for k, v in counts.items()))
+
+
 @ingest_app.command("webfire")
 def ingest_webfire(
     offline: Annotated[

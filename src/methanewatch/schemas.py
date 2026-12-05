@@ -221,6 +221,35 @@ site_metrics = pa.DataFrameSchema(
     coerce=True,
 )
 
+# EPA's Air Quality Index by county (ADR 0037): one row per project county and year EPA lists.
+# Only these columns are kept; the file's counts of days in each of EPA's named bands are not.
+_days = pa.Column(int, pa.Check.in_range(0, 366))
+county_aqi = pa.DataFrameSchema(
+    {
+        "county": pa.Column(str),
+        "fips": pa.Column(str, pa.Check.str_matches(r"^\d{3}$")),
+        "year": pa.Column(int, pa.Check.in_range(1980, 2100)),
+        "aqi_days": pa.Column(int, pa.Check.in_range(1, 366)),
+        "aqi_median": pa.Column(int, pa.Check.ge(0)),
+        "aqi_p90": pa.Column(int, pa.Check.ge(0)),
+        "aqi_max": pa.Column(int, pa.Check.ge(0)),
+        "aqi_main_ozone": _days,
+        "aqi_main_pm25": _days,
+        "aqi_main_no2": _days,
+        "aqi_main_pm10": _days,
+        "aqi_main_co": _days,
+    },
+    checks=[
+        pa.Check(
+            lambda df: (df["aqi_median"] <= df["aqi_p90"]) & (df["aqi_p90"] <= df["aqi_max"]),
+            error="the median, 90th percentile and maximum must be in order",
+        ),
+    ],
+    strict=True,
+    coerce=True,
+    unique=["county", "year"],
+)
+
 # EPA WebFIRE landfill reports (ADR 0028), as the operator filed them. ``filings`` has one row
 # per reporting period in a filed report; a filing with no copy of EPA's template has no period.
 WEBFIRE_LIMIT_KINDS = ["surface", "wellhead-temperature", "wellhead-pressure", "other"]

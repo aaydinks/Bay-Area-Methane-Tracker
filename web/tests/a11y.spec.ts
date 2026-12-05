@@ -607,3 +607,54 @@ test('the nearest air monitors are listed with their distance and year, as conte
   await expect(page.locator(`${aqs} table`)).toHaveCount(0);
   await expect(page.locator(`${aqs} [data-testid="context-none"]`)).toContainText('No monitor close enough to this landfill');
 });
+
+test("EPA's index for the landfill's county is shown as the whole county's air, with no band names", async ({ page }) => {
+  // In the fixture, Newby Island's county is listed for 2024 and Sonoma Central's for 2025;
+  // Potrero Hills' county has no row in the years searched; Kiefer has a provisional outline,
+  // which the county does not depend on; Shoreline has nothing on file.
+  const aqi = '#context [data-source="epa-aqi"]';
+  const row = (name: string) => page.locator(`${aqi} tbody tr`).filter({ has: page.getByRole('rowheader', { name, exact: true }) });
+  // EPA's names for its bands of the index, and words that say what a level means for people
+  const banned = /\b(good|moderate|sensitive|unhealthy|healthy|hazardous|safe|unsafe|health|clean|cleaner|poor|better|worse)\b/i;
+  await page.goto('/sites/newby-island/');
+  await page.locator('#context summary').click();
+  await expect(page.locator('#context [data-testid="context-note"]')).toContainText('not attributed to the landfill');
+  await expect(page.locator(`${aqi} tbody tr`)).toHaveCount(11);
+  await expect(page.locator(`${aqi} caption`)).toContainText('the whole county the landfill is in');
+  await expect(page.locator(`${aqi} caption`)).toContainText('from 2021 to 2025');
+  await expect(row('County the landfill is in')).toContainText('Santa Clara County');
+  await expect(row("Year of the county's figures")).toHaveText(/2024$/); // a year, not a quantity
+  await expect(row('Median daily index value')).toHaveText(/45$/);
+  await expect(row('Days fine particles (PM2.5) set the index')).toHaveText(/320$/);
+  await expect(row('Days carbon monoxide (CO) set the index')).toHaveText(/0$/);
+  await expect(page.locator(aqi)).toContainText("the county's air from every source");
+  expect(await page.locator(aqi).innerText()).not.toMatch(banned);
+  await expect(page.locator(`${aqi} [data-testid="context-gap"]`)).toHaveCount(0);
+  // the county's figures are never placed among the landfill's own figures
+  await expect(page.locator('#reported, #observed').locator('text=index value')).toHaveCount(0);
+  const results = await new AxeBuilder({ page }).include('#context').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id)).toEqual([]);
+
+  await page.goto('/sites/sonoma-central/');
+  await page.locator('#context summary').click();
+  await expect(row("Year of the county's figures")).toHaveText(/2025$/);
+  await expect(row('Days coarser particles (PM10) set the index')).toHaveText(/365$/);
+
+  await page.goto('/sites/potrero-hills/');
+  await page.locator('#context summary').click();
+  await expect(row('County the landfill is in')).toContainText('Solano County');
+  await expect(row('Median daily index value')).toContainText('not listed');
+  await expect(row("Year of the county's figures")).toContainText('not listed');
+  await expect(page.locator(`${aqi} [data-testid="context-gap"]`)).toContainText("EPA's file has no index row for Solano County");
+  expect(await page.locator(aqi).innerText()).not.toMatch(banned);
+
+  await page.goto('/sites/kiefer/');
+  await page.locator('#context summary').click();
+  await expect(row('County the landfill is in')).toContainText('Sacramento County');
+  await expect(page.locator(`${aqi} [data-testid="outline-provisional"]`)).toHaveCount(0);
+
+  await page.goto('/sites/shoreline/');
+  await page.locator('#context summary').click();
+  await expect(page.locator(`${aqi} table`)).toHaveCount(0);
+  await expect(page.locator(`${aqi} [data-testid="context-none"]`)).toContainText("No figures from EPA's county file");
+});
