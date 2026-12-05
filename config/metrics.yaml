@@ -391,6 +391,58 @@ measures:
     unit: "lb/yr"
     kind: reported
     source: carb-toxics
+  # CARB's satellite methane programme (CalSMP), from its dashboard's own file (ADR 0034).
+  # Written by `mw ingest plume-notices`: per calendar year the file covers, how many plume
+  # events CARB lists at the landfill and what CARB's note says the operator reported. Only
+  # landfills with at least one event in the file get rows. The groups are those CARB's own
+  # definition of a resolved event names; each of CARB's set phrases is assigned to them in
+  # src/methanewatch/ingest/calsmp.py. Read on 2026-12-04. No rate is ever shown (ADR 0017).
+  carb_plume_events:
+    label: "Plumes seen by satellite that CARB told the operator about"
+    unit: "count"
+    kind: reported
+    source: carb-calsmp
+    caveat: >-
+      Plume events on the state air board's satellite methane dashboard placed at this
+      landfill, counted by the day the satellite saw each one; two plumes seen in one pass are
+      two events. A 0 means the dashboard lists none that year, not that there was no plume:
+      the satellites look only at chosen areas, on some days, and see only large plumes. The
+      plume sizes the dashboard shows come from its data provider and are not repeated here.
+  carb_plume_events_repair:
+    label: "Of these, the operator reported a repair, done or under way"
+    unit: "count"
+    kind: reported
+    source: carb-calsmp
+    caveat: >-
+      CARB's note says the operator repaired the source, or that repairs were in progress. This
+      is the operator's own statement to the state, not a finding by CARB or by this project.
+      One plume can carry more than one kind of answer.
+  carb_plume_events_no_exceedance:
+    label: "Of these, the operator reported finding no exceedance"
+    unit: "count"
+    kind: reported
+    source: carb-calsmp
+    caveat: >-
+      CARB's note says the operator checked and found no reading over the rule's limit, or one
+      below it. This is the operator's own statement to the state, not a finding by CARB or by
+      this project.
+  carb_plume_events_temporary:
+    label: "Of these, the operator reported a temporary activity"
+    unit: "count"
+    kind: reported
+    source: carb-calsmp
+    caveat: >-
+      CARB's note says the operator put the plume down to a temporary activity on the day it
+      was seen, such as work on the landfill. This is the operator's own statement to the
+      state.
+  carb_plume_events_no_answer:
+    label: "Of these, no answer from the operator listed yet"
+    unit: "count"
+    kind: reported
+    source: carb-calsmp
+    caveat: >-
+      CARB's note says only that it told the operator. An answer may be added later, so this
+      count can fall from one copy to the next.
   # CalEnviroScreen 5.0, the state's score for each census tract (ADR 0026). Context only
   # (ADR 0020): these describe the area around a landfill and are never attributed to it.
   # Written by `mw ingest calenviroscreen` from the outline of each landfill; nothing is
