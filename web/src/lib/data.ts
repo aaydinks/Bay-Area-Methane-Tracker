@@ -1,7 +1,7 @@
 // The published snapshot the whole site is built from. Written by scripts/fetch-data.mjs at
 // build time; pages import this module and never query anything at run time.
 
-import { AIR_DISTRICT, CHECK_TYPE, REGION } from '../config';
+import { AIR_DISTRICT, CHECK_TYPE, REGION, YEAR_LIST } from '../config';
 import type { Database } from './database.types';
 import { countWord, listText } from './format';
 import snapshotJson from '../data/snapshot.json';
@@ -245,6 +245,9 @@ export interface MeasureGroup {
   /** Every figure is a yearly count the project made from an agency's own list of records
    *  (ADR 0032), so a year listed with none is a true 0 and a year not covered has no row. */
   counted: boolean;
+  /** The source asks for its newest inventory year as a list of measure and figure (ADR 0033);
+   *  this is the note printed above the list, or null for every other source. */
+  yearList: string | null;
   /** Some figure comes through a match to the source's record that nobody has checked by hand. */
   unchecked: boolean;
   cell: (period: string, metricId: string) => SiteMetric | undefined;
@@ -273,6 +276,7 @@ function measureGroups(siteId: string, kind: MetricEntry['kind']): MeasureGroup[
       spans: mine.length > 0 && mine.every((r) => /^\d{4}-\d{2}-\d{2}\/\d{4}-\d{2}-\d{2}$/.test(r.period)),
       counted: kind === 'reported' && mine.length > 0 && mine.every((r) => /^\d{4}$/.test(r.period))
         && columns.every((m) => m.unit === 'count'),
+      yearList: source in YEAR_LIST && mine.length > 0 && mine.every((r) => /^\d{4}$/.test(r.period)) ? YEAR_LIST[source] : null,
       unchecked: mine.some((r) => !r.confirmed),
       cell: (period: string, metricId: string) => byKey.get(`${period}|${metricId}`),
     };
