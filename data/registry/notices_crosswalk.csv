@@ -1,0 +1,30 @@
+site_id,district_site,district_name,district_address,confirmed,notes
+newby-island,A9013,International Disposal Corp of CA,"1601 W Dixon Landing Rd, Milpitas",true,"Same street number and street as CalRecycle's address (1601 Dixon Landing Road), which omits the W. The recyclery at the same address has its own site number (A5472) and is not matched."
+acme-fill,A1464,Acme Fill Corporation,"950 Waterbird Way, Martinez",true,CalRecycle's address for this landfill.
+sonoma-central,A2254,"Republic Services of Sonoma County, Inc","500 Mecham Road, Petaluma",true,"Same street number and street as CalRecycle's address, which spells it Meacham. The district lists facility number 22987 under this site number."
+shoreline,A2740,City of Mountain View (Shoreline Landfill),"2600 Shoreline Boulevard, Mountain View",false,"The name says Shoreline Landfill, but the address is not CalRecycle's (1780 Amphitheater Parkway). Site A2561, Shoreline Amphitheatre on the closed landfill, is a separate facility and is not matched."
+potrero-hills,A2039,"Potrero Hills Landfill, Inc","3675 Potrero Hills Lane, Suisun City",true,"CalRecycle's address for this landfill. The gas-to-energy plant at the same address (Potrero Hills Energy Producers, site E0139) is a separate facility and is not matched."
+all-purpose,,,,false,"No notice in the table under a name or address that is clearly this landfill. EPA's ECHO lists 'City of Santa Clara' at 5401 Lafayette under site A3464; CalRecycle's address is 5500 Lafayette St. Not matched until checked."
+altamont,A2066,Waste Management of Alameda County,"10840 Altamont Pass Rd, Livermore",true,CalRecycle's address for this landfill.
+american-canyon,A9183,Napa-Vallejo Waste Management Authority,"End Eucalyptus Rd, Napa",false,CalRecycle gives 'Western Terminus Of Eucalyptus Drive'; no street number on either. Matched by name and place; not yet checked by hand.
+berryessa,,,,false,No notice in the table under a name or address that is clearly this landfill.
+burlingame,,,,false,No notice in the table under a name or address that is clearly this landfill.
+casa-grande,,,,false,No notice in the table under a name or address that is clearly this landfill.
+clover-flat,B1247,Clover Flat Resource & Recovery Park,"4380 SILVERADO TRL, Calistoga",true,CalRecycle's address for this landfill (4380 Silverado Trail Road).
+contra-costa-sanitary,,,,false,"No notice in the table under a name or address that is clearly this landfill. 'Contra Costa Waste Service Inc.' at 1300 Loveridge Road, Pittsburg (A9902) is not at CalRecycle's address."
+guadalupe,A3294,Guadalupe Rubbish Disposal,"15999 Guadalupe Mines Rd, San Jose",true,CalRecycle's address for this landfill. The gas plant at the same address has its own site number (B1669) and is not matched.
+hillside,,,,false,"No notice in the table under a name or address that is clearly this landfill. EPA's ECHO lists 'Cypress Amloc Land Co, Inc' in Colma under site A1364; whether that is this landfill is not checked."
+keller-canyon,A4618,Keller Canyon Landfill Company,"901 Bailey Road, Pittsburg",true,"Same street number and street as CalRecycle's address, which gives the town as Bay Point. The two Ameresco gas plants at the same address (B7667, E4772) are separate facilities and are not matched."
+kirby-canyon,A1812,Kirby Canyon Recycling and Disposal Facility,"910 Coyote Creek Drive, Morgan Hill",true,"Same street number as CalRecycle's address (910 Coyote Creek Golf Drive); the district's address leaves out 'Golf', and EPA's ECHO gives the full name for the same site number."
+ox-mountain,A2266,Browning-Ferris Industries of CA Inc,"12310 San Mateo Road, Half Moon Bay",false,CalRecycle gives no street address ('2 Mi N-E Half Moon Bay Off Hwy 92'). Matched by operator and place; not yet checked by hand.
+pacheco-pass,A6370,Recology Pacheco Pass,"Bloomfield Rd & Highway 152, Gilroy",false,"The name is CalRecycle's name for this landfill, but CalRecycle's address is 3675 Pacheco Pass Hwy. Not yet checked by hand."
+palo-alto,A2721,,,false,No notice in the table. EPA's ECHO lists 'City of Palo Alto Landfill' at Byxbee Park under this site number; CalRecycle's address is 2830 Embarcadero Road. Not yet checked by hand.
+redwood,A1179,Redwood Landfill Inc,"8950 Redwood Hwy, Novato",true,CalRecycle's address for this landfill.
+sunnyvale,,,,false,"No notice in the table under a name or address that is clearly this landfill. EPA's ECHO lists 'City of Sunnyvale/Public Works Dept' at 301 Carl Road under site A5905, marked as planned; whether that is this landfill is not checked."
+third-avenue,,,,false,No notice in the table under a name or address that is clearly this landfill.
+tri-cities,A2246,,,false,No notice in the table. EPA's ECHO lists 'Tri-Cities Recycling' at 7010 Auto Mall Parkway (CalRecycle's address) under this site number; the district's own table does not show it.
+vasco-road,A5095,Vasco Road Landfill,"4001 N Vasco Road, Livermore",true,CalRecycle's address for this landfill. The Ameresco gas plant at the same address (E0432) is a separate facility and is not matched.
+west-contra-costa,A1840,West Contra Costa County Landfill,"1 PARR BLVD, Richmond",false,CalRecycle gives no street number ('Parr Blvd & Garden Tract Rd'). Matched by name and place; not yet checked by hand.
+west-marin,,,,false,No notice in the table under a name or address that is clearly this landfill.
+zanker-material,,,,false,No notice in the table under a name or address that is clearly this landfill.
+zanker-road,,,,false,"No notice in the table under a name or address that is clearly this landfill. 'Zero Waste Energy Development Company' at 685 Los Esteros Road (E1277) is a separate plant and is not matched."
