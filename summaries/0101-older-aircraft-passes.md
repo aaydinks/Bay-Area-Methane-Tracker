@@ -1,6 +1,6 @@
 # PR #101: Older aircraft passes counted beside the estimate
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/101)
+**Status:** merged 2026-12-04 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/101)
 
 ## In one sentence
 
