@@ -481,6 +481,23 @@ def ingest_ghgrp(year: Annotated[int, typer.Option(help="Facility-list year")] =
     typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
 
 
+@ingest_app.command("ghgrp-detail")
+def ingest_ghgrp_detail(
+    offline: Annotated[
+        bool, typer.Option(help="Rebuild from the newest pull on disk, no download")
+    ] = False,
+) -> None:
+    """The figures behind each crosswalked landfill's reported methane under EPA subpart HH:
+    modelled generation, gas collected, collection efficiency, emissions by each of EPA's two
+    equations (-> data/interim/ghgrp_detail/, data/interim/site_metrics/ghgrp-detail.parquet)."""
+    from methanewatch.ingest import pipeline
+
+    project = config.load_project()
+    step = pipeline.write_ghgrp_detail if offline else pipeline.ingest_ghgrp_detail
+    counts = _run_or_exit(step, project)
+    typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
+
+
 @coverage_app.command("build")
 def coverage_build() -> None:
     """Build overpasses, attributed plumes and detections from interim footprints and plumes."""

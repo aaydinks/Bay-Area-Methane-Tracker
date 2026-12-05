@@ -1,0 +1,23 @@
+[
+ {
+  "facility_id": 1006179,
+  "reporting_year": 2013,
+  "facility_name": "NEWBY ISLAND LANDFILL",
+  "ghg_quantity": "4441.5",
+  "ghg_name": "METHANE"
+ },
+ {
+  "facility_id": 1006179,
+  "reporting_year": 2016,
+  "facility_name": "NEWBY ISLAND LANDFILL",
+  "ghg_quantity": "5603.4",
+  "ghg_name": "METHANE"
+ },
+ {
+  "facility_id": 1006179,
+  "reporting_year": 2023,
+  "facility_name": "NEWBY ISLAND LANDFILL",
+  "ghg_quantity": "7954.5",
+  "ghg_name": "METHANE"
+ }
+]

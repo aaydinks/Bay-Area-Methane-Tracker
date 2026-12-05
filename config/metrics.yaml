@@ -56,6 +56,70 @@ measures:
     kind: reported
     source: ghgrp
     caveat: "Filed only by sites that report stationary combustion to EPA."
+  # The figures behind each landfill's reported methane, from Envirofacts' subpart HH tables
+  # (ADR 0031). Written by `mw ingest ghgrp-detail`, in EPA's units: nothing is converted. What
+  # each figure is was read from 40 CFR 98.343 and 98.346 (eCFR editions of 2023-06-01 and
+  # 2026-12-03) on 2026-12-04. The set collection efficiencies quoted below are those of the
+  # rule's Table HH-3 before EPA's 2024 change (89 FR 31938), which covers every year published.
+  epa_hh_ch4_total:
+    label: "Reported total methane"
+    unit: "t CH4"
+    kind: reported
+    source: ghgrp-detail
+    caveat: >-
+      The operator's own total, calculated with EPA's method, not measured. It is the same total
+      as "Methane from the landfill" in t CO2e, here in tonnes of methane as EPA publishes it.
+      For a landfill with a gas collection system it is the result of one of EPA's two equations,
+      HH-6 or HH-8, which the operator chooses.
+  epa_hh_ch4_generated:
+    label: "Methane made, by EPA's model"
+    unit: "t CH4"
+    kind: reported
+    source: ghgrp-detail
+    caveat: >-
+      The operator's calculation with EPA's model of how buried waste breaks down (equation
+      HH-1), from the tonnes of waste buried each year. It is a model, not a measurement.
+  epa_hh_ch4_collected:
+    label: "Methane caught by the gas system"
+    unit: "t CH4"
+    kind: reported
+    source: ghgrp-detail
+    caveat: >-
+      The operator's calculation with EPA's equation HH-4, from its own meters' readings of gas
+      flow and methane content. It is not measured by EPA or by this project. Only a landfill
+      with a gas collection system reports it.
+  epa_hh_collection_efficiency:
+    label: "Share counted as caught"
+    unit: "fraction"
+    kind: reported
+    source: ghgrp-detail
+    caveat: >-
+      The share of the methane made that the operator counts its gas system as catching, as a
+      fraction: 0.75 means three quarters. It is the operator's estimate from EPA's set values
+      for each kind of cover over the waste, not a measurement. For the years shown, the rule set
+      0.75 for areas with intermediate soil cover and gas collection, and told operators to use
+      0.75 when the areas under each cover were not known. EPA lowered the set values in 2024.
+  epa_hh_ch4_emitted_hh6:
+    label: "Methane emitted by equation HH-6, from the model"
+    unit: "t CH4"
+    kind: reported
+    source: ghgrp-detail
+    caveat: >-
+      The operator's calculation: the methane the model says the landfill makes, less the methane
+      caught and destroyed, less a share of the rest taken up by the soil cover. When more is
+      caught than the model gives, the rule has the operator start from the methane caught
+      instead. This result is then small, and the rule has the operator report the result of
+      equation HH-8.
+  epa_hh_ch4_emitted_hh8:
+    label: "Methane emitted by equation HH-8, from the gas caught"
+    unit: "t CH4"
+    kind: reported
+    source: ghgrp-detail
+    caveat: >-
+      The operator's calculation: the methane caught is divided by the share counted as caught
+      to give the methane made. What was not caught, less a share taken up by the soil cover,
+      counts as emitted, with any caught methane that was not destroyed. Under the rule, the
+      operator reports whichever of the two equations best represents the landfill.
   # Carbon Mapper's CO2 search, as counts per landfill and year (ADR 0024). Counted by
   # `mw ingest carbonmapper-co2` from its CO2 plume list and CO2 scene lists; nothing is
   # modelled. "500 m" below is attribution.buffer_m in project.yaml, and a test keeps the two
