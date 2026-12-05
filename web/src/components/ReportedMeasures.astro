@@ -55,9 +55,7 @@ function inventoryFigure(cell: SiteMetric, m: MetricEntry): string {
                 return (
                   <tr>
                     <th scope="row">{m.label}</th>
-                    {cell
-                      ? <td class={cell.value == null ? 'text' : 'figure'}>{inventoryFigure(cell, m)}</td>
-                      : <td class="muted figure">not listed</td>}
+                    {cell ? <td>{inventoryFigure(cell, m)}</td> : <td class="muted">not listed</td>}
                   </tr>
                 );
               })}
@@ -198,9 +196,10 @@ function inventoryFigure(cell: SiteMetric, m: MetricEntry): string {
 <style>
   /* Measure names are long: let the column headings wrap so five columns fit a desktop page. */
   th[scope="col"] { white-space: normal; min-width: 6.5rem; max-width: 11rem; vertical-align: bottom; }
-  /* An inventory list has long pollutant names: let them wrap so the figure stays in view on a
-     phone, and keep each figure with its unit on one line. */
-  table.year-list th[scope="row"] { white-space: normal; }
-  table.year-list td.figure { white-space: nowrap; }
-  table.year-list td.text { min-width: 10rem; }
+  /* An inventory list has long pollutant names and a long record name: the table takes the
+     width it is given and every cell wraps, so each figure stays in view on any phone. */
+  table.year-list { width: 100%; table-layout: fixed; }
+  table.year-list th[scope="col"] { min-width: 0; max-width: none; }
+  table.year-list th[scope="row"], table.year-list td { white-space: normal; overflow-wrap: anywhere; }
+  table.year-list thead th:first-child { width: 55%; }
 </style>
