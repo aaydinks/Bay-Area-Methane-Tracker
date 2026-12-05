@@ -25,7 +25,12 @@ What was checked on 2026-12-04:
   emission equations", and lists no columns.
 - **The meaning of each column used here was read from the rule**: 40 CFR 98.343
   (calculations) and 98.346 (what each annual report must contain), in the eCFR editions of
-  2023-06-01 (the rule in force for the years published) and 2026-12-03. The column names
+  2017-01-01 (the earliest the eCFR's point-in-time service gives), 2023-06-01 and
+  2026-12-03. The 2017 and 2023 editions read the same on every point used here: Table HH-3
+  sets 60%, 75% and 95% by cover type, 0.75 is the value to use when the areas are not known,
+  and 98.346(j)(13) has the operator choose HH-6 or HH-8. The 2026 edition carries EPA's 2024
+  change (89 FR 31938), which lowered Table HH-3 to 50%, 65% and 85%. The rule as it stood
+  for reporting years 2010 to 2015 was not read: check. The column names
   follow the rule's wording (`annual_qty_recoverd_ch4_eq_hh4` is the quantity from equation
   HH-4, `equation_hh8_result` is the result of equation HH-8, and so on).
 - **The reading was checked by arithmetic on the pilot landfills' rows**, every year:
@@ -41,8 +46,9 @@ What was checked on 2026-12-04:
   - EPA's t CO2e total (ADR 0019) is exactly 25 times the t CH4 total, for every year of
     all four landfills. So EPA applied a GWP of 25 to these years, the value the project's
     operator comparison already uses (`config/impact.yaml` is not changed here).
-- **Envirofacts holds 2010 to 2023.** No table has a 2024 row for any landfill in the
-  country.
+- **Envirofacts holds 2010 to 2023.** The three tables the measures come from were each
+  downloaded whole: none has a year after 2023 for any landfill in the country. A query of the
+  fourth for 2024 returned no rows.
 - **Coverage.** Only the four landfills matched by hand in `operator_crosswalk.csv` are
   pulled: Newby Island, Sonoma Central and Potrero Hills for 2010 to 2023, Shoreline for
   2010 to 2018 (its reports end there). Acme Fill has no GHGRP record. None of the other 47
@@ -81,9 +87,9 @@ What was checked on 2026-12-04:
 4. **Each caveat says whose figure it is**: the operator's own calculation with EPA's
    method, not a measurement. The gas caught is worked out from the operator's own meters,
    so its caveat says it is not measured by EPA or by this project rather than "not
-   measured". The collection efficiency caveat gives the rule's set value of 0.75 for the
-   years shown (Table HH-3 before EPA's 2024 change, 89 FR 31938) and says EPA lowered the
-   set values in 2024. The HH-6 caveat says why it can be small: when more gas is caught than
+   measured". The collection efficiency caveat gives the rule's set value of 0.75 as
+   published from 2017 until EPA lowered the set values in 2024, and claims nothing about the
+   rule's earlier text. The HH-6 caveat says why it can be small: when more gas is caught than
    the model gives, the rule starts from the gas caught and then requires HH-8 as the total.
 5. **Their own table.** The measures carry their own source key, `ghgrp-detail`, with its own
    row in `config/data_terms.yaml` (open) and `DATA_TERMS.md`. The website groups reported
@@ -123,8 +129,8 @@ It can explain:
   Shoreline until 2011.
 - **How much rests on one assumed share.** HH-8 scales the gas caught by the collection
   efficiency. The efficiencies reported lie between 0.62 and 0.77, and 14 of the 51
-  landfill-years use exactly 0.75, the rule's set value (all of Shoreline's years, Sonoma
-  Central's 2010 to 2014). A small change in that share moves the emitted figure a lot,
+  landfill-years use exactly 0.75, the value the rule's 2017 text sets for intermediate cover
+  and for unknown areas (all of Shoreline's years, Sonoma Central's 2010 to 2014). A small change in that share moves the emitted figure a lot,
   because the emitted figure is the small difference between two large ones.
 - **When the model and the meters disagree.** At Newby Island in 7 of 14 years the gas caught
   is more than the model says the landfill makes, so its HH-6 result is about 200 t and the

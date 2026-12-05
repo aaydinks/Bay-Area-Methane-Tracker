@@ -58,9 +58,11 @@ measures:
     caveat: "Filed only by sites that report stationary combustion to EPA."
   # The figures behind each landfill's reported methane, from Envirofacts' subpart HH tables
   # (ADR 0031). Written by `mw ingest ghgrp-detail`, in EPA's units: nothing is converted. What
-  # each figure is was read from 40 CFR 98.343 and 98.346 (eCFR editions of 2023-06-01 and
-  # 2026-12-03) on 2026-12-04. The set collection efficiencies quoted below are those of the
-  # rule's Table HH-3 before EPA's 2024 change (89 FR 31938), which covers every year published.
+  # each figure is was read from 40 CFR 98.343 and 98.346 (eCFR editions of 2017-01-01, the
+  # earliest the eCFR serves, 2023-06-01 and 2026-12-03) on 2026-12-04. The set collection
+  # efficiencies quoted below are those of Table HH-3 in the 2017 and 2023 editions, before
+  # EPA's 2024 change (89 FR 31938). The rule as it stood for reporting years 2010 to 2015 was
+  # not read: check.
   epa_hh_ch4_total:
     label: "Reported total methane"
     unit: "t CH4"
@@ -96,9 +98,10 @@ measures:
     caveat: >-
       The share of the methane made that the operator counts its gas system as catching, as a
       fraction: 0.75 means three quarters. It is the operator's estimate from EPA's set values
-      for each kind of cover over the waste, not a measurement. For the years shown, the rule set
-      0.75 for areas with intermediate soil cover and gas collection, and told operators to use
-      0.75 when the areas under each cover were not known. EPA lowered the set values in 2024.
+      for each kind of cover over the waste, not a measurement. In the rule as published from
+      2017 until EPA lowered the set values in 2024, the set value was 0.75 for areas with
+      intermediate soil cover and gas collection, and 0.75 was to be used when the areas under
+      each cover were not known.
   epa_hh_ch4_emitted_hh6:
     label: "Methane emitted by equation HH-6, from the model"
     unit: "t CH4"

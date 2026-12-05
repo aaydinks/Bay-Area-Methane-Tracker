@@ -45,7 +45,8 @@ reported figure cannot tell how much of the gap comes from the way the figure wa
   half to two times. When Sonoma Central switched equations in 2014, its reported total fell
   from 6,213 to 2,348 tonnes with little change in the gas it caught.
 - **Much rests on one assumed share.** The collection share used lies between 0.62 and 0.77,
-  and 14 of the 51 landfill-years use exactly 0.75, the rule's set value for those years.
+  and 14 of the 51 landfill-years use exactly 0.75, a set value in the rule (checked in its
+  text from 2017 on; the earlier text was not read).
 - EPA's two totals for these landfills differ by a factor of exactly 25, so the conversion
   factor the project already uses for EPA's figures matches EPA's.
 - Only 4 of the 52 landfills are matched to an EPA facility so far: Newby Island, Sonoma

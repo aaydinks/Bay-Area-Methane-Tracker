@@ -13,8 +13,8 @@ fails, so each facility's every year is downloaded):
 
 Envirofacts' own metadata pages list each table's columns but describe none of them (checked
 2026-12-04). What each column holds was read from the rule, 40 CFR 98.343 and 98.346 (eCFR
-editions of 2023-06-01, in force for the years published, and of 2026-12-03), and checked by
-arithmetic on the pilot landfills' rows (ADR 0031).
+editions of 2017-01-01, the earliest the eCFR serves, 2023-06-01 and 2026-12-03), and checked
+by arithmetic on the pilot landfills' rows (ADR 0031).
 
 Every figure is the operator's own calculation with EPA's method. Nothing here is measured by
 EPA or by this project, and nothing is converted: each figure keeps EPA's unit.
