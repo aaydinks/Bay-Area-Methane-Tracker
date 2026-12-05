@@ -117,6 +117,17 @@ for await (const file of files(distDir)) {
   if (/sb_secret_|service_role/i.test(text)) problems.push(`${rel}: contains what looks like a secret key`);
 }
 
+// Map layers about the region's air (ADR 0036) are never tied to a landfill: their key names no
+// site and holds no figure for one.
+const contextDir = path.join(distDir, 'context');
+const siteWords = (snapshot.sites ?? []).flatMap((s) => [s.site_id, s.name]).filter(Boolean);
+for (const name of await readdir(contextDir).catch(() => [])) {
+  if (!/\.json$/i.test(name)) continue;
+  const text = await readFile(path.join(contextDir, name), 'utf8');
+  if (/"site(_id)?"\s*:/i.test(text)) problems.push(`context/${name}: a map layer's key carries a site`);
+  for (const w of siteWords) if (text.includes(w)) problems.push(`context/${name}: a map layer's key names ${w}`);
+}
+
 // No download may hold a restricted row: estimates and check results built from display-only
 // data are counted against the rows the snapshot marks open.
 const downloadsDir = path.join(distDir, 'data');

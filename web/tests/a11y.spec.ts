@@ -195,6 +195,43 @@ test('the map steps through plumes month by month', async ({ page }) => {
   expect(serious.map((v) => `${v.id}: ${v.help} ${v.nodes[0]?.html.slice(0, 160) ?? ''}`)).toEqual([]);
 });
 
+test('the fine-particle layer is off at first and, when on, is keyed as context with its source', async ({ page }) => {
+  const pictures: string[] = [];
+  page.on('request', (r) => {
+    if (r.url().includes('/context/pm25.png')) pictures.push(r.url());
+  });
+  await page.goto('/map/');
+  const load = page.getByRole('button', { name: 'Load the map now' });
+  if (await load.isVisible()) await load.click({ timeout: 3000 }).catch(() => undefined);
+  await expect(page.locator('.timeline-label')).toContainText(/plumes? seen/);
+  const legend = page.locator('[data-testid="air-legend"]');
+  const toggle = page.getByLabel(/Fine particles in the air, \d{4} average \(context\)/);
+  // Off on load: no key, and the picture is not fetched with the page.
+  await expect(legend).toHaveCount(0);
+  await page.locator('details.map-more summary').click();
+  await expect(toggle).not.toBeChecked();
+  expect(pictures).toEqual([]);
+  // On: the key gives the title, unit, scale, the fixed sentences, the source and the licence.
+  await toggle.check();
+  await expect(legend).toBeVisible();
+  await expect(legend).toHaveAttribute('data-measure-kind', 'context');
+  await expect(legend.getByRole('heading')).toHaveText(/^Fine particles \(PM2\.5\), \d{4} average$/);
+  await expect(legend).toContainText('µg/m³ (micrograms per cubic metre)');
+  await expect(legend).toContainText('Fine particles come from many sources, such as traffic, wood burning, industry and wildfire smoke.');
+  await expect(legend).toContainText('It is not a measure of what any landfill emits and is not attributed to the landfills on this map.');
+  await expect(legend.getByRole('link', { name: /Washington University in St\. Louis, SatPM V6\.GL\.03/ })).toHaveAttribute('href', 'https://www.satpm.org/v6-gl-03');
+  await expect(legend.getByRole('link', { name: 'CC BY 4.0' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by/4.0/');
+  // Nothing in the key names a landfill or judges the air.
+  await expect(legend).not.toContainText(/\b(good|unhealthy|safe|dangerous|moderate|hazardous|AQI|standard)\b/i);
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => `${v.id}: ${v.nodes[0]?.html.slice(0, 160) ?? ''}`)).toEqual([]);
+  // Off again: the key goes with it.
+  await toggle.uncheck();
+  await expect(legend).toHaveCount(0);
+  // The page's own text carries the same fixed sentences, where the wording check reads them.
+  await expect(page.locator('#about-air-layer')).toContainText('not attributed to the landfills on this map');
+});
+
 test('the map and site pages lead with one sentence and keep the notices', async ({ page }) => {
   for (const route of ['/map/', '/sites/newby-island/']) {
     await page.goto(route);

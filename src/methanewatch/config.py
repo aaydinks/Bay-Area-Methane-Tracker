@@ -129,6 +129,8 @@ class ContextSettings(_Strict):
 
     # No air monitor farther than this from a landfill's outline is listed (ADR 0027)
     monitor_limit_km: float = Field(default=25.0, gt=0)
+    # The fine-particle map layer is clipped to this box (ADR 0036). It must hold every region.
+    pm25_layer_bbox: BBox = (-123.64, 36.7, -120.0, 39.0)
 
 
 class ProjectConfig(_Strict):
@@ -163,6 +165,11 @@ class ProjectConfig(_Strict):
                 raise ValueError(
                     f"region {r.id} reaches east of {abs(UTM10_EAST_LON):g}°W, outside UTM zone 10N"
                 )
+        lw, ls, le, ln = self.context.pm25_layer_bbox
+        for r in self.regions:
+            west, south, east, north = r.bbox
+            if west < lw or south < ls or east > le or north > ln:
+                raise ValueError(f"context.pm25_layer_bbox does not hold region {r.id}")
         return self
 
     @property

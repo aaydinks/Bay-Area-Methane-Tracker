@@ -1,0 +1,73 @@
+{
+  "layer": "pm25",
+  "kind": "context",
+  "measure": "Fine particles (PM2.5), annual average",
+  "year": 2024,
+  "unit": "µg/m³",
+  "image": "pm25.png",
+  "width": 364,
+  "height": 583,
+  "coordinates": [
+    [
+      -123.64,
+      39.0
+    ],
+    [
+      -120.0,
+      39.0
+    ],
+    [
+      -120.0,
+      36.7
+    ],
+    [
+      -123.64,
+      36.7
+    ]
+  ],
+  "grid": "0.01 degree cells in latitude and longitude (WGS84), resampled to 583 rows evenly spaced in Web Mercator",
+  "no_estimate": "transparent (open water)",
+  "box_range": [
+    3.4,
+    12.9
+  ],
+  "ramp": {
+    "min": 3.0,
+    "max": 13.0,
+    "colours": [
+      "#dadaeb",
+      "#bcbddc",
+      "#9e9ac8",
+      "#756bb1",
+      "#54278f"
+    ],
+    "values": [
+      3.0,
+      5.5,
+      8.0,
+      10.5,
+      13.0
+    ],
+    "ticks": [
+      3,
+      8,
+      13
+    ],
+    "step": 0.1
+  },
+  "source": {
+    "name": "SatPM V6.GL.03",
+    "publisher": "Atmospheric Composition Analysis Group, Washington University in St. Louis",
+    "page": "https://www.satpm.org/v6-gl-03",
+    "file": "https://satpmdata.s3.amazonaws.com/V6GL03/CNNPM25/Annual/NA/V6GL03.CNNPM25.NA.202401-202412.nc",
+    "sha256": "27cd9e96bd31c36bd3b6f05c482ecbb36238e27dbe9269a1c73e71a67e49b819",
+    "pull_id": "satpm-20261205T021025Z"
+  },
+  "licence": {
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "credit": "Atmospheric Composition Analysis Group, Washington University in St. Louis, SatPM V6.GL.03 surface PM2.5",
+  "citation": "Shen, S., Li, C., van Donkelaar, A., Jacobs, N., Wang, C. and Martin, R. V. (2024). Enhancing Global Estimation of Fine Particulate Matter Concentrations by Including Geophysical a Priori Information in Deep Learning. ACS ES&T Air. doi:10.1021/acsestair.3c00054",
+  "checked_on": "2026-12-04"
+}

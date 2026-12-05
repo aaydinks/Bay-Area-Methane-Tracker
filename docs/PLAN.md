@@ -719,6 +719,7 @@ Each is its own pull request from `main`. Sources were checked live on 2026-12-0
 | 5 | Carbon Mapper, 2016 to mid-2022 | Older aircraft passes, with the passes that saw nothing. Each older instrument needs its own sourced detection limit before it enters a fit | Not started |
 | 6 | EPA subpart HH detail tables | Collection efficiency and methane recovered, for the operator comparison | Shown as a yearly table on a landfill's page (ADR 0031). Not used by the operator comparison |
 | 7 | CARB and air district emission inventories | Each landfill's own reported air pollutants, one year at a time | Pulled by `mw ingest pollutants` and shown as a list of measure and figure for CARB's newest inventory year (ADR 0033); the air district's workbook checks CARB's toxic figures and is not shown. Review copies only until CARB's terms are confirmed |
+| 8 | Washington University's satellite-derived fine particles (SatPM V6.GL.03) | A layer on the map showing the region's air, as context (ADR 0020 amended) | Built (ADR 0036): `mw context pm25-layer` writes the 2024 average as a picture and its key into `web/public/context/`, committed; off by default; never read at a landfill. The source is open (CC BY 4.0) |
 
 ### 17.2 Rules for these sources
 

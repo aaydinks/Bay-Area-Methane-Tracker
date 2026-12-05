@@ -30,6 +30,8 @@ dependencies = [
     "rasterio>=1.4",
     "rioxarray>=0.17",
     "xarray>=2024.7",
+    "netcdf4>=1.7", # the fine-particle map layer's source file (ADR 0036)
+    "pillow>=10.4", # writes the map layer's image
     # catalogs
     "pystac-client>=0.8",
     "earthaccess>=0.11",
