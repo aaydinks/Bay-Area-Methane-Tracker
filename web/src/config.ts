@@ -98,3 +98,13 @@ export const DATE_CONFIDENCE: Record<string, string> = {
   week: 'to the week',
   month: 'to the month',
 };
+
+// Sources whose reported figures are one inventory year for one facility record (ADR 0033).
+// Such a source asks for a list of measure and figure for its newest year, not a row a year.
+// The text beside each is printed above its list and says whose figures they are.
+export const YEAR_LIST: Record<string, string> = {
+  'carb-criteria':
+    "The figures the landfill's air district reported to the California Air Resources Board (CARB) for the facility record matched to this landfill. The operator and the district work them out, by calculation or by measurement, from what the facility does. They are not measurements by CARB or by this project.",
+  'carb-toxics':
+    'The same facility record, for eight substances that nearly every landfill record lists, as the air district reported them to CARB. CARB notes that many facilities update their toxic figures only every few years, so a figure may date from an earlier inventory year, and that the figures are best read as upper values that may since have gone down.',
+};

@@ -33,6 +33,11 @@
 - Agency records (ADR 0032): the air district's table of notices it has issued and ECHO's
   Clean Air Act file -> the records at matched landfills in ``interim/notices/``, and yearly
   counts of the air district's notices in ``interim/site_metrics/baaqmd-notices.parquet``.
+- Reported air pollutants: CARB's emission inventory for each landfill's matched facility
+  record -> ``interim/pollutants/``, and its criteria pollutants and eight toxic substances
+  for the newest database year in ``interim/site_metrics/carb-criteria.parquet`` and
+  ``carb-toxics.parquet``; the Bay Area Air District's toxic inventory is read only to check
+  CARB's toxic figures (ADR 0033).
 - CARB's satellite methane programme (ADR 0034): the dashboard's file of plume events, the
   operator's answer to each as CARB notes it -> every event placed against the registry
   outlines in ``interim/calsmp/``, and yearly counts per landfill in
@@ -62,6 +67,7 @@ from methanewatch.ingest import (
     ghgrp,
     ghgrp_detail,
     lmop,
+    pollutants,
     webfire,
 )
 from methanewatch.provenance import PullManifest
@@ -273,6 +279,65 @@ def write_ghgrp_detail(project: ProjectConfig) -> dict:
         "landfills_with_rows": int(rows["site_id"].nunique()),
         "first_year": int(years.min()) if len(rows) else None,
         "last_year": int(years.max()) if len(rows) else None,
+        "measure_rows": len(rows),
+        "figures_left_off_pages": int(left_out["rows"].sum()),
+    }
+
+
+def ingest_pollutants(project: ProjectConfig) -> dict:
+    registry = project.resolve(project.paths.registry)
+    crosswalk = pollutants.read_crosswalk(registry / "carb_facility_crosswalk.csv")
+    raw = project.resolve(project.paths.raw)
+    pollutants.pull(crosswalk, raw)
+    pollutants.pull_district(raw)
+    return write_pollutants(project)
+
+
+def write_pollutants(project: ProjectConfig) -> dict:
+    """Each matched landfill's reported air pollutants, from the newest pulls (ADR 0033).
+
+    Rerun this after ``data/registry/carb_facility_crosswalk.csv`` changes. A corrected match
+    needs no download; a newly matched record does, because only matched records are pulled.
+    """
+    raw = project.resolve(project.paths.raw)
+    pulls = pollutants.finished_pulls(raw, pollutants.CARB_RAW)
+    district_pulls = pollutants.finished_pulls(raw, pollutants.DISTRICT_SOURCE)
+    if not pulls or not district_pulls:
+        raise FileNotFoundError("no CARB or Air District inventory yet; run `mw ingest pollutants`")
+    newest = pulls[-1]
+    registry = project.resolve(project.paths.registry)
+    crosswalk = pollutants.read_crosswalk(registry / "carb_facility_crosswalk.csv")
+    got = pollutants.tables(newest, crosswalk)
+    workbook = sorted(district_pulls[-1].glob("*.xlsx"))[-1]
+    district = pollutants.district_toxics(workbook, crosswalk)
+    check = pollutants.check_toxics(got["toxics"], district)
+    rows, left_out = pollutants.measures(got, pull_id=newest.name)
+
+    interim = project.resolve(project.paths.interim)
+    out = interim / "pollutants"
+    out.mkdir(parents=True, exist_ok=True)
+    for name in ("records", "criteria", "toxics"):
+        got[name].to_parquet(out / f"carb_{name}.parquet")
+    district.to_parquet(out / "district_toxics.parquet")
+    check.to_csv(out / "toxics_check.csv", index=False)
+    left_out.to_csv(out / "left_off_pages.csv", index=False)
+    missing = pollutants.missing_records(got, crosswalk)
+    pd.DataFrame({"site_id": missing}).to_csv(out / "records_not_listed.csv", index=False)
+    (interim / "site_metrics").mkdir(parents=True, exist_ok=True)
+    for source in (pollutants.CRITERIA_SOURCE, pollutants.TOXICS_SOURCE):
+        part = rows[rows["source"] == source].reset_index(drop=True)
+        part.to_parquet(interim / "site_metrics" / f"{source}.parquet")
+    years = sorted(set(got["records"]["year"]))
+    return {
+        "pull": newest.name,
+        "database_year": years[-1] if years else None,
+        "records_matched": len(pollutants.matched(crosswalk)),
+        "records_confirmed": int(pollutants.matched(crosswalk)["confirmed"].sum()),
+        "records_not_listed": len(missing),
+        "landfills_with_toxics": int(got["toxics"]["site_id"].nunique()),
+        "district_inventory_year": pollutants.DISTRICT_YEAR,
+        "bay_area_toxics_checked": len(check),
+        "bay_area_toxics_agree": int(check["agree"].sum()),
         "measure_rows": len(rows),
         "figures_left_off_pages": int(left_out["rows"].sum()),
     }

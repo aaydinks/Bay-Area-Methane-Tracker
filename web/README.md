@@ -73,7 +73,12 @@ Rebuild after a publication changes: trigger a deploy from the dashboard, or cal
   figures come from reports filed for a span of dates, such as the reports landfills file with
   EPA twice a year (ADR 0029), gets a row for each report under its own period, "none listed"
   where the report lists nothing, a sentence saying the counts are the operator's own records,
-  and a link to each report. The
+  and a link to each report. A source named in `YEAR_LIST` in `src/config.ts`, such as CARB's
+  emission inventory (ADR 0033), gets one facility record's figures for its newest inventory
+  year as a list of measure and figure, under the note `YEAR_LIST` gives it; other sources with a
+  plain year keep the yearly table. A reported source is left out of a page unless the copy
+  holds a figure from it (ADR 0032), so a public page never says a restricted source's figures
+  are not on file when they are only withheld. The
   section is left out for a copy published before the measures existed. `ObservedMeasures.astro` is its
   twin for counts the project made in a source's lists (today, CO2 plumes near a landfill): a
   year with no count reads as not searched, and the section appears only when the copy holds

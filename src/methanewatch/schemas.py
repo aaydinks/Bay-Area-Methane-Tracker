@@ -293,6 +293,76 @@ ghgrp_detail_table = pa.DataFrameSchema(
     coerce=True,
 )
 
+# CARB's emission inventory and the Bay Area Air District's toxic inventory (ADR 0033). Only
+# figures and the record's own description are kept: no risk or prioritisation column is read.
+carb_records = pa.DataFrameSchema(
+    {
+        "site_id": pa.Column(str),
+        "county": pa.Column(str),
+        "air_basin": pa.Column(str),
+        "district": pa.Column(str),
+        "facility_id": pa.Column(str),
+        "name": pa.Column(str),
+        "street": pa.Column(str, nullable=True),
+        "city": pa.Column(str, nullable=True),
+        "zip": pa.Column(str, nullable=True),
+        "sic": pa.Column(str, nullable=True),
+        "district_name": pa.Column(str, nullable=True),
+        "confirmed": pa.Column(bool),
+        "year": pa.Column(int, pa.Check.in_range(1987, 2100)),
+        "url": pa.Column(str),
+    },
+    strict=True,
+    coerce=True,
+    unique=["site_id"],
+)
+
+carb_criteria = pa.DataFrameSchema(
+    {
+        "site_id": pa.Column(str),
+        "district": pa.Column(str),
+        "facility_id": pa.Column(str),
+        "pollutant_id": pa.Column(str),
+        "pollutant": pa.Column(str),
+        "figure_as_written": pa.Column(str),
+        "tons_yr": pa.Column(float, nullable=True),
+        "year": pa.Column(int, pa.Check.in_range(1987, 2100)),
+    },
+    strict=True,
+    coerce=True,
+)
+
+carb_toxics = pa.DataFrameSchema(
+    {
+        "site_id": pa.Column(str),
+        "district": pa.Column(str),
+        "facility_id": pa.Column(str),
+        "cas": pa.Column(str),
+        "pollutant": pa.Column(str),
+        "figure_as_written": pa.Column(str),
+        "lb_yr": pa.Column(float, nullable=True),
+        "year": pa.Column(int, pa.Check.in_range(1996, 2100)),
+    },
+    strict=True,
+    coerce=True,
+)
+
+district_toxics = pa.DataFrameSchema(
+    {
+        "site_id": pa.Column(str),
+        "facility_id": pa.Column(str),
+        "plant_name": pa.Column(str),
+        "address": pa.Column(str),
+        "city": pa.Column(str),
+        "pollutant_code": pa.Column(str),
+        "pollutant": pa.Column(str),
+        "lb_yr": pa.Column(float, nullable=True),
+        "year": pa.Column(int, pa.Check.in_range(2000, 2100)),
+    },
+    strict=True,
+    coerce=True,
+)
+
 site_estimates = pa.DataFrameSchema(
     {
         "site_id": pa.Column(str),

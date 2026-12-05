@@ -265,6 +265,106 @@ measures:
     caveat: >-
       Notices that cite the air district's Regulation 8, Rule 34, its rule for collecting and
       controlling landfill gas and for methane at the landfill's surface.
+  # CARB's emission inventory (CEIDARS), as the Facility Search Tool gives one facility record's
+  # detail for its newest database year (ADR 0033). Written by `mw ingest pollutants` for the
+  # record each landfill is matched to in data/registry/carb_facility_crosswalk.csv, in CARB's
+  # units: criteria pollutants in short tons a year (CARB's 2026 reporting guidelines: "2000
+  # lbs in a ton"), toxic substances in pounds a year. Nothing is converted. The definitions
+  # below are CARB's own pollutant notes in the tool, read 2026-12-04. The rows carry the
+  # database year (such as 2024) as their period and are shown as one list per source.
+  carb_facility_record:
+    label: "Facility record"
+    unit: "text"
+    kind: reported
+    source: carb-criteria
+    caveat: >-
+      The record's name, address, facility number and air district as CARB lists them. One
+      record can cover more of the site than the landfill, such as a recycling yard; separate
+      records at the same address, such as an energy plant, are not added in.
+  carb_tog:
+    label: "Total organic gases (TOG)"
+    unit: "short tons/yr"
+    kind: reported
+    source: carb-criteria
+    caveat: >-
+      All gases made of carbon and hydrogen, with or without other elements. Methane is
+      included.
+  carb_rog:
+    label: "Reactive organic gases (ROG)"
+    unit: "short tons/yr"
+    kind: reported
+    source: carb-criteria
+    caveat: >-
+      Organic gases without methane, ethane and a few other slow-reacting gases.
+  carb_co:
+    label: "Carbon monoxide (CO)"
+    unit: "short tons/yr"
+    kind: reported
+    source: carb-criteria
+  carb_nox:
+    label: "Nitrogen oxides (NOx)"
+    unit: "short tons/yr"
+    kind: reported
+    source: carb-criteria
+    caveat: "Mostly nitric oxide and nitrogen dioxide, counted as nitrogen dioxide."
+  carb_sox:
+    label: "Sulfur oxides (SOx)"
+    unit: "short tons/yr"
+    kind: reported
+    source: carb-criteria
+    caveat: "Sulfur dioxide and sulfur trioxide, counted as sulfur dioxide."
+  carb_pm10:
+    label: "Particles 10 micrometres across or smaller (PM10)"
+    unit: "short tons/yr"
+    kind: reported
+    source: carb-criteria
+  carb_pm25:
+    label: "Fine particles, 2.5 micrometres across or smaller (PM2.5)"
+    unit: "short tons/yr"
+    kind: reported
+    source: carb-criteria
+  # Eight toxic substances, chosen because nearly every matched landfill record lists them in
+  # the 2024 pull (ADR 0033), not by amount or by toxicity. Keyed by CAS number.
+  carb_h2s:
+    label: "Hydrogen sulfide"
+    unit: "lb/yr"
+    kind: reported
+    source: carb-toxics
+  carb_benzene:
+    label: "Benzene"
+    unit: "lb/yr"
+    kind: reported
+    source: carb-toxics
+  carb_vinyl_chloride:
+    label: "Vinyl chloride (chloroethene)"
+    unit: "lb/yr"
+    kind: reported
+    source: carb-toxics
+  carb_toluene:
+    label: "Toluene (methylbenzene)"
+    unit: "lb/yr"
+    kind: reported
+    source: carb-toxics
+  carb_xylenes:
+    label: "Xylenes (dimethylbenzenes)"
+    unit: "lb/yr"
+    kind: reported
+    source: carb-toxics
+  carb_ethylbenzene:
+    label: "Ethylbenzene"
+    unit: "lb/yr"
+    kind: reported
+    source: carb-toxics
+  carb_perc:
+    label: "Perc (tetrachloroethylene)"
+    unit: "lb/yr"
+    kind: reported
+    source: carb-toxics
+  carb_hexane:
+    label: "Hexane"
+    unit: "lb/yr"
+    kind: reported
+    source: carb-toxics
   # CARB's satellite methane programme (CalSMP), from its dashboard's own file (ADR 0034).
   # Written by `mw ingest plume-notices`: per calendar year the file covers, how many plume
   # events CARB lists at the landfill and what CARB's note says the operator reported. Only

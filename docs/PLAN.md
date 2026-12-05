@@ -718,7 +718,7 @@ Each is its own pull request from `main`. Sources were checked live on 2026-12-0
 | 4 | CARB's satellite plume notices | What each operator reported after a notice. Its emission rates are Carbon Mapper's, so they stay display-only (ADR 0017) | Read (ADR 0034): yearly counts of the plumes CARB told operators about, and of what each operator reported, on a landfill's page in review copies until CARB's terms are confirmed; the rates are never read; each plume proposed by `mw repair propose`, dated by the day it was seen (the file gives no notice or repair date) |
 | 5 | Carbon Mapper, 2016 to mid-2022 | Older aircraft passes, with the passes that saw nothing. Each older instrument needs its own sourced detection limit before it enters a fit | Not started |
 | 6 | EPA subpart HH detail tables | Collection efficiency and methane recovered, for the operator comparison | Shown as a yearly table on a landfill's page (ADR 0031). Not used by the operator comparison |
-| 7 | CARB and air district emission inventories | Each landfill's own reported air pollutants, one year at a time | Not started |
+| 7 | CARB and air district emission inventories | Each landfill's own reported air pollutants, one year at a time | Pulled by `mw ingest pollutants` and shown as a list of measure and figure for CARB's newest inventory year (ADR 0033); the air district's workbook checks CARB's toxic figures and is not shown. Review copies only until CARB's terms are confirmed |
 
 ### 17.2 Rules for these sources
 
