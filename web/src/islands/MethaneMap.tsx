@@ -3,6 +3,7 @@ import { type GeoJSONSource, type LayerSpecification, LngLatBounds, Map as MapLi
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { AIR_LAYER, AIR_LAYER_IMAGE, AIR_LAYER_OPACITY, AIR_LAYER_CHANGES, AIR_LAYER_SENTENCES, AIR_LAYER_SOURCE, AIR_LAYER_TITLE, AIR_LAYER_TOGGLE, AIR_LAYER_UNIT } from '../lib/air-layer';
 import { firstMonthOf, shortMonth, stepLabel, stepOf, stepsFor, type StepKind } from '../lib/timeline';
 
 setWorkerUrl(workerUrl);
@@ -103,6 +104,51 @@ function addLayers(map: MapLibreMap) {
   for (const spec of specs) if (!map.getLayer(spec.id)) map.addLayer(spec);
 }
 
+// The fine-particle layer (ADR 0036), added the first time it is turned on so its picture is
+// not fetched with the page. It goes under the basemap's place names, so they stay readable, and
+// under every layer of this map, so landfills, outlines and plumes draw above it.
+function addAirLayer(map: MapLibreMap) {
+  if (map.getLayer('air-raster')) return;
+  const [tl, tr, br, bl] = AIR_LAYER.coordinates.map(([lon, lat]) => [lon, lat] as [number, number]);
+  if (!map.getSource('air')) map.addSource('air', { type: 'image', url: AIR_LAYER_IMAGE, coordinates: [tl, tr, br, bl] });
+  const firstLabel = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
+  const below = firstLabel ?? (map.getLayer('boundaries-line') ? 'boundaries-line' : undefined);
+  map.addLayer(
+    { id: 'air-raster', type: 'raster', source: 'air', paint: { 'raster-opacity': AIR_LAYER_OPACITY, 'raster-fade-duration': 0, 'raster-resampling': 'linear' } },
+    below,
+  );
+}
+
+// The key for the fine-particle layer. Its words are fixed in lib/air-layer.ts; the scale and
+// credit come from the layer's own JSON.
+function AirLegend() {
+  const { min, max, colours, values, ticks } = AIR_LAYER.ramp;
+  const at = (v: number) => `${((v - min) / (max - min)) * 100}%`;
+  const gradient = `linear-gradient(90deg, ${colours.map((c, i) => `${c} ${at(values[i])}`).join(', ')})`;
+  return (
+    <section className="air-legend" aria-labelledby="air-legend-title" data-measure-kind="context" data-testid="air-legend">
+      <h2 id="air-legend-title" className="air-legend-title">{AIR_LAYER_TITLE}</h2>
+      <p className="air-legend-unit">{AIR_LAYER.unit} ({AIR_LAYER_UNIT})</p>
+      <div className="air-scale" aria-hidden="true">
+        <span className="air-scale-bar" style={{ background: gradient, opacity: AIR_LAYER_OPACITY }} />
+        <span className="air-scale-ticks">
+          {ticks.map((t) => (
+            <span key={t} style={{ left: at(t) }}>{t}</span>
+          ))}
+        </span>
+      </div>
+      <p className="visually-hidden">Lighter shading is a lower average, darker shading a higher one, from {min} to {max} {AIR_LAYER.unit}.</p>
+      {AIR_LAYER_SENTENCES.map((s) => (
+        <p key={s} className="air-legend-note">{s}</p>
+      ))}
+      <p className="air-legend-credit">
+        Source: <a href={AIR_LAYER.source.page}>{AIR_LAYER_SOURCE}</a>. Licensed under{' '}
+        <a href={AIR_LAYER.licence.url}>{AIR_LAYER.licence.name}</a>. {AIR_LAYER_CHANGES}
+      </p>
+    </section>
+  );
+}
+
 export default function MethaneMap({ sites: allSites, availableSources, regions }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -116,7 +162,8 @@ export default function MethaneMap({ sites: allSites, availableSources, regions 
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [weight, setWeight] = useState<'count' | 'rate'>('count');
-  const [layers, setLayers] = useState({ heat: true, points: true, passes: true, outlines: true, neighbours: true, boundaries: true });
+  // The fine-particle layer is context (ADR 0020, ADR 0036) and starts off.
+  const [layers, setLayers] = useState({ heat: true, points: true, passes: true, outlines: true, neighbours: true, boundaries: true, air: false });
   const [selected, setSelected] = useState<string | null>(null);
   // One region at a time, or all of them: the landfills, their rings and the plumes shown.
   const [region, setRegion] = useState('all');
@@ -271,6 +318,8 @@ export default function MethaneMap({ sites: allSites, availableSources, regions 
     show('sites-line-provisional', layers.outlines);
     show('neighbours-point', layers.neighbours);
     show('boundaries-line', layers.boundaries);
+    if (layers.air) addAirLayer(map);
+    show('air-raster', layers.air);
     if (map.getLayer('plumes-heat')) {
       map.setPaintProperty(
         'plumes-heat',
@@ -366,6 +415,8 @@ export default function MethaneMap({ sites: allSites, availableSources, regions 
           </aside>
         )}
       </div>
+
+      {layers.air && <AirLegend />}
 
       <div className="timeline" role="group" aria-label="Plumes over time">
         <div className="timeline-row">
@@ -466,6 +517,7 @@ export default function MethaneMap({ sites: allSites, availableSources, regions 
                 ['outlines', 'Site outlines'],
                 ['neighbours', 'Neighbouring sources'],
                 ['boundaries', 'County and air district lines'],
+                ['air', AIR_LAYER_TOGGLE],
               ] as const
             ).map(([key, label]) => (
               <label key={key}>

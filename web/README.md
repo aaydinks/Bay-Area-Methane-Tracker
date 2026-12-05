@@ -108,7 +108,13 @@ Rebuild after a publication changes: trigger a deploy from the dashboard, or cal
   screening fit says so on the landfill's page, in the landfills table, under the chart, on the
   methods page and in the glossary.
 - `src/islands/MethaneMap.tsx`: the map. Its region choice frames one region's landfills and
-  leaves out the rest.
+  leaves out the rest. Its last layer, off by default, shades the region by the year's average
+  fine particles (ADR 0036): context, drawn under the place names and every methane layer, with
+  a key under the map. The picture and its key are committed in `public/context/` (written by
+  `mw context pm25-layer`; the data fetch leaves that folder alone) and the picture is fetched
+  only when the layer is first turned on. The key's fixed sentences live in
+  `src/lib/air-layer.ts`, and the map page repeats them as text so the wording check reads them.
+  The public-output check fails a build whose layer key names a site.
 - `fixtures/make-fixture.mjs`: writes the sample snapshot. Nothing in it is a real result. The
   review update holds four screened landfills in two regions beside the five studied in depth,
   and a screening fit with rows for two of them; the public update holds the five only.

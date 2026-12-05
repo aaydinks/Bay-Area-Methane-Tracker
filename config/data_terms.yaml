@@ -128,6 +128,20 @@ sources:
     checked_on: 2026-11-28
     terms_url: "https://www.epa.gov/web-policies-and-procedures/epa-disclaimers"
     credit_line: "US EPA Air Quality System (AirData), readings reported by state and local air agencies"
+  satpm:
+    display_name: "Washington University in St. Louis, SatPM V6.GL.03 satellite-derived PM2.5"
+    instruments: []
+    raw_publishable: true
+    derived_publishable: true
+    # The fine-particle map layer (ADR 0036). The group's page for the version, read
+    # 2026-12-04, says the files "are licensed under CC BY 4.0" and links to the licence; the
+    # bucket's README asks users to cite the paper named on that page (Shen et al. 2024, ACS
+    # ES&T Air, doi:10.1021/acsestair.3c00054). CC BY 4.0 lets anyone share and adapt the data
+    # with credit, so the credit is shown wherever the layer is shown.
+    confirmed: true
+    checked_on: 2026-12-04
+    terms_url: "https://www.satpm.org/v6-gl-03"
+    credit_line: "Atmospheric Composition Analysis Group, Washington University in St. Louis, SatPM V6.GL.03 (Shen et al. 2024), CC BY 4.0"
   epa-aqi:
     display_name: "US EPA AirData, yearly Air Quality Index by county"
     instruments: []

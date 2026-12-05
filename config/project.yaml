@@ -98,6 +98,9 @@ context:
   # No air monitor farther than this from a landfill's outline is listed (ADR 0027). The
   # caveat in config/metrics.yaml names the same distance.
   monitor_limit_km: 25
+  # The fine-particle map layer (ADR 0036) is clipped to this box: every region, widened to
+  # whole 0.01 degree cells of the source grid. West, south, east, north.
+  pm25_layer_bbox: [-123.64, 36.7, -120.0, 39.0]
 
 # `mw publish`: how a snapshot is described to the website.
 publish:

@@ -94,3 +94,14 @@
   border: 1px dashed var(--border); border-radius: var(--radius); background: var(--surface); padding: 1rem;
 }
 .map-placeholder p { margin: 0; color: var(--muted); }
+
+/* The fine-particle layer's key (ADR 0036): under the map, never over it, so it covers no
+   control on a small screen and its text sits on white. */
+.air-legend { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); padding: 0.75rem 1rem; display: grid; gap: 0.35rem; }
+.air-legend p { margin: 0; }
+.air-legend-title { font-size: 1.05rem; margin: 0; }
+.air-legend-unit, .air-legend-note, .air-legend-credit { font-size: 0.9rem; color: var(--muted); }
+.air-legend-note:first-of-type { margin-top: 0.25rem; }
+.air-scale { position: relative; max-width: 22rem; padding-bottom: 1.3rem; margin: 0.15rem 0.6rem 0; }
+.air-scale-bar { display: block; height: 14px; border-radius: 3px; border: 1px solid var(--border); }
+.air-scale-ticks span { position: absolute; top: 16px; transform: translateX(-50%); font-size: 0.85rem; color: var(--text); }

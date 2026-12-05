@@ -35,6 +35,7 @@ population_app = typer.Typer(no_args_is_help=True, help="Residents near each sit
 datasets_app = typer.Typer(no_args_is_help=True, help="Committed copy of each source dataset.")
 features_app = typer.Typer(no_args_is_help=True, help="Site traits for model covariates.")
 publish_app = typer.Typer(no_args_is_help=True, help="Publish one run to the website's database.")
+context_app = typer.Typer(no_args_is_help=True, help="Map layers about the region's air (context).")
 
 for name, sub in [
     ("config", config_app),
@@ -51,6 +52,7 @@ for name, sub in [
     ("datasets", datasets_app),
     ("features", features_app),
     ("publish", publish_app),
+    ("context", context_app),
 ]:
     app.add_typer(sub, name=name)
 s2_app.add_typer(cloud_app, name="cloud")
@@ -1064,6 +1066,30 @@ def population_build() -> None:
     out = project.resolve(project.paths.interim) / "population.csv"
     pd.DataFrame(rows).assign(label=LABEL).to_csv(out, index=False)
     typer.echo(f"wrote {out}")
+
+
+@context_app.command("pm25-layer")
+def context_pm25_layer(
+    offline: Annotated[
+        bool, typer.Option(help="Rebuild from the newest file on disk, no download")
+    ] = False,
+    year: Annotated[
+        int | None, typer.Option(help="Year to pull (default: the newest year the source lists)")
+    ] = None,
+    out_dir: Annotated[
+        Path, typer.Option(help="Where the map image and its JSON are written")
+    ] = config.REPO_ROOT / "web" / "public" / "context",
+) -> None:
+    """Washington University's satellite-derived fine particles (SatPM V6.GL.03), one annual
+    average clipped to the project's box, as a map image and its key, as context only
+    (-> web/public/context/pm25.png and pm25.json, which are committed)."""
+    from methanewatch import pm25_layer
+
+    project = config.load_project()
+    raw = project.resolve(project.paths.raw)
+    bbox = project.context.pm25_layer_bbox
+    counts = _run_or_exit(pm25_layer.build, raw, bbox, out_dir, year, offline)
+    typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
 
 
 @features_app.command("build")
