@@ -242,6 +242,9 @@ export interface MeasureGroup {
   /** The source files a report for a span of dates (such as 2025-08-01/2026-01-31), not a
    *  figure for each year (ADR 0029). */
   spans: boolean;
+  /** Every figure is a yearly count the project made from an agency's own list of records
+   *  (ADR 0032), so a year listed with none is a true 0 and a year not covered has no row. */
+  counted: boolean;
   /** The source asks for its newest inventory year as a list of measure and figure (ADR 0033);
    *  this is the note printed above the list, or null for every other source. */
   yearList: string | null;
@@ -271,6 +274,8 @@ function measureGroups(siteId: string, kind: MetricEntry['kind']): MeasureGroup[
       url: mine.find((r) => r.url)?.url ?? null,
       listing: mine.length > 0 && mine.every((r) => /^\d{4}-\d{2}$/.test(r.period)),
       spans: mine.length > 0 && mine.every((r) => /^\d{4}-\d{2}-\d{2}\/\d{4}-\d{2}-\d{2}$/.test(r.period)),
+      counted: kind === 'reported' && mine.length > 0 && mine.every((r) => /^\d{4}$/.test(r.period))
+        && columns.every((m) => m.unit === 'count'),
       yearList: source in YEAR_LIST && mine.length > 0 && mine.every((r) => /^\d{4}$/.test(r.period)) ? YEAR_LIST[source] : null,
       unchecked: mine.some((r) => !r.confirmed),
       cell: (period: string, metricId: string) => byKey.get(`${period}|${metricId}`),
@@ -278,21 +283,18 @@ function measureGroups(siteId: string, kind: MetricEntry['kind']): MeasureGroup[
   });
 }
 
-// A reported source whose terms are not settled has its rows dropped from a public build, so
-// there its "no figures on file" line would be untrue. Such a source is listed only when this
-// copy holds a figure from it for some landfill. Every open source is listed as before.
+// A reported source is listed only when this copy holds a figure from it for some landfill. A
+// public build drops restricted rows before this point, so a source whose terms are not
+// settled (such as the air district's table of notices, ADR 0032) gives no section there,
+// rather than "no figures on file" beside every landfill.
 const reportedSources = new Set(
   (snapshot.site_metrics ?? []).filter((r) => r.kind === 'reported').map((r) => r.source),
 );
-const isOpen = (source: string): boolean => {
-  const term = snapshot.data_terms.find((d) => d.source === source);
-  return Boolean(term?.confirmed && term.derived_publishable);
-};
 
-/** Reported figures for a site, one group per source. A measure or a year without a row is
- *  "not reported"; it is never shown as zero. */
+/** Reported figures for a site, one group per source this copy holds figures from. A measure
+ *  or a year without a row is "not reported"; it is never shown as zero. */
 export function reportedMeasuresFor(siteId: string): MeasureGroup[] {
-  return measureGroups(siteId, 'reported').filter((g) => isOpen(g.source) || reportedSources.has(g.source));
+  return measureGroups(siteId, 'reported').filter((g) => reportedSources.has(g.source));
 }
 
 // Counts the project made in a source's public lists (ADR 0024). A source is listed only when

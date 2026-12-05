@@ -30,6 +30,9 @@
   federal landfill air rule -> their reporting periods, the readings listed as over a limit
   and the wells listed as added, in ``interim/webfire/`` (ADR 0028), and a count of each per
   report in ``interim/site_metrics/epa-webfire.parquet`` (ADR 0029).
+- Agency records (ADR 0032): the air district's table of notices it has issued and ECHO's
+  Clean Air Act file -> the records at matched landfills in ``interim/notices/``, and yearly
+  counts of the air district's notices in ``interim/site_metrics/baaqmd-notices.parquet``.
 - Reported air pollutants: CARB's emission inventory for each landfill's matched facility
   record -> ``interim/pollutants/``, and its criteria pollutants and eight toxic substances
   for the newest database year in ``interim/site_metrics/carb-criteria.parquet`` and
@@ -517,4 +520,96 @@ def write_webfire(project: ProjectConfig) -> dict:
         "reports_counted_for_pages": int(rows["source_id"].nunique()),
         "reports_left_off_pages": len(left_out),
         "readings_of_a_kind_not_counted": int((~over["kind"].isin(webfire.COUNTED)).sum()),
+    }
+
+
+def ingest_notices(project: ProjectConfig) -> dict:
+    """Pull the air district's table of notices and ECHO's Clean Air Act file, then read both."""
+    from methanewatch.ingest import echo, notices
+
+    raw = project.resolve(project.paths.raw)
+    notices.pull(raw)
+    echo.pull(raw)
+    return write_notices(project)
+
+
+def write_notices(project: ProjectConfig) -> dict:
+    """Agency records at the landfills, from the newest pull of each source (ADR 0032).
+
+    Writes ``interim/notices/district_notices.parquet`` (the air district's notices under a
+    matched site number), ``interim/notices/echo_events.parquet`` (ECHO's dated Clean Air Act
+    records under a matched programme id), two lists to check by hand, and the yearly counts
+    for a landfill's page in ``interim/site_metrics/baaqmd-notices.parquet``. Nothing from
+    ECHO reaches a page. Rerun this after either crosswalk changes; no download is needed.
+    """
+    from methanewatch.ingest import echo, notices
+
+    raw = project.resolve(project.paths.raw)
+    district_pulls = notices.finished_pulls(raw)
+    echo_pulls = echo.finished_pulls(raw)
+    if not district_pulls or not echo_pulls:
+        raise FileNotFoundError(
+            "no pull of the notices table or of ECHO yet; run `mw ingest notices`"
+        )
+    registry = project.resolve(project.paths.registry)
+    out = project.resolve(project.paths.interim) / "notices"
+    out.mkdir(parents=True, exist_ok=True)
+
+    # the air district's table
+    newest = district_pulls[-1]
+    table = notices.read_table(newest / notices.TABLE_FILE)
+    xw = notices.read_crosswalk(registry / "notices_crosswalk.csv")
+    matched = schemas.district_notices.validate(notices.match(table, xw))
+    matched.to_parquet(out / "district_notices.parquet")
+    notices.unmatched(table, xw).to_csv(out / "district_unmatched.csv", index=False)
+    pulled = notices.pull_date(newest)
+    years = notices.covered_years(table, pulled)
+    rows = notices.measures(matched, xw, years, pull_id=newest.name)
+    interim = project.resolve(project.paths.interim)
+    (interim / "site_metrics").mkdir(parents=True, exist_ok=True)
+    rows.to_parquet(interim / "site_metrics" / f"{notices.SOURCE}.parquet")
+
+    # ECHO's Clean Air Act records
+    newest_echo = echo_pulls[-1]
+    archive = newest_echo / echo.ARCHIVE
+    exw = echo.read_crosswalk(registry / "echo_crosswalk.csv")
+    fac = echo.facilities(archive)
+    problems = echo.check_crosswalk(exw, fac)
+    if problems:
+        raise ValueError("echo_crosswalk.csv needs a look: " + "; ".join(problems))
+    events = schemas.echo_events.validate(echo.events(archive, exw, fac))
+    events.to_parquet(out / "echo_events.parquet")
+    # which pulls the tables come from, for `mw repair propose`
+    pulls = {
+        "district": {"pull_id": newest.name, "pulled": str(pulled)},
+        "echo": {"pull_id": newest_echo.name, "pulled": str(echo.pull_date(newest_echo))},
+    }
+    (out / "pulls.json").write_text(json.dumps(pulls, indent=2))
+
+    kept = matched[matched["status"] != notices.CANCELLED]
+    matched_sites = exw.loc[exw["air_id"] != "", "site_id"]
+    confirmed_sites = exw[exw["air_id"] != ""].groupby("site_id")["confirmed"].all()
+    evaluations = events[events["event"] == "evaluation"]
+    return {
+        "newest_table": newest.name,
+        "notices_in_table": len(table),
+        "table_issued_from": str(table["issued"].min().date()),
+        "table_issued_to": str(table["issued"].max().date()),
+        "notices_dated_after_the_pull": int((table["issued"] > pd.Timestamp(pulled)).sum()),
+        "landfills_with_a_district_site_number": int(
+            xw.loc[xw["district_site"] != "", "site_id"].nunique()
+        ),
+        "notices_at_matched_landfills": len(matched),
+        "of_which_cancelled": int((matched["status"] == notices.CANCELLED).sum()),
+        "of_which_citing_the_landfill_gas_rule": int(kept["landfill_gas_rule"].sum()),
+        "years_counted_for_pages": ", ".join(map(str, years)) or "none",
+        "page_rows": len(rows),
+        "newest_echo": newest_echo.name,
+        "landfills_with_an_echo_id": int(matched_sites.nunique()),
+        "of_which_confirmed_by_address": int(confirmed_sites.sum()),
+        "echo_records": len(events),
+        "echo_evaluations": len(evaluations),
+        "echo_on_site_evaluations": int(evaluations["on_site"].sum()),
+        "echo_earliest": str(events["date"].min().date()) if len(events) else "none",
+        "echo_latest": str(events["date"].max().date()) if len(events) else "none",
     }

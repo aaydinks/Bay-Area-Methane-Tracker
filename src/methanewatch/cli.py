@@ -392,6 +392,25 @@ def ingest_webfire(
     typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
 
 
+@ingest_app.command("notices")
+def ingest_notices(
+    offline: Annotated[
+        bool, typer.Option(help="Rebuild from the newest pulls on disk, no download")
+    ] = False,
+) -> None:
+    """Agency records at the landfills: the air district's public table of the notices it has
+    issued, and EPA's ECHO file of Clean Air Act inspections and actions (-> data/interim/notices/),
+    and yearly counts of the air district's notices for the landfill's page
+    (-> data/interim/site_metrics/baaqmd-notices.parquet). Decision record 0032."""
+    from methanewatch.ingest import pipeline
+
+    project = config.load_project()
+    step = pipeline.write_notices if offline else pipeline.ingest_notices
+    counts = _run_or_exit(step, project)
+    for key, value in counts.items():
+        typer.echo(f"{key}: {value}")
+
+
 def _bbox(project: config.ProjectConfig, bbox: str | None) -> tuple[float, float, float, float]:
     from methanewatch.ingest.pipeline import registry_bbox
 
@@ -702,16 +721,34 @@ def repair_run(
 
 @repair_app.command("propose")
 def repair_propose() -> None:
-    """Proposed dated records for a person to check, from the landfills' reports to EPA
-    (-> data/interim/webfire/proposed_checks.csv). Well installation campaigns and surveys whose
-    readings carry an end date become proposals; nothing is written to the registry. Compare
-    each with its report before pasting it into data/registry/checks.csv (decision record 0030).
+    """Proposed dated records for a person to check. From the landfills' reports to EPA
+    (-> data/interim/webfire/proposed_checks.csv): well installation campaigns and surveys whose
+    readings carry an end date (decision record 0030). From agency records
+    (-> data/interim/notices/proposed_checks.csv): the air district's notices and the
+    inspections EPA's ECHO lists (decision record 0032). Nothing is written to the registry.
+    Compare each with its source before pasting it into data/registry/checks.csv. A source whose
+    tables are missing is skipped; with neither, the command exits with code 2.
     """
-    from methanewatch.repair import propose
+    from methanewatch.repair import propose, propose_agency
 
-    counts = _run_or_exit(propose.write_proposals, config.load_project())
-    for key, value in counts.items():
-        typer.echo(f"{key}: {value}")
+    project = config.load_project()
+    missing = []
+    for title, step in (
+        ("reports to EPA", propose.write_proposals),
+        ("agency records", propose_agency.write_proposals),
+    ):
+        try:
+            counts = _run(step, project)
+        except FileNotFoundError as exc:
+            missing.append(str(exc))
+            typer.echo(f"{title}: skipped, {exc}")
+            continue
+        typer.echo(f"{title}:")
+        for key, value in counts.items():
+            typer.echo(f"{key}: {value}")
+    if len(missing) == 2:
+        typer.secho("nothing to propose from", fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=2)
 
 
 @repair_app.command("count")

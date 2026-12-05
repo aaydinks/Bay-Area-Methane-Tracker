@@ -714,7 +714,7 @@ Each is its own pull request from `main`. Sources were checked live on 2026-12-0
 |---|---|---|---|
 | 1 | EPA WebFIRE: the twice-yearly reports landfills file under 40 CFR part 63 subpart AAAA | Per reporting period: surface readings and wellhead measurements the operator lists as over a limit, with dates, and wells added with dates | Pulled and read (ADR 0028) |
 | 2 | The same reports, shown and used | Counts per period on a landfill's page; dated records proposed for `data/registry/checks.csv` after a hand check | Counts shown (ADR 0029). Dated records proposed by `mw repair propose` (ADR 0030); entering them in `checks.csv` waits on the owner's hand check |
-| 3 | Air district notices and EPA's ECHO service | Dated notices by rule section | Not started |
+| 3 | Air district notices and EPA's ECHO service | Dated notices by rule section | Read (ADR 0032): yearly notice counts on a landfill's page in review copies until the district's terms are confirmed; notices and inspections proposed by `mw repair propose`, entered in `checks.csv` only after a hand check |
 | 4 | CARB's satellite plume notices | What each operator reported after a notice. Its emission rates are Carbon Mapper's, so they stay display-only (ADR 0017) | Not started |
 | 5 | Carbon Mapper, 2016 to mid-2022 | Older aircraft passes, with the passes that saw nothing. Each older instrument needs its own sourced detection limit before it enters a fit | Not started |
 | 6 | EPA subpart HH detail tables | Collection efficiency and methane recovered, for the operator comparison | Shown as a yearly table on a landfill's page (ADR 0031). Not used by the operator comparison |

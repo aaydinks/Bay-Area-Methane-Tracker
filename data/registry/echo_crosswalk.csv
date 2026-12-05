@@ -1,0 +1,55 @@
+site_id,air_id,registry_id,echo_name,echo_address,confirmed,shared,notes
+newby-island,CABAA00006085A9013,110006533117,INTERNATIONAL DISPOSAL CORPORATION OF,"1601 DIXON LANDING RD, SAN JOSE",true,true,"CalRecycle's address for this landfill. The air district's site A9013. EPA's registry id 110006533117 also holds the recyclery next door (BFI - The Recyclery, A5472), which is not matched; a record under A9013 is the landfill's permit, but check that it does not concern the recyclery."
+newby-island,090000920220630RP1,110070320378,"REPUBLIC SERVICES, INC.","1601 DIXON LANDING RD., MILPITAS",true,true,"A record EPA opened in 2022 for its own inspections at this address. It names the operator's parent company, not one plant, and the recyclery shares the address: a record under it may concern the recyclery."
+acme-fill,CABAA00006013A1464,110017973399,ACME FILL CORPORATION,"950 WATERBIRD WAY, MARTINEZ",true,false,CalRecycle's address for this landfill. The air district's site A1464.
+sonoma-central,CABAA00006097A2254,110043807681,REPUBLIC SERVICES OF SONOMA COUNTY,"500 MEACHAM RD, PETALUMA (HISTORICAL)",true,false,CalRecycle's address for this landfill. The air district's site A2254.
+shoreline,CABAA00006085A2740,110001179714,CITY OF MOUNTAIN VIEW (SHORELINE),"2600 SHORELINE BLVD, MOUNTAIN VIEW",false,false,"The air district's site A2740. The address is not CalRecycle's (1780 Amphitheater Parkway). Shoreline Amphitheatre on the closed landfill (A2561, registry id 110001196562) is not matched."
+potrero-hills,CABAA00006095A2039,110017973193,"POTRERO HILLS LANDFILL, INC","3675 POTRERO HILLS LANE, SUISUN CITY",true,false,CalRecycle's address for this landfill. The air district's site A2039.
+all-purpose,,,,,false,false,"ECHO lists 'CITY OF SANTA CLARA' at 5401 Lafayette, Santa Clara (CABAA00006085A3464); CalRecycle's address is 5500 Lafayette St. Not matched until checked."
+altamont,CABAA00006001A2066,110072358723,WASTE MANAGEMENT OF ALAMEDA COUNTY,"10840 ALTAMONT PASS RD, LIVERMORE",true,false,CalRecycle's address for this landfill. The air district's site A2066.
+american-canyon,CABAA00006055A9183,110010474030,NAPA-VALLEJO WASTE MANAGEMENT AUTHORITY,"END EUCALYPTUS RD, NAPA",false,false,CalRecycle gives 'Western Terminus Of Eucalyptus Drive'. Matched by name and place; not yet checked by hand.
+annapolis,,,,,false,false,No Clean Air Act record in ECHO under a name or address that is clearly this landfill.
+berryessa,,,,,false,false,No Clean Air Act record in ECHO under a name or address that is clearly this landfill.
+burlingame,,,,,false,false,No Clean Air Act record in ECHO under a name or address that is clearly this landfill.
+casa-grande,,,,,false,false,No Clean Air Act record in ECHO under a name or address that is clearly this landfill.
+clover-flat,,,,,false,false,No Clean Air Act record in ECHO under a name or address that is clearly this landfill.
+contra-costa-sanitary,,,,,false,false,No Clean Air Act record in ECHO under a name or address that is clearly this landfill.
+guadalupe,CABAA00006085A3294,110034187378,GUADALUPE RUBBISH DISPOSAL,"15999 GUADALUPE MINES RD, SAN JOSE",true,false,"CalRecycle's address for this landfill. The air district's site A3294. The gas plant at the same address (GAS RECOVERY SYSTEMS, B1669) has its own registry id and is not matched."
+hay-road,CAYSA000060955303C,110070111135,RECOLOGY-HAY ROAD LANDFILL(NORCAL WASTE),"6426 HAY RD, VACAVILLE",true,false,CalRecycle's address for this landfill.
+healdsburg,,,,,false,false,No Clean Air Act record in ECHO under a name or address that is clearly this landfill.
+hillside,,,,,false,false,"ECHO lists 'CYPRESS AMLOC LAND CO , INC' at 'AMLOC DISPOSL ST', Colma (CABAA00006081A1364); whether that is this landfill is not checked."
+keller-canyon,CABAA00006013A4618,110001163053,KELLER CANYON LANDFILL COMPANY,"901 BAILEY RD, PITTSBURG",true,true,"Same street number and street as CalRecycle's address, which gives the town as Bay Point. The air district's site A4618. EPA's registry id 110001163053 also holds the Ameresco gas plant at the same address (CABAA562212), which is not matched."
+kirby-canyon,CABAA00006085A1812,110065958404,KIRBY CANYON LANDFILL,"910 COYOTE CREEK GOLF DRIVE, MORGAN HILL",true,false,"Same street number and street as CalRecycle's address, which gives the town as Coyote. The air district's site A1812."
+ox-mountain,CABAA00006081A2266,110005972965,"BROWNING FERRIS INDUSTRIES OF CA,INC","12310 SAN MATEO ROAD, HALF MOON BAY",false,false,CalRecycle gives no street address ('2 Mi N-E Half Moon Bay Off Hwy 92'). The air district's site A2266. Matched by operator and place; not yet checked by hand.
+ox-mountain,0900020230823RP1,110066809788,OX MOUNTAIN CLASS III LANDFILL,"HIGHWAY 92, HALF MOON BAY",false,false,A record EPA opened in 2023 for its own inspection. Matched by name; not yet checked by hand.
+pacheco-pass,,,,,false,false,No Clean Air Act record in ECHO under a name or address that is clearly this landfill.
+palo-alto,CABAA00006085A2721,110007032521,CITY OF PALO ALTO LANDFILL,"BYXBEE PARK, PALO ALTO",false,false,CalRecycle's address is 2830 Embarcadero Road. Matched by name; not yet checked by hand.
+redwood,CABAA00006041A1179,110010060842,REDWOOD LANDFILL INC,"8950 REDWOOD HWY, NOVATO",true,false,CalRecycle's address for this landfill. The air district's site A1179.
+rio-vista,,,,,false,false,No Clean Air Act record in ECHO under a name or address that is clearly this landfill.
+sunnyvale,,,,,false,false,"ECHO lists 'CITY OF SUNNYVALE/PUBLIC WORKS DEPT' at 301 Carl Road (CABAA00006085A5905), marked as planned; whether that is this landfill is not checked."
+third-avenue,,,,,false,false,No Clean Air Act record in ECHO under a name or address that is clearly this landfill.
+tri-cities,CABAA00006001A2246,110002688093,TRI-CITIES RECYCLING,"7010 AUTO MALL PARKWAY, FREMONT",true,false,CalRecycle's address for this landfill. The air district's site A2246.
+vasco-road,CABAA00006001A5095,110009544671,"REPUBLIC SERVICES VASCO ROAD, LLC","4001 N VASCO ROAD, LIVERMORE",true,true,"CalRecycle's address for this landfill. The air district's site A5095. EPA's registry id 110009544671 also holds the Ameresco gas plant at the same address (CABAA94551), which is not matched."
+west-contra-costa,CABAA00006013A1840,110034185637,WEST CONTRA COSTA SANITARY LANDFILL,"1 PARR BLVD, RICHMOND",false,false,CalRecycle gives no street number ('Parr Blvd & Garden Tract Rd'). The air district's site A1840. Not yet checked by hand.
+west-marin,,,,,false,false,No Clean Air Act record in ECHO under a name or address that is clearly this landfill.
+zanker-material,,,,,false,false,No Clean Air Act record in ECHO under a name or address that is clearly this landfill.
+zanker-road,,,,,false,false,No Clean Air Act record in ECHO under a name or address that is clearly this landfill.
+aerojet,,,,,false,false,No Clean Air Act record in ECHO under a name or address that is clearly this landfill.
+billy-wright,,,,,false,false,No Clean Air Act record in ECHO under a name or address that is clearly this landfill.
+bonzi,,,,,false,false,No Clean Air Act record in ECHO under a name or address that is clearly this landfill.
+corral-hollow,,,,,false,false,No Clean Air Act record in ECHO under a name or address that is clearly this landfill.
+dixon-pit,,,,,false,false,No Clean Air Act record in ECHO under a name or address that is clearly this landfill.
+echowater,,,,,false,false,"ECHO lists the Sacramento Area Sewer District's treatment plant at 8521 Laguna Station Rd (CalRecycle's address for this closed unit). Its records are the treatment plant's, so it is not matched."
+fink-road,CASJV00006099N3969,110012694281,FINK ROAD LANDFILL,"4000 FINK ROAD, CROWS LANDING",true,false,CalRecycle's address for this landfill.
+foothill,CASJV00006077N4070,110012694012,FOOTHILL SANITARY LANDFILL,"6484 N WAVERLY ROAD, LINDEN",true,false,CalRecycle's address for this landfill.
+forward,CASJV00006077N0339,110000610116,FORWARD INC. LANDFILL,"9999 S AUSTIN ROAD, MANTECA",true,false,"CalRecycle's address for this landfill. 'FORWARD INC' at 8610 S Newcastle Rd, Stockton (closed, registry id 110063232960) is not matched."
+french-camp,,,,,false,false,No Clean Air Act record in ECHO under a name or address that is clearly this landfill.
+geer-road,CASJV00006099N3104,110017398298,GEER ROAD LANDFILL,"750 GEER ROAD, MODESTO",true,false,CalRecycle's address for this landfill.
+harney-lane,,,,,false,false,No Clean Air Act record in ECHO under a name or address that is clearly this landfill.
+highway-59,CASJV00006047N3696,110043972804,HIGHWAY 59 LANDFILL,"6040 N HIGHWAY 59, MERCED",false,false,CalRecycle's address is 7040 N. Hwy 59. Matched by name; not yet checked by hand.
+kiefer,CASAC0000606700360,110017972764,COUNTY OF SACRAMENTO PW (KIEFER SITE),"12701 KIEFER BLVD, RANCHO CORDOVA",true,false,"Same street number and street as CalRecycle's address, which gives the town as Sloughhouse."
+l-and-d,,,,,false,false,No Clean Air Act record in ECHO under a name or address that is clearly this landfill.
+north-county,CASJV00006077N1119,110043790412,NORTH COUNTY SANITARY LANDFILL,"17916 E HARNEY LN, LODI",false,false,CalRecycle's address is 17720 East Harney Lane. Matched by name; not yet checked by hand.
+sacramento-city,CASAC0000606701377,110001159424,CITY OF SACRAMENTO - 28TH ST LANDFILL,"20 28TH ST, SACRAMENTO",false,false,CalRecycle gives '28th and A Streets'. Matched by name; not yet checked by hand.
+uc-davis,,,,,false,false,No Clean Air Act record in ECHO under a name or address that is clearly this landfill.
+yolo-central,CAYSA000061131392C,110002065498,YOLO COUNTY CENTRAL LANDFILL,"44090 COUNTY ROAD 28H, DAVIS",false,true,"CalRecycle gives 'County Road 28h &' with no number. EPA's registry id 110002065498 also holds the gas plant NEO YOLO, LLC at the same address (CAYSA000061131419C), which is not matched."

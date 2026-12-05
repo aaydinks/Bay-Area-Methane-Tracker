@@ -106,10 +106,10 @@ What was checked live on 2026-12-04:
    keeps its layout, including a source with a single year (a browser test covers it).
 8. **No source is open yet.** `carb-criteria`, `carb-toxics` and `baaqmd-tac` are in
    `config/data_terms.yaml` as not confirmed, so the rows are restricted and appear in review
-   copies only. A reported source whose terms are not settled is now left out of a page unless
-   the copy holds a figure from it. Without that, a public page would say "No figures from this
-   source are on file", which is untrue when the figures are only withheld. Every open source
-   is listed as before. The CI public build checks this.
+   copies only. As ADR 0032 set, a reported source is left out of a page unless the copy holds a
+   figure from it. A public build drops these rows, so its pages show no section for these
+   sources, rather than "No figures from this source are on file", which would be untrue when
+   the figures are only withheld. The CI public build checks this for the CARB lists.
 9. **Nothing is compared, coloured, ranked, totalled across landfills or drawn as a trend**, and
    no figure is set against a standard or a threshold.
 

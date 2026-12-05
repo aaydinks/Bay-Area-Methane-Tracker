@@ -151,6 +151,45 @@ function inventoryFigure(cell: SiteMetric, m: MetricEntry): string {
           })}.
         </p>
       </>
+    ) : g.counted ? (
+      <>
+        <p>
+          Counted by this project from the agency's own public list, by the year each record is dated. These are the agency's own records. They are not findings by this project.
+        </p>
+        <TableWrap label={`Yearly counts from ${g.sourceName}`}>
+          <table>
+            <caption>
+              One row for each whole year the list covers, so a 0 means the list holds none for that year. A year the list does not cover whole is left out. Landfills differ in how often they are inspected, so these counts do not show how one landfill compares with another.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Year</th>
+                {g.columns.map((m) => <th scope="col" class="num">{m.label}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {g.periods.map((period) => (
+                <tr>
+                  <th scope="row">{period}</th>
+                  {g.columns.map((m) => {
+                    const cell = g.cell(period, m.metric_id);
+                    return cell
+                      ? <td class="num">{cell.value != null ? num(cell.value, 6) : cell.value_text}</td>
+                      : <td class="num muted">not counted</td>;
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableWrap>
+        <ul class="muted">
+          {g.columns.filter((m) => m.caveat).map((m) => <li>{m.label}: {m.caveat}</li>)}
+        </ul>
+        {g.unchecked && (
+          <p class="muted" data-testid="match-unchecked">This landfill was matched to the source's record by name and place. The match has not yet been checked by hand.</p>
+        )}
+        {g.url && <p class="muted"><a href={g.url}>The agency's list</a></p>}
+      </>
     ) : g.periods.length ? (
       <>
         <TableWrap label={`Figures reported to ${g.sourceName}`}>

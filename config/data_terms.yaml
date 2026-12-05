@@ -127,6 +127,30 @@ sources:
     checked_on: 2026-12-02
     terms_url: "https://www.epa.gov/electronic-reporting-air-emissions/cedri"
     credit_line: "US EPA WebFIRE, reports filed by landfill operators under 40 CFR part 63 subpart AAAA"
+  baaqmd-notices:
+    display_name: "Bay Area Air District, table of notices it has issued"
+    instruments: []
+    raw_publishable: false
+    derived_publishable: false
+    # Yearly counts of the notices the district lists under a landfill's site numbers (ADR
+    # 0032). The table's page says it is offered "so that members of the public can access
+    # information" about the notices issued in their communities. The district's terms of use
+    # (read 2026-12-04) say: "All content and graphics available through this website may be
+    # protected under U.S. and international copyright laws. Permission to reproduce may be
+    # required. Please contact the Webmaster with questions or to request permission." Whether
+    # counts made from the table may be shown: check, by asking the district. Until that is
+    # confirmed these rows stay restricted, so they appear in review copies only.
+    display_publishable: false
+    confirmed: false
+    checked_on: 2026-12-04
+    terms_url: "https://www.baaqmd.gov/en/online-services/terms-of-use"
+    credit_line: "Bay Area Air Quality Management District, public table of notices issued"
+  # EPA's ECHO service (ICIS-Air file of Clean Air Act inspections and actions, ADR 0032) is
+  # read only to propose dated records for data/registry/checks.csv; nothing from it is shown,
+  # so it is not listed as a source here. EPA's website terms (read 2026-12-04): its documents
+  # "may be freely distributed and used for non-commercial, scientific and educational
+  # purposes" (https://www.epa.gov/web-policies-and-procedures/epa-disclaimers). Add it here,
+  # with that quote, before any figure from it reaches a page.
   # CARB's emission inventory (CEIDARS), read through its Facility Search Tool (ADR 0033): the
   # figures each landfill's air district reported to CARB for the landfill's facility record.
   # CARB's Privacy & Conditions of Use (effective 2026-06-25), read 2026-12-04, grant no reuse

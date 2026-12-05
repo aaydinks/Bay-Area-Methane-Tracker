@@ -82,6 +82,7 @@ const DATA_TERMS = [
   { source: 'calenviroscreen', display_name: 'CalEnviroScreen 5.0 (California OEHHA)', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-11-28', terms_url: 'https://oehha.ca.gov/public-information/conditions-use', credit_line: 'California Office of Environmental Health Hazard Assessment, CalEnviroScreen 5.0' },
   { source: 'epa-aqs', display_name: 'US EPA Air Quality System, annual monitor summaries', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-11-28', terms_url: 'https://www.epa.gov/web-policies-and-procedures/epa-disclaimers', credit_line: 'US EPA Air Quality System (AirData), readings reported by state and local air agencies' },
   { source: 'epa-webfire', display_name: "US EPA WebFIRE, landfill operators' twice-yearly reports", raw_publishable: false, derived_publishable: true, confirmed: true, checked_on: '2026-12-02', terms_url: 'https://www.epa.gov/electronic-reporting-air-emissions/cedri', credit_line: 'US EPA WebFIRE, reports filed by landfill operators under 40 CFR part 63 subpart AAAA' },
+  { source: 'baaqmd-notices', display_name: 'Bay Area Air District, table of notices it has issued', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: 'https://www.baaqmd.gov/en/online-services/terms-of-use', credit_line: 'Bay Area Air Quality Management District, public table of notices issued' },
   { source: 'carb-criteria', display_name: 'California Air Resources Board emission inventory: common air pollutants', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: 'https://ww2.arb.ca.gov/privacy-conditions-use', credit_line: 'California Air Resources Board, CEIDARS facility emission inventory, as reported by air districts' },
   { source: 'carb-toxics', display_name: 'California Air Resources Board emission inventory: toxic air contaminants', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: 'https://ww2.arb.ca.gov/privacy-conditions-use', credit_line: 'California Air Resources Board, CEIDARS facility emission inventory, as reported by air districts' },
   { source: 'baaqmd-tac', display_name: 'Bay Area Air District toxic air contaminant inventory', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: 'https://www.baaqmd.gov/en/online-services/terms-of-use', credit_line: 'Bay Area Air Quality Management District, Toxic Air Contaminant Inventory for 2024' },
@@ -221,7 +222,7 @@ site_estimates.push(
 
 const checks = PUBS.flatMap((pub) => [
   { publish_id: pub.publish_id, check_id: 'fx-check-1', site_id: 'newby-island', check_type: 'operator-repair', repair_kind: 'cover', date_start: '2025-05-12', date_end: '2025-05-30', date_confidence: 'week', description: 'Sample record: interim cover placed on the north slope.', source_doc: 'fixture-operator-log.pdf', source_doc_title: 'Sample operator log (fixture)', source_url: null, source_page: '3', entered_on: '2026-09-01' },
-  { publish_id: pub.publish_id, check_id: 'fx-check-2', site_id: 'sonoma-central', check_type: 'air-district-notice', repair_kind: null, date_start: '2023-06-15', date_end: null, date_confidence: 'month', description: 'Sample record: a notice issued after a surface monitoring round.', source_doc: 'fixture-notice.pdf', source_doc_title: 'Notice of Violation (sample title, fixture)', source_url: null, source_page: null, entered_on: '2026-09-01' },
+  { publish_id: pub.publish_id, check_id: 'fx-check-2', site_id: 'sonoma-central', check_type: 'air-district-notice', repair_kind: null, date_start: '2023-06-15', date_end: null, date_confidence: 'month', description: 'Sample record: a notice issued after a surface monitoring round.', source_doc: 'fixture-notice.pdf', source_doc_title: 'Notice of Violation (sample title, fixture)', source_url: 'https://www.baaqmd.gov/Rules-and-Compliance/Compliance-Assistance/Notices-of-Violations/NOVs-Issued', source_page: null, entered_on: '2026-09-01' },
 ]);
 
 // One record at a screened landfill in another air district, on the review update only.
@@ -318,6 +319,13 @@ const WEBFIRE_CATALOGUE = [
   { metric_id: 'webfire_temperature_over', label: 'Wellhead temperature measurements listed as over the limit', caveat: 'The rule expects the gas at each wellhead to stay under 145 °F (62.8 °C), unless a higher figure has been approved for that well.' },
   { metric_id: 'webfire_wells_added', label: 'Gas wells or extensions listed as added', caveat: 'Wells and extensions of the gas collection system that the operator listed as installed. Each row the operator listed is counted once.' },
 ];
+// Yearly counts from the air district's table of the notices it has issued (ADR 0032), worded
+// as config/metrics.yaml words them. The source's terms are not settled, so every count is
+// restricted: a review build shows them and a public build must show no trace of the section.
+const NOTICES_CATALOGUE = [
+  { metric_id: 'district_notices', label: 'Notices the air district issued', caveat: "A notice is the air district's statement that it believes one of its rules was broken. The operator can contest it, and it can be corrected or settled; it is not a finding by this project. Counted by the day each notice was issued. Notices the district later cancelled are left out, so a count can change as notices are settled or cancelled." },
+  { metric_id: 'district_notices_landfill_gas', label: 'Of these, notices citing the landfill gas rule', caveat: "Notices that cite the air district's Regulation 8, Rule 34, its rule for collecting and controlling landfill gas and for methane at the landfill's surface." },
+];
 // The air pollutants a landfill's facility record lists in CARB's emission inventory (ADR 0033),
 // worded as config/metrics.yaml words them. One inventory year, shown as a list.
 const CARB_TONS = 'short tons/yr';
@@ -363,8 +371,11 @@ const metric_catalogue = PUBS.flatMap((pub) => [
   ...WEBFIRE_CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, unit: 'count', kind: 'reported', source: 'epa-webfire', sort_order: CATALOGUE.length + GHGRP_DETAIL_CATALOGUE.length + CO2_CATALOGUE.length + LMOP_CATALOGUE.length + CES_CATALOGUE.length + AQS_CATALOGUE.length + i + 1,
   })),
+  ...NOTICES_CATALOGUE.map((m, i) => ({
+    publish_id: pub.publish_id, ...m, unit: 'count', kind: 'reported', source: 'baaqmd-notices', sort_order: CATALOGUE.length + GHGRP_DETAIL_CATALOGUE.length + CO2_CATALOGUE.length + LMOP_CATALOGUE.length + CES_CATALOGUE.length + AQS_CATALOGUE.length + WEBFIRE_CATALOGUE.length + i + 1,
+  })),
   ...CARB_CATALOGUE.map((m, i) => ({
-    publish_id: pub.publish_id, ...m, kind: 'reported', sort_order: CATALOGUE.length + GHGRP_DETAIL_CATALOGUE.length + CO2_CATALOGUE.length + LMOP_CATALOGUE.length + CES_CATALOGUE.length + AQS_CATALOGUE.length + WEBFIRE_CATALOGUE.length + i + 1,
+    publish_id: pub.publish_id, ...m, kind: 'reported', sort_order: CATALOGUE.length + GHGRP_DETAIL_CATALOGUE.length + CO2_CATALOGUE.length + LMOP_CATALOGUE.length + CES_CATALOGUE.length + AQS_CATALOGUE.length + WEBFIRE_CATALOGUE.length + NOTICES_CATALOGUE.length + i + 1,
   })),
 ]);
 // Made-up counts from made-up reports. Newby Island has two reports, one with a kind the
@@ -379,6 +390,21 @@ const WEBFIRE_REPORTS = [
 ];
 const WEBFIRE_ROWS = WEBFIRE_REPORTS.flatMap(([site_id, document, confirmed, period, counts]) =>
   WEBFIRE_CATALOGUE.map((m, i) => [site_id, document, confirmed, period, m.metric_id, counts[i], counts[i] == null ? 'none listed' : null]));
+// Made-up yearly counts of the air district's notices. Newby Island has a year with none (a
+// true 0: the table covers the whole year); Shoreline comes through a match nobody has checked
+// by hand; Altamont (a screened landfill, review copy only) has one year; the other landfills
+// are not matched.
+const NOTICE_YEARS = [
+  ['newby-island', true, '2022', [4, 2]],
+  ['newby-island', true, '2023', [0, 0]],
+  ['newby-island', true, '2024', [7, 3]],
+  ['newby-island', true, '2025', [2, 1]],
+  ['shoreline', false, '2024', [0, 0]],
+  ['shoreline', false, '2025', [5, 1]],
+  ['altamont', true, '2025', [1, 1]],
+];
+const NOTICE_ROWS = NOTICE_YEARS.flatMap(([site_id, confirmed, period, counts]) =>
+  NOTICES_CATALOGUE.map((m, i) => [site_id, confirmed, period, m.metric_id, counts[i]]));
 // Made-up figures. Newby Island has every figure; the state gives Sonoma Central's own tract no
 // score, so only its neighbours' range is listed; Kiefer (a screened landfill, review copy
 // only) has a provisional outline; the other landfills have nothing on file.
@@ -523,6 +549,10 @@ const site_metrics = PUBS.flatMap((pub) => MEASURES.map(([site_id, facility, met
 }))).concat(WEBFIRE_ROWS.filter(([site_id]) => pub.publish_id === REVIEW || !SCREEN_SITES.some((s) => s.site_id === site_id)).map(([site_id, document, confirmed, period, metric_id, value, value_text]) => ({
   publish_id: pub.publish_id, site_id, metric_id, period, source: 'epa-webfire', value, value_text, unit: 'count', kind: 'reported',
   confirmed, source_id: document, url: `https://cfpub.epa.gov/webfire/FIRE/view/dspERTDocumentDetails.cfm?ID=${document}`, restricted: false, display_only: false,
+  public_scope: !SCREEN_SITES.some((s) => s.site_id === site_id),
+}))).concat(NOTICE_ROWS.filter(([site_id]) => pub.publish_id === REVIEW || !SCREEN_SITES.some((s) => s.site_id === site_id)).map(([site_id, confirmed, period, metric_id, value]) => ({
+  publish_id: pub.publish_id, site_id, metric_id, period, source: 'baaqmd-notices', value, value_text: null, unit: 'count', kind: 'reported',
+  confirmed, source_id: null, url: 'https://www.baaqmd.gov/Rules-and-Compliance/Compliance-Assistance/Notices-of-Violations/NOVs-Issued', restricted: true, display_only: false,
   public_scope: !SCREEN_SITES.some((s) => s.site_id === site_id),
 }))).concat(CARB_ROWS.map(([site_id, record, confirmed, metric_id, value, value_text]) => ({
   publish_id: pub.publish_id, site_id, metric_id, period: '2024', source: carbSource.get(metric_id), value, value_text, unit: carbUnit.get(metric_id), kind: 'reported',
