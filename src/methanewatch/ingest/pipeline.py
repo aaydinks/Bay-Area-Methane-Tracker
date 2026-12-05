@@ -17,6 +17,10 @@
 
 - Carbon Mapper CO2: plumes and scenes from their own raw folder -> counts per landfill and
   year in ``interim/site_metrics/carbonmapper-co2.parquet``, and nothing else (ADR 0024).
+- Carbon Mapper before the model's window (2016 to July 2022): older aircraft plumes and scenes
+  from their own raw folder -> ``interim/carbonmapper_history/`` and yearly counts of days flown
+  over and days with a plume in ``interim/site_metrics/carbonmapper-history.parquet``; never
+  the footprint, plume, pass or detection tables (ADR 0035).
 - EPA landfill gas program (LMOP): EPA's California workbook -> how each matched landfill is
   run, in ``interim/site_metrics/epa-lmop.parquet``, and the EPA landfills in the project's
   counties that no site is matched to in ``interim/lmop_unmatched.csv`` (ADR 0025).
@@ -57,12 +61,14 @@ import geopandas as gpd
 import pandas as pd
 
 from methanewatch import schemas
+from methanewatch.attribution import attribute_plumes
 from methanewatch.config import ProjectConfig, load_impact
 from methanewatch.ingest import (
     aqs,
     calenviroscreen,
     carbonmapper,
     carbonmapper_co2,
+    carbonmapper_history,
     emit,
     ghgrp,
     ghgrp_detail,
@@ -186,6 +192,103 @@ def write_carbonmapper_co2(project: ProjectConfig) -> dict:
         .fillna("no tag")
         .value_counts()
         .to_dict(),
+        "rows": len(rows),
+    }
+
+
+def ingest_carbonmapper_history(project: ProjectConfig, bbox: BBox, start: date, end: date) -> dict:
+    last = carbonmapper_history.window_end(project.ingest.start)
+    if end > last:
+        raise ValueError(
+            f"the older passes end on {last}; from {project.ingest.start} they belong to the "
+            "model's window (`mw ingest carbonmapper`)"
+        )
+    carbonmapper_history.pull(bbox, start, end, project.resolve(project.paths.raw))
+    return write_carbonmapper_history(project)
+
+
+def write_carbonmapper_history(project: ProjectConfig) -> dict:
+    """Yearly counts of the older aircraft passes and plume days, from every finished pull.
+
+    Writes ``interim/carbonmapper_history/`` and ``interim/site_metrics/carbonmapper-history
+    .parquet`` and nothing else. Rerun it after the registry changes: the counts depend on each
+    landfill's outline.
+    """
+    hist = carbonmapper_history
+    pulls = hist.finished_pulls(project.resolve(project.paths.raw))
+    if not pulls:
+        raise FileNotFoundError(
+            "no older Carbon Mapper pull yet; run `mw ingest carbonmapper-history`"
+        )
+    interim = project.resolve(project.paths.interim)
+    if not (interim / "sites.parquet").exists():
+        raise FileNotFoundError("no site table yet; run `mw sites build`")
+    sites = gpd.read_parquet(interim / "sites.parquet")
+    nb_path = interim / "neighbors.parquet"
+    neighbors = gpd.read_parquet(nb_path) if nb_path.exists() else sites.iloc[0:0]
+    last = hist.window_end(project.ingest.start)
+    plumes = hist.plume_table(hist.merged_plumes(pulls))
+    scenes = hist.scene_table(hist.merged_scenes(pulls))
+    hist.check_window(plumes["acquired_utc"], last, "a plume")
+    hist.check_window(scenes["acquired_utc"], last, "a scene")
+
+    # The methane model's own attribution rule (ADR 0022): only inside and buffer are counted.
+    attributed = (
+        attribute_plumes(
+            plumes,
+            sites,
+            neighbors,
+            buffer_m=project.attribution.buffer_m,
+            search_radius_m=project.attribution.search_radius_km * 1000,
+            metric_crs=project.crs_metric,
+            waste_sectors=project.attribution.waste_sectors,
+        )
+        if len(plumes)
+        else plumes.assign(site_id=None, attribution=None, distance_m=None)
+    )
+    assigned = attributed[attributed["attribution"].isin(["inside", "buffer"])]
+    passes = carbonmapper_co2.passes_over(
+        scenes,
+        sites,
+        min_coverage_frac=project.coverage.min_coverage_frac,
+        metric_crs=project.crs_metric,
+    )
+    found = hist.plume_days(assigned)
+    rows = hist.yearly_counts(passes, found, pulls[-1].name)
+
+    out = interim / hist.INTERIM
+    out.mkdir(parents=True, exist_ok=True)
+    attributed.to_parquet(out / "plumes.parquet")
+    scenes.to_parquet(out / "scenes.parquet")
+    (interim / "site_metrics").mkdir(parents=True, exist_ok=True)
+    rows.to_parquet(interim / "site_metrics" / f"{hist.SOURCE}.parquet")
+
+    ambiguous = attributed[attributed["attribution"] == "ambiguous"]
+    uncounted = found.merge(passes, on=["site_id", "day", "year"], how="left", indicator=True)
+    times = pd.concat([plumes["acquired_utc"], scenes["acquired_utc"]])
+    return {
+        "pulls": len(pulls),
+        "newest_pull": pulls[-1].name,
+        "first_day": str(times.min().date()) if len(times) else None,
+        "last_day": str(times.max().date()) if len(times) else None,
+        "scenes": len(scenes),
+        "scenes_by_instrument": scenes["platform"].value_counts().to_dict(),
+        "plumes": len(plumes),
+        "plumes_by_instrument": plumes["platform"].value_counts().to_dict(),
+        "waste_sector_plumes": int(
+            plumes["ipcc_sector"].isin(project.attribution.waste_sectors).sum()
+        ),
+        "plumes_whose_flight_line_is_not_listed": int(
+            (~plumes["flight_line"].isin(set(scenes["scene_id"]))).sum()
+        ),
+        "plumes_assigned": len(assigned),
+        "plumes_ambiguous": len(ambiguous),
+        "ambiguous_by_sector": ambiguous["ipcc_sector"].fillna("no tag").value_counts().to_dict(),
+        "sites_with_a_pass": int(passes["site_id"].nunique()),
+        "site_days_flown": len(passes),
+        "sites_with_a_plume": int(found["site_id"].nunique()),
+        "plume_days": len(found),
+        "plume_days_without_a_counted_pass": int((uncounted["_merge"] == "left_only").sum()),
         "rows": len(rows),
     }
 

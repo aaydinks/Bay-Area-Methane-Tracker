@@ -321,6 +321,43 @@ def ingest_carbonmapper_co2(
     typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
 
 
+@ingest_app.command("carbonmapper-history")
+def ingest_carbonmapper_history(
+    start: Annotated[str, typer.Option(help="YYYY-MM-DD")] = "2014-01-01",
+    end: Annotated[
+        str | None, typer.Option(help="YYYY-MM-DD, default the day before the project start")
+    ] = None,
+    bbox: BBoxOpt = None,
+    offline: Annotated[
+        bool, typer.Option(help="Recount from the pulls on disk, no download")
+    ] = False,
+) -> None:
+    """Carbon Mapper's aircraft passes from before the project's window (2016 to July 2022), as
+    yearly counts of days flown over and days with a plume per landfill
+    (-> data/interim/site_metrics/carbonmapper-history.parquet). Kept apart from the methane
+    pulls and never part of the estimate."""
+    from methanewatch.ingest import carbonmapper_history, pipeline
+
+    project = config.load_project()
+    if offline:
+        counts = _run_or_exit(pipeline.write_carbonmapper_history, project)
+    else:
+        last = carbonmapper_history.window_end(project.ingest.start)
+        stop = date.fromisoformat(end) if end else last
+        try:
+            counts = _run_or_exit(
+                pipeline.ingest_carbonmapper_history,
+                project,
+                _bbox(project, bbox),
+                date.fromisoformat(start),
+                stop,
+            )
+        except ValueError as exc:
+            typer.secho(str(exc), fg=typer.colors.RED, err=True)
+            raise typer.Exit(code=2) from exc
+    typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
+
+
 @ingest_app.command("lmop")
 def ingest_lmop(
     offline: Annotated[

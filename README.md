@@ -56,7 +56,7 @@ docs/               plan, decision records, technical note, briefing
 | Phase | Command | Gate |
 |---|---|---|
 | Site registry | `mw sites build` | — |
-| Ingest | `mw ingest carbonmapper / carbonmapper-co2 / emit / ghgrp / ghgrp-detail / lmop / calenviroscreen / aqs / webfire / notices / pollutants / plume-notices` | — |
+| Ingest | `mw ingest carbonmapper / carbonmapper-co2 / carbonmapper-history / emit / ghgrp / ghgrp-detail / lmop / calenviroscreen / aqs / webfire / notices / pollutants / plume-notices` | — |
 | Map layer about the air (context) | `mw context pm25-layer` (writes `web/public/context/`, committed) | — |
 | Overpasses | `mw coverage build` | `mw validate gate1` |
 | Sentinel-2 | `mw s2 search …`, `mw s2 site-clear` | `mw validate gate2` |

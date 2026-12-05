@@ -2,8 +2,10 @@
 // Counts the project made in a source's published lists for one landfill (ADR 0024), one table
 // per source: a row for each year with a count, a column for each count the catalogue lists. A
 // year with no row was not searched, and a count missing within a year reads "not listed";
-// neither is ever shown as zero. Labels and caveats come from the published catalogue.
+// neither is ever shown as zero. Labels and caveats come from the published catalogue; a
+// sentence that belongs to one source only comes from OBSERVED_NOTE (ADR 0035).
 import TableWrap from './TableWrap.astro';
+import { OBSERVED_NOTE } from '../config';
 import { observedMeasuresFor } from '../lib/data';
 import { num } from '../lib/format';
 
@@ -19,7 +21,7 @@ const groups = observedMeasuresFor(siteId);
         <TableWrap label={`Counts from ${g.sourceName}`}>
           <table>
             <caption>
-              Counted by this project in the source's published lists. A year that is not listed was not searched. A count of plumes is not an amount of gas, and CO2 is not estimated here.
+              Counted by this project in the source's published lists. A year that is not listed was not searched. A count is not an amount of gas.{OBSERVED_NOTE[g.source] ? ` ${OBSERVED_NOTE[g.source]}` : ''}
             </caption>
             <thead>
               <tr>
