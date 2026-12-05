@@ -63,8 +63,8 @@ Two public sources were checked live on 2026-12-04.
     not, the type, and the date it was finished;
   - informal actions: the air district's notices again, and warning letters;
   - formal actions: orders and settlements.
-- The air district's inspections reach ECHO only for the larger permitted plants. So the
-  file holds 26 of the project's 52 landfills.
+- Not every landfill has Clean Air Act records in the file: 26 of the project's 52 do. The
+  rest were searched for by name and address and not found.
 - **Terms.** EPA's website terms, read the same day, say its documents "may be freely
   distributed and used for non-commercial, scientific and educational purposes".
 
@@ -105,6 +105,13 @@ Two public sources were checked live on 2026-12-04.
      - its registry id also holds another plant, or
      - it is a record EPA opened at an address shared with another plant.
    - A proposal from a shared id says to check that the record concerns the landfill.
+   - The district's own site numbers are never shared: A9013 is the landfill's permit alone.
+     ECHO's A9013 rows are still marked, because their registry id is shared and ECHO's
+     page for it lists both plants together. The caution is deliberate.
+   - In the site's pages and on the checks page, an agency's address appears only as a
+     link's target, never as visible text, so the district's page address (which contains
+     its own name for a notice) passes the website's wording check. The fixture carries a
+     record with that address to prove it.
 4. **The landfill's page: two yearly counts from the district's table.**
    - The counts are: notices issued under the landfill's site numbers, and of those, how many
      cite the landfill gas rule (Regulation 8, Rule 34).
@@ -196,18 +203,8 @@ Two public sources were checked live on 2026-12-04.
 | That may concern a neighbouring plant | 11 |
 | Left out | 2 cancelled notices; from ECHO, 640 too early for the test, 624 copies of Bay Area notices, 425 orders and settlements, 226 reviews of records, 69 evaluations away from the landfill, 8 other informal actions |
 
-The pilots:
-
-| Landfill | Notices 2021-12 to 2026-12 | Citing the landfill gas rule | Notice proposals | Inspection proposals | EPA inspection proposals |
-|---|---|---|---|---|---|
-| Newby Island | 53 | 29 | 16 | 3 | 1 |
-| Sonoma Central | 40 | 11 | 15 | 2 | 0 |
-| Shoreline (unchecked match) | 11 | 3 | 2 | 2 | 0 |
-| Acme Fill | 4 | 3 | 2 | 3 | 0 |
-| Potrero Hills | 4 | 2 | 2 | 3 | 1 |
-
-These are the agency's notices, not findings, and they are not a comparison between
-landfills.
+All five pilots have both notice and inspection proposals. Figures per landfill from the
+district's table are not given here while its terms are unconfirmed.
 
 ## Options turned down
 
