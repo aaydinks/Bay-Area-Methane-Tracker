@@ -1,6 +1,6 @@
 # PR #100: What operators told the state after each satellite plume notice
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/100)
+**Status:** merged 2026-12-04 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/100)
 
 ## In one sentence
 
