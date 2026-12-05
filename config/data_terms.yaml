@@ -59,6 +59,20 @@ sources:
     checked_on: 2026-10-30
     terms_url: "https://www.epa.gov/ghgreporting"
     credit_line: "US EPA Greenhouse Gas Reporting Program, accessed via Envirofacts"
+  ghgrp-detail:
+    # The same program and service as `ghgrp`, kept as its own source so its figures get their
+    # own table on a landfill's page (ADR 0031): the figures behind the reported landfill
+    # methane, from Envirofacts' subpart HH tables.
+    display_name: "US EPA Greenhouse Gas Reporting Program, landfill methane detail (subpart HH)"
+    instruments: []
+    raw_publishable: true
+    derived_publishable: true
+    # EPA's website terms, read 2026-12-04: its documents "may be freely distributed and used
+    # for non-commercial, scientific and educational purposes".
+    confirmed: true
+    checked_on: 2026-12-04
+    terms_url: "https://www.epa.gov/web-policies-and-procedures/epa-disclaimers"
+    credit_line: "US EPA Greenhouse Gas Reporting Program, subpart HH detail, accessed via Envirofacts"
   epa-lmop:
     display_name: "US EPA Landfill Methane Outreach Program database"
     instruments: []

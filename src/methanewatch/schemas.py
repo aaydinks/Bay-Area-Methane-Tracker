@@ -280,6 +280,19 @@ webfire_wells = pa.DataFrameSchema(
     coerce=True,
 )
 
+# EPA GHGRP subpart HH detail (ADR 0031): one Envirofacts table, every column EPA publishes kept
+# as text beside these keys. A year may appear more than once; the measures step counts that.
+ghgrp_detail_table = pa.DataFrameSchema(
+    {
+        "site_id": pa.Column(str),
+        "facility_id": pa.Column(str),
+        "reporting_year": pa.Column(int, pa.Check.in_range(2010, 2100)),
+        "url": pa.Column(str),
+    },
+    strict=False,
+    coerce=True,
+)
+
 site_estimates = pa.DataFrameSchema(
     {
         "site_id": pa.Column(str),

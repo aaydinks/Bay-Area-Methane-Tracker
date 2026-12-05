@@ -1,0 +1,16 @@
+[
+ {
+  "facility_id": 1005910,
+  "reporting_year": 2017,
+  "facility_name": "CITY OF MOUNTAIN VIEW (SHORELINE LANDFILL)",
+  "ghg_quantity": "670.33",
+  "ghg_name": "METHANE"
+ },
+ {
+  "facility_id": 1005910,
+  "reporting_year": 2018,
+  "facility_name": "CITY OF MOUNTAIN VIEW (SHORELINE LANDFILL)",
+  "ghg_quantity": "688.71",
+  "ghg_name": "METHANE"
+ }
+]

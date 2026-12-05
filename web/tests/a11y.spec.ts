@@ -258,6 +258,45 @@ test('reported figures show a gap as "not reported", never as zero', async ({ pa
   await expect(empty).toContainText('No figures from this source are on file for this landfill');
 });
 
+test("the detail behind a landfill's reported methane gets its own yearly table, in EPA's units", async ({ page }) => {
+  // In the fixture, Newby Island has two years, with no HH-6 result filed for 2022; Sonoma
+  // Central has only the total and the model's figure; Shoreline has nothing on file.
+  const detail = '#reported [data-source="ghgrp-detail"]';
+  const head = page.locator(`${detail} thead th`);
+  await page.goto('/sites/newby-island/');
+  await page.locator('#reported summary').click();
+  // Its own table, after the one with the GHGRP totals in t CO2e
+  const sources = await page.locator('#reported [data-testid="reported-measures"]').evaluateAll((els) => els.map((e) => e.getAttribute('data-source')));
+  expect(sources.indexOf('ghgrp-detail')).toBe(sources.indexOf('ghgrp') + 1);
+  await expect(page.locator(`${detail} h3`)).toHaveText('US EPA Greenhouse Gas Reporting Program, landfill methane detail (subpart HH)');
+  await expect(head).toHaveCount(7);
+  await expect(head.nth(1)).toHaveText('Reported total methane (t CH4)');
+  await expect(head.nth(4)).toHaveText('Share counted as caught (fraction)');
+  const rows = page.locator(`${detail} tbody tr`);
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toHaveText(/2023\s*2,222\s*8,000\s*6,000\s*0\.714\s*201\s*2,222/);
+  await expect(rows.nth(1).locator('td').nth(4)).toHaveText('not reported'); // a blank, never a zero
+  await expect(page.locator(detail)).toContainText("The operator's own total, calculated with EPA's method, not measured.");
+  await expect(page.locator(detail)).toContainText('It is not measured by EPA or by this project.');
+  await expect(page.locator(`${detail} caption`)).toContainText('It does not mean zero');
+  const results = await new AxeBuilder({ page }).include('#reported').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id)).toEqual([]);
+  // A phone scrolls the table inside its own region, never the page.
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.locator(detail).scrollIntoViewIfNeeded();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+  await page.goto('/sites/sonoma-central/');
+  await page.locator('#reported summary').click();
+  await expect(head).toHaveCount(3);
+  await expect(page.locator(detail)).toContainText('Not reported for this landfill in any year: Methane caught by the gas system');
+
+  await page.goto('/sites/shoreline/');
+  await page.locator('#reported summary').click();
+  await expect(page.locator(`${detail} table`)).toHaveCount(0);
+  await expect(page.locator(detail)).toContainText('No figures from this source are on file for this landfill');
+});
+
 test("EPA's landfill gas file is shown as a list of facts, and a blank as \"not listed\"", async ({ page }) => {
   // In the fixture, Newby Island has every figure; Sonoma Central has a waste figure with no
   // year, no gas figures and no running project; Kiefer comes through an unchecked match;
