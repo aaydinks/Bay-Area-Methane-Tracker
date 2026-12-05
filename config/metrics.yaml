@@ -145,6 +145,32 @@ measures:
       Mapper tagged them with. A plume beside a landfill can come from a neighbouring plant.
       This search picks up only very large CO2 sources, such as power plants, so "none found"
       does not mean no CO2.
+  # Carbon Mapper's aircraft passes from before the project's window, as counts per landfill and
+  # year (ADR 0035). Counted by `mw ingest carbonmapper-history`; never part of the estimate.
+  # "80%" is coverage.min_coverage_frac and "500 m" is attribution.buffer_m in project.yaml, and
+  # a test keeps them in step. The instrument names are Carbon Mapper's own.
+  cm_history_passes:
+    label: "Days an aircraft flew over, 2016 to 2022"
+    unit: "count"
+    kind: observed
+    source: carbonmapper-history
+    caveat: >-
+      Days on which a methane scene from AVIRIS-NG or the Global Airborne Observatory, the
+      aircraft Carbon Mapper lists for these years, covered at least 80% of the landfill's
+      outline, from 2016 to July 2022. These campaigns flew over a place on a few days in a few
+      years, so a year with no figure was not flown over. These passes are older than the methane
+      estimate on this page and are not part of it.
+  cm_history_plume_days:
+    label: "Days with a methane plume on or beside the landfill, 2016 to 2022"
+    unit: "count"
+    kind: observed
+    source: carbonmapper-history
+    caveat: >-
+      Days on which Carbon Mapper listed at least one methane plume starting on the landfill's
+      outline or within 500 m of it, under the rule the methane estimate uses: a plume tagged with
+      another kind of source, or as close to a neighbouring source, is not counted. A flight that
+      crossed only part of the landfill can find a plume; that day is counted here but not as a
+      day flown over. A count of days is not an amount of gas.
   # EPA's landfill gas program database (LMOP), as its California workbook lists each landfill
   # (ADR 0025). The meanings below are EPA's own field descriptions in the workbook, read
   # 2026-11-27. These rows carry the file's edition (such as 2024-09) as their period, not a

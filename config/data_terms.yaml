@@ -32,6 +32,23 @@ sources:
     checked_on: 2026-11-25
     terms_url: null
     credit_line: "Carbon Mapper (non-commercial use)"
+  carbonmapper-history:
+    display_name: "Carbon Mapper aircraft passes, 2016 to July 2022"
+    # No instrument of the methane model: these passes have no detection limit of their own and
+    # are never part of a fit (ADR 0035).
+    instruments: []
+    raw_publishable: false
+    derived_publishable: false
+    # Yearly counts of days flown over and days with a methane plume, from the AVIRIS-NG and
+    # Global Airborne Observatory campaigns Carbon Mapper's API serves for 2016 to July 2022
+    # (ADR 0035). Most of these plumes list NASA-JPL as their provider and the rest ASU. Whether
+    # the display terms reported on 2026-11-08 also cover these older campaigns has not been
+    # asked: check. Until it is confirmed these rows stay restricted, in review copies only.
+    display_publishable: false
+    confirmed: false
+    checked_on: 2026-12-04
+    terms_url: null
+    credit_line: "Carbon Mapper (non-commercial use)"
   emit-v2:
     display_name: "NASA EMIT L2B CH4 v002"
     instruments: [emit]
