@@ -1,6 +1,6 @@
 # PR #99: The air district's notices and EPA's inspection records
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/99)
+**Status:** merged 2026-12-04 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/99)
 
 ## In one sentence
 
