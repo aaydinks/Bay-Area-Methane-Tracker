@@ -498,6 +498,7 @@ test("CARB's plume notices are counted by year, with the operator's answers as i
   await page.goto('/sites/sonoma-central/');
   await page.locator('#reported summary').click();
   await expect(page.locator(`${carb} table`)).toHaveCount(0);
+  await expect(page.locator(carb)).toContainText("CARB's dashboard lists no plume at this landfill. That does not mean there was none");
 });
 
 test('figures about the area around a landfill are shown as context, never as its doing', async ({ page }) => {

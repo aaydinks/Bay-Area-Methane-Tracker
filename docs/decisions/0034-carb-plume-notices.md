@@ -121,8 +121,10 @@ Checked live on 2026-12-04:
    - **The date is the day the satellite saw the plume.** The notice followed on a day the file
      does not give, so `date_confidence` is `week`, which widens the test's gap by seven days on
      each side. The description says so.
-   - `source_url` is CARB's dashboard; `source_doc` names the emission event numbers, which the
-     dashboard's Data Table page lists. No rate, plume name or provider link is in any column.
+   - `source_url` is CARB's dashboard; `source_doc` names the emission event numbers. The
+     dashboard's Data Table page lists them: its table sheet in the saved workbook has the
+     Emission Event ID among its rows (checked 2026-12-04). No rate, plume name or provider link
+     is in any column.
    - **The file has no date on which the operator reports a fix, so nothing is proposed as an
      `operator-repair`.** A note that says "repaired" dates nothing.
 7. **Terms: not confirmed, so review copies only.**
@@ -135,6 +137,10 @@ Checked live on 2026-12-04:
      the stricter choice.
    - To ask: CARB (CalSMP@arb.ca.gov), whether counts made from the file may be shown with a
      link to the dashboard. The fixtures and tests use made-up rows only.
+   - **A pasted proposal is not held back by these terms.** The checks page publishes every
+     row of `checks.csv`, whatever its source, and a `carb-plume-notice` row carries a date, a
+     landfill and CARB's event number. Until CARB confirms, or the owner decides otherwise,
+     these proposals should not be entered in `checks.csv`. No code enforces this.
 
 ## What the first run gave (pull of 2026-12-05 UTC, CARB's file of 2026-11-30)
 
@@ -150,8 +156,9 @@ Checked live on 2026-12-04:
 | Page rows | 55: 11 landfills, 5 counts, 2025 only |
 | Proposals | 48 from the 77 events, at 11 landfills; 21 have a full year after them by today |
 
-Among the pilots: Newby Island has 8 events (3 in 2025) and 6 proposals; Potrero Hills has 9
-events (2 in 2025) and 5 proposals. Acme Fill, Sonoma Central and Shoreline have none.
+Among the pilots, Newby Island and Potrero Hills have events and proposals; Acme Fill, Sonoma
+Central and Shoreline have none. Figures per landfill are not given here while CARB's terms are
+unconfirmed.
 
 How the number of proposals moves with the grouping: 51 with none, 49 at 7 days, 48 at 14, 45
 at 21, 41 at 30.

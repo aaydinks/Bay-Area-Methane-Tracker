@@ -83,7 +83,9 @@ lists. The same rules apply:
 
 `mw repair propose` also writes `data/interim/calsmp/proposed_checks.csv` (ADR 0034): each plume
 that CARB's satellite methane programme told an operator about, at a landfill in the registry.
-The same rules apply:
+**Hold these until CARB confirms that its file may be used on another website, or the owner
+decides otherwise:** the checks page publishes every row of `checks.csv`, and CARB's terms are
+not confirmed. Then the same rules apply:
 
 1. Open `source_url` (CARB's dashboard), go to its Data Table page and find each emission event in
    `record_ids`. Check that the source is this landfill and the day the plume was seen.

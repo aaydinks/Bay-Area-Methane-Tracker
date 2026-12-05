@@ -264,7 +264,9 @@ function inventoryFigure(cell: SiteMetric, m: MetricEntry): string {
         {g.url && <p class="muted"><a href={g.url}>Source records</a></p>}
       </>
     ) : (
-      <p class="muted">No figures from this source are on file for this landfill. Either it does not report there, or its record has not been matched to this landfill yet.</p>
+      g.source === 'carb-calsmp'
+        ? <p class="muted">CARB's dashboard lists no plume at this landfill. That does not mean there was none: the satellites look only at chosen areas, on some days.</p>
+        : <p class="muted">No figures from this source are on file for this landfill. Either it does not report there, or its record has not been matched to this landfill yet.</p>
     )}
   </div>
 ))}

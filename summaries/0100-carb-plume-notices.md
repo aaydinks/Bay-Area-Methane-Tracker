@@ -41,8 +41,8 @@ plume notice, so nothing here waits on a reply.
   matches a plume already in the project's own Carbon Mapper table, on the same day.
 - Of the 77, operators reported a repair for 26, no reading over the limit for 14 and a
   temporary activity for 7; 34 have no answer listed yet.
-- Among the pilots, Newby Island has 8 plume events and Potrero Hills 9. Acme Fill, Sonoma
-  Central and Shoreline have none.
+- Among the pilots, Newby Island and Potrero Hills have plume events; Acme Fill, Sonoma Central
+  and Shoreline have none. Figures per landfill are left out here until CARB's terms are clear.
 - The file gives no date for the notice, the operator's answer or any repair. CARB keeps those
   dates but does not publish them. So the records are dated by the plume, and none can date a
   repair.
@@ -54,5 +54,6 @@ plume notice, so nothing here waits on a reply.
 - Ask CARB whether counts made from its file may be shown on the public site.
 - Ask CARB whether it would publish the notice and reply dates, which would date these records
   better.
-- A person checks each proposal against the dashboard before it enters the test. A notice
-  follows a large plume, so a drop afterwards may partly be a return to the usual level.
+- A person checks each proposal against the dashboard before it enters the test, and holds
+  them until CARB's terms are clear, because the checks page shows every entered record. A
+  notice follows a large plume, so a drop afterwards may partly be a return to the usual level.
