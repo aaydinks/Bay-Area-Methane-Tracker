@@ -43,11 +43,11 @@ than the landfill's name.
 - 35 of the 52 landfills have a CARB record of their own. 25 of those matches are confirmed by
   address, including four of the five landfills studied in depth. Shoreline's record is under
   another street address and waits on a hand check.
-- Seventeen landfills have no record of their own. Most are small or closed. A few share one
-  with something bigger, such as a whole factory or treatment plant, and some have two records
-  that could fit.
-- CARB's total organic gases include methane, so for a landfill that figure is mostly methane.
-  The page says so, but it does not compare that figure with the project's methane estimate.
+- Seventeen landfills have no record of their own. For some no record was found at all; a few
+  share one with something bigger, such as a whole factory or treatment plant; and some have two
+  records that could fit.
+- CARB's total organic gases include methane. The page says so, but it does not compare that
+  figure with the project's methane estimate.
 - Neither CARB's nor the air district's terms clearly allow these figures to be republished.
   Until they say yes, the lists appear only in the private review copy. A public page now leaves
   such a source out entirely rather than saying no figures are on file.
