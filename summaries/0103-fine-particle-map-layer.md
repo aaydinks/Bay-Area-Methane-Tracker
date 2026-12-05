@@ -1,6 +1,6 @@
 # PR #103: A fine-particle layer on the map, as context
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/103)
+**Status:** merged 2026-12-04 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/103)
 
 ## In one sentence
 
