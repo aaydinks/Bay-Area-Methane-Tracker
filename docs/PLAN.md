@@ -717,7 +717,7 @@ Each is its own pull request from `main`. Sources were checked live on 2026-12-0
 | 3 | Air district notices and EPA's ECHO service | Dated notices by rule section | Not started |
 | 4 | CARB's satellite plume notices | What each operator reported after a notice. Its emission rates are Carbon Mapper's, so they stay display-only (ADR 0017) | Not started |
 | 5 | Carbon Mapper, 2016 to mid-2022 | Older aircraft passes, with the passes that saw nothing. Each older instrument needs its own sourced detection limit before it enters a fit | Not started |
-| 6 | EPA subpart HH detail tables | Collection efficiency and methane recovered, for the operator comparison | Not started |
+| 6 | EPA subpart HH detail tables | Collection efficiency and methane recovered, for the operator comparison | Shown as a yearly table on a landfill's page (ADR 0031). Not used by the operator comparison |
 | 7 | CARB and air district emission inventories | Each landfill's own reported air pollutants, one year at a time | Not started |
 
 ### 17.2 Rules for these sources
