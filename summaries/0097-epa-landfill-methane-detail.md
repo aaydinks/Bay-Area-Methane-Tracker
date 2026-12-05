@@ -1,6 +1,6 @@
 # PR #97: The figures behind each landfill's reported methane
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/97)
+**Status:** merged 2026-12-04 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/97)
 
 ## In one sentence
 
