@@ -665,6 +665,20 @@ def repair_run(
     typer.echo(f"run {run_id}")
 
 
+@repair_app.command("propose")
+def repair_propose() -> None:
+    """Proposed dated records for a person to check, from the landfills' reports to EPA
+    (-> data/interim/webfire/proposed_checks.csv). Well installation campaigns and surveys whose
+    readings carry an end date become proposals; nothing is written to the registry. Compare
+    each with its report before pasting it into data/registry/checks.csv (decision record 0030).
+    """
+    from methanewatch.repair import propose
+
+    counts = _run_or_exit(propose.write_proposals, config.load_project())
+    for key, value in counts.items():
+        typer.echo(f"{key}: {value}")
+
+
 @repair_app.command("count")
 def repair_count(
     site: Site,

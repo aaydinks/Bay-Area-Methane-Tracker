@@ -42,3 +42,19 @@ Sites fall under several air districts, so each record says which regulator it c
 
 The website builds a record's label from its site's district ("Sacramento Metro AQMD
 inspection"), which is why the two have to agree. The column itself is not published.
+
+## Entering a proposed record from a report to EPA
+
+`mw repair propose` writes `data/interim/webfire/proposed_checks.csv` (ADR 0030). Nothing in it is a
+check until a person has compared it with its report. For each proposal you want to enter:
+
+1. If `match_confirmed` is `false`, first check that the report's address is this landfill's.
+2. Open `source_url`. It downloads EPA's zip of the filing; open the spreadsheet and the sheet named
+   in `source_page`.
+3. Find the rows: the wells installed, or the readings found, between `first_date` and `last_date`.
+   Check that the dates and `report_rows` agree, and for a survey that `date_end` is the last end date.
+4. Copy only the first 14 columns (up to `entered_on`) into `checks.csv`. Fill `entered_on` with
+   today's date, and `source_doc_title` if you want the report's own title. Edit the dates if the
+   report says otherwise. Never paste the evidence columns; the build refuses them.
+
+A pasted row appears on the website's checks page at the next publish.
