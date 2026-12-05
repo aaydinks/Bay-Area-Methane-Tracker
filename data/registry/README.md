@@ -77,3 +77,16 @@ lists. The same rules apply:
    dates an inspection by the day it was finished.
 4. Copy only the first 14 columns into `checks.csv`, as above. The district's own formal name for a
    notice may go only in `source_doc_title`.
+
+## Entering a proposed record from CARB's satellite plume notices
+
+`mw repair propose` also writes `data/interim/calsmp/proposed_checks.csv` (ADR 0034): each plume
+that CARB's satellite methane programme told an operator about, at a landfill in the registry.
+The same rules apply:
+
+1. Open `source_url` (CARB's dashboard), go to its Data Table page and find each emission event in
+   `record_ids`. Check that the source is this landfill and the day the plume was seen.
+2. The record is dated by the day the plume was seen. CARB's public file gives no date for the
+   notice or for any repair, which is why `date_confidence` is `week`.
+3. Copy only the first 14 columns into `checks.csv`, as above. Never copy a plume's rate or name
+   from the dashboard: those are Carbon Mapper's values and are display-only (ADR 0017).

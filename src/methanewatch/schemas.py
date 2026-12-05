@@ -370,3 +370,38 @@ echo_events = pa.DataFrameSchema(
     strict=False,
     coerce=True,
 )
+
+# CARB's satellite methane programme (CalSMP), one row per plume event in its public file (ADR
+# 0034), placed against the registry outlines. The provider's rate, wind and plume names are
+# never kept (ADR 0017), and ``strict`` refuses any column not listed here. The five flags are
+# the kinds of answer CARB's note gives (an event can carry more than one). ``site_id`` is the
+# nearest landfill, kept even when the event is not assigned to it.
+CALSMP_STATUSES = ["Operator Notified - Resolved", "Operator Notified - Open"]
+ATTRIBUTION_LABELS = ["inside", "buffer", "ambiguous", "nearby", "none"]
+
+calsmp_events = pa.DataFrameSchema(
+    {
+        "observed_local": pa.Column("datetime64[ns]"),
+        "event_id": pa.Column(int, unique=True),
+        "status": pa.Column(str, pa.Check.isin(CALSMP_STATUSES)),
+        "notes": pa.Column(str),
+        "location": pa.Column(str, nullable=True),
+        "operator": pa.Column(str, nullable=True),
+        "sector": pa.Column(str, nullable=True),
+        "facility_type": pa.Column(str, nullable=True),
+        "source_id": pa.Column(str, nullable=True),
+        "lon": pa.Column(float, pa.Check.in_range(-125, -113)),
+        "lat": pa.Column(float, pa.Check.in_range(32, 43)),
+        "observed_utc": pa.Column("datetime64[ns]", nullable=True),
+        "no_answer": pa.Column(bool),
+        "repair": pa.Column(bool),
+        "no_exceedance": pa.Column(bool),
+        "temporary": pa.Column(bool),
+        "allowable": pa.Column(bool),
+        "site_id": pa.Column(str, nullable=True),
+        "attribution": pa.Column(str, pa.Check.isin(ATTRIBUTION_LABELS)),
+        "distance_m": pa.Column(float, nullable=True),
+    },
+    strict=True,
+    coerce=True,
+)

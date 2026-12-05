@@ -83,6 +83,7 @@ const DATA_TERMS = [
   { source: 'epa-aqs', display_name: 'US EPA Air Quality System, annual monitor summaries', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-11-28', terms_url: 'https://www.epa.gov/web-policies-and-procedures/epa-disclaimers', credit_line: 'US EPA Air Quality System (AirData), readings reported by state and local air agencies' },
   { source: 'epa-webfire', display_name: "US EPA WebFIRE, landfill operators' twice-yearly reports", raw_publishable: false, derived_publishable: true, confirmed: true, checked_on: '2026-12-02', terms_url: 'https://www.epa.gov/electronic-reporting-air-emissions/cedri', credit_line: 'US EPA WebFIRE, reports filed by landfill operators under 40 CFR part 63 subpart AAAA' },
   { source: 'baaqmd-notices', display_name: 'Bay Area Air District, table of notices it has issued', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: 'https://www.baaqmd.gov/en/online-services/terms-of-use', credit_line: 'Bay Area Air Quality Management District, public table of notices issued' },
+  { source: 'carb-calsmp', display_name: "CARB satellite methane programme, plume notices and operators' answers", raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: 'https://ww2.arb.ca.gov/privacy-conditions-use', credit_line: 'California Air Resources Board, California Satellite Methane Project dashboard; detections by Carbon Mapper' },
   { source: 'baaqmd', display_name: 'Bay Area Air District public records', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-10-30', terms_url: null, credit_line: 'Bay Area Air Quality Management District public records' },
   { source: 'census', display_name: 'US Census Bureau ACS and TIGER', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-10-30', terms_url: null, credit_line: 'US Census Bureau, American Community Survey 5-year estimates' },
   { source: 'calrecycle', display_name: 'CalRecycle SWIS', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-10-30', terms_url: null, credit_line: 'CalRecycle Solid Waste Information System (SWIS)' },
@@ -323,6 +324,16 @@ const NOTICES_CATALOGUE = [
   { metric_id: 'district_notices', label: 'Notices the air district issued', caveat: "A notice is the air district's statement that it believes one of its rules was broken. The operator can contest it, and it can be corrected or settled; it is not a finding by this project. Counted by the day each notice was issued. Notices the district later cancelled are left out, so a count can change as notices are settled or cancelled." },
   { metric_id: 'district_notices_landfill_gas', label: 'Of these, notices citing the landfill gas rule', caveat: "Notices that cite the air district's Regulation 8, Rule 34, its rule for collecting and controlling landfill gas and for methane at the landfill's surface." },
 ];
+// Yearly counts from CARB's satellite methane dashboard (ADR 0034), worded as
+// config/metrics.yaml words them. The source's terms are not settled, so every count is
+// restricted: a review build shows them and a public build must show no trace of the section.
+const CALSMP_CATALOGUE = [
+  { metric_id: 'carb_plume_events', label: 'Plumes seen by satellite that CARB told the operator about', caveat: "Plume events on the state air board's satellite methane dashboard placed at this landfill, counted by the day the satellite saw each one; two plumes seen in one pass are two events. A 0 means the dashboard lists none that year, not that there was no plume: the satellites look only at chosen areas, on some days, and see only large plumes. The plume sizes the dashboard shows come from its data provider and are not repeated here." },
+  { metric_id: 'carb_plume_events_repair', label: 'Of these, the operator reported a repair, done or under way', caveat: "CARB's note says the operator repaired the source, or that repairs were in progress. This is the operator's own statement to the state, not a finding by CARB or by this project. One plume can carry more than one kind of answer." },
+  { metric_id: 'carb_plume_events_no_exceedance', label: 'Of these, the operator reported finding no exceedance', caveat: "CARB's note says the operator checked and found no reading over the rule's limit, or one below it. This is the operator's own statement to the state, not a finding by CARB or by this project." },
+  { metric_id: 'carb_plume_events_temporary', label: 'Of these, the operator reported a temporary activity', caveat: "CARB's note says the operator put the plume down to a temporary activity on the day it was seen, such as work on the landfill. This is the operator's own statement to the state." },
+  { metric_id: 'carb_plume_events_no_answer', label: 'Of these, no answer from the operator listed yet', caveat: "CARB's note says only that it told the operator. An answer may be added later, so this count can fall from one copy to the next." },
+];
 const metric_catalogue = PUBS.flatMap((pub) => [
   ...CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, unit: 't CO2e', kind: 'reported', source: 'ghgrp', sort_order: i + 1,
@@ -347,6 +358,9 @@ const metric_catalogue = PUBS.flatMap((pub) => [
   })),
   ...NOTICES_CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, unit: 'count', kind: 'reported', source: 'baaqmd-notices', sort_order: CATALOGUE.length + GHGRP_DETAIL_CATALOGUE.length + CO2_CATALOGUE.length + LMOP_CATALOGUE.length + CES_CATALOGUE.length + AQS_CATALOGUE.length + WEBFIRE_CATALOGUE.length + i + 1,
+  })),
+  ...CALSMP_CATALOGUE.map((m, i) => ({
+    publish_id: pub.publish_id, ...m, unit: 'count', kind: 'reported', source: 'carb-calsmp', sort_order: CATALOGUE.length + GHGRP_DETAIL_CATALOGUE.length + CO2_CATALOGUE.length + LMOP_CATALOGUE.length + CES_CATALOGUE.length + AQS_CATALOGUE.length + WEBFIRE_CATALOGUE.length + NOTICES_CATALOGUE.length + i + 1,
   })),
 ]);
 // Made-up counts from made-up reports. Newby Island has two reports, one with a kind the
@@ -376,6 +390,18 @@ const NOTICE_YEARS = [
 ];
 const NOTICE_ROWS = NOTICE_YEARS.flatMap(([site_id, confirmed, period, counts]) =>
   NOTICES_CATALOGUE.map((m, i) => [site_id, confirmed, period, m.metric_id, counts[i]]));
+// Made-up yearly counts from CARB's satellite methane dashboard: plumes, then of these a repair,
+// no exceedance, a temporary activity, no answer yet. Newby Island has one covered year;
+// Potrero Hills has plumes only in a year not yet covered, so its covered year is a true 0;
+// Kiefer (a screened landfill, review copy only) has one year; the dashboard lists nothing at
+// the other landfills, so they get no row.
+const CALSMP_YEARS = [
+  ['newby-island', '2025', [3, 1, 1, 0, 1]],
+  ['potrero-hills', '2025', [0, 0, 0, 0, 0]],
+  ['kiefer', '2025', [2, 0, 1, 1, 0]],
+];
+const CALSMP_ROWS = CALSMP_YEARS.flatMap(([site_id, period, counts]) =>
+  CALSMP_CATALOGUE.map((m, i) => [site_id, period, m.metric_id, counts[i]]));
 // Made-up figures. Newby Island has every figure; the state gives Sonoma Central's own tract no
 // score, so only its neighbours' range is listed; Kiefer (a screened landfill, review copy
 // only) has a provisional outline; the other landfills have nothing on file.
@@ -507,6 +533,10 @@ const site_metrics = PUBS.flatMap((pub) => MEASURES.map(([site_id, facility, met
 }))).concat(NOTICE_ROWS.filter(([site_id]) => pub.publish_id === REVIEW || !SCREEN_SITES.some((s) => s.site_id === site_id)).map(([site_id, confirmed, period, metric_id, value]) => ({
   publish_id: pub.publish_id, site_id, metric_id, period, source: 'baaqmd-notices', value, value_text: null, unit: 'count', kind: 'reported',
   confirmed, source_id: null, url: 'https://www.baaqmd.gov/Rules-and-Compliance/Compliance-Assistance/Notices-of-Violations/NOVs-Issued', restricted: true, display_only: false,
+  public_scope: !SCREEN_SITES.some((s) => s.site_id === site_id),
+}))).concat(CALSMP_ROWS.filter(([site_id]) => pub.publish_id === REVIEW || !SCREEN_SITES.some((s) => s.site_id === site_id)).map(([site_id, period, metric_id, value]) => ({
+  publish_id: pub.publish_id, site_id, metric_id, period, source: 'carb-calsmp', value, value_text: null, unit: 'count', kind: 'reported',
+  confirmed: true, source_id: null, url: 'https://ww2.arb.ca.gov/our-work/programs/california-satellite-methane-project/calsmp-dashboard', restricted: true, display_only: false,
   public_scope: !SCREEN_SITES.some((s) => s.site_id === site_id),
 }))));
 

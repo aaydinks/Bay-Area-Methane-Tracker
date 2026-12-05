@@ -411,6 +411,25 @@ def ingest_notices(
         typer.echo(f"{key}: {value}")
 
 
+@ingest_app.command("plume-notices")
+def ingest_plume_notices(
+    offline: Annotated[
+        bool, typer.Option(help="Rebuild from the newest pull on disk, no download")
+    ] = False,
+) -> None:
+    """CARB's satellite methane programme: each plume CARB told an operator about and what the
+    operator reported, from the dashboard's own file (-> data/interim/calsmp/), and yearly counts
+    for the landfill's page (-> data/interim/site_metrics/carb-calsmp.parquet). The provider's
+    rates are never read. Decision record 0034."""
+    from methanewatch.ingest import pipeline
+
+    project = config.load_project()
+    step = pipeline.write_calsmp if offline else pipeline.ingest_calsmp
+    counts = _run_or_exit(step, project)
+    for key, value in counts.items():
+        typer.echo(f"{key}: {value}")
+
+
 def _bbox(project: config.ProjectConfig, bbox: str | None) -> tuple[float, float, float, float]:
     from methanewatch.ingest.pipeline import registry_bbox
 
@@ -707,18 +726,22 @@ def repair_propose() -> None:
     (-> data/interim/webfire/proposed_checks.csv): well installation campaigns and surveys whose
     readings carry an end date (decision record 0030). From agency records
     (-> data/interim/notices/proposed_checks.csv): the air district's notices and the
-    inspections EPA's ECHO lists (decision record 0032). Nothing is written to the registry.
-    Compare each with its source before pasting it into data/registry/checks.csv. A source whose
-    tables are missing is skipped; with neither, the command exits with code 2.
+    inspections EPA's ECHO lists (decision record 0032). From CARB's satellite methane programme
+    (-> data/interim/calsmp/proposed_checks.csv): the plumes CARB told operators about
+    (decision record 0034). Nothing is written to the registry. Compare each with its source
+    before pasting it into data/registry/checks.csv. A source whose tables are missing is
+    skipped; with none, the command exits with code 2.
     """
-    from methanewatch.repair import propose, propose_agency
+    from methanewatch.repair import propose, propose_agency, propose_calsmp
 
     project = config.load_project()
     missing = []
-    for title, step in (
+    steps = (
         ("reports to EPA", propose.write_proposals),
         ("agency records", propose_agency.write_proposals),
-    ):
+        ("CARB plume notices", propose_calsmp.write_proposals),
+    )
+    for title, step in steps:
         try:
             counts = _run(step, project)
         except FileNotFoundError as exc:
@@ -728,7 +751,7 @@ def repair_propose() -> None:
         typer.echo(f"{title}:")
         for key, value in counts.items():
             typer.echo(f"{key}: {value}")
-    if len(missing) == 2:
+    if len(missing) == len(steps):
         typer.secho("nothing to propose from", fg=typer.colors.RED, err=True)
         raise typer.Exit(code=2)
 

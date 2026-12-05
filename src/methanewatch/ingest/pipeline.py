@@ -33,6 +33,10 @@
 - Agency records (ADR 0032): the air district's table of notices it has issued and ECHO's
   Clean Air Act file -> the records at matched landfills in ``interim/notices/``, and yearly
   counts of the air district's notices in ``interim/site_metrics/baaqmd-notices.parquet``.
+- CARB's satellite methane programme (ADR 0034): the dashboard's file of plume events, the
+  operator's answer to each as CARB notes it -> every event placed against the registry
+  outlines in ``interim/calsmp/``, and yearly counts per landfill in
+  ``interim/site_metrics/carb-calsmp.parquet``. The provider's rates are never read.
 
 Footprint tables are rebuilt from every raw pull of that source, deduplicated by
 scene, so repeated or overlapping pulls are safe.
@@ -547,4 +551,89 @@ def write_notices(project: ProjectConfig) -> dict:
         "echo_on_site_evaluations": int(evaluations["on_site"].sum()),
         "echo_earliest": str(events["date"].min().date()) if len(events) else "none",
         "echo_latest": str(events["date"].max().date()) if len(events) else "none",
+    }
+
+
+def ingest_calsmp(project: ProjectConfig) -> dict:
+    """Pull CARB's satellite methane dashboard file, then read it."""
+    from methanewatch.ingest import calsmp
+
+    calsmp.pull(project.resolve(project.paths.raw))
+    return write_calsmp(project)
+
+
+def write_calsmp(project: ProjectConfig) -> dict:
+    """CARB's plume events placed at the landfills, from the newest pull (ADR 0034).
+
+    Writes ``interim/calsmp/events.parquet`` (every event in the file, placed against the
+    registry outlines, with no rate), ``interim/calsmp/pulls.json`` for `mw repair propose`, and
+    the yearly counts for a landfill's page in ``interim/site_metrics/carb-calsmp.parquet``.
+    Rerun this after the registry outlines change; no download is needed.
+    """
+    from methanewatch.ingest import calsmp
+
+    pulls = calsmp.finished_pulls(project.resolve(project.paths.raw))
+    if not pulls:
+        raise FileNotFoundError("no pull of CARB's CalSMP file yet; run `mw ingest plume-notices`")
+    interim = project.resolve(project.paths.interim)
+    if not (interim / "sites.parquet").exists():
+        raise FileNotFoundError("no site table yet; run `mw sites build`")
+    sites = gpd.read_parquet(interim / "sites.parquet")
+    nb_path = interim / "neighbors.parquet"
+    neighbors = gpd.read_parquet(nb_path) if nb_path.exists() else sites.iloc[0:0]
+    newest = pulls[-1]
+    table = calsmp.read_table(newest / calsmp.TABLE_FILE)
+    events = calsmp.attribute(
+        table,
+        sites,
+        neighbors,
+        buffer_m=project.attribution.buffer_m,
+        search_radius_m=project.attribution.search_radius_km * 1000,
+        metric_crs=project.crs_metric,
+    )
+    out = interim / "calsmp"
+    out.mkdir(parents=True, exist_ok=True)
+    events.to_parquet(out / "events.parquet")
+    pulled = calsmp.pull_date(newest)
+    manifest = json.loads((newest / "manifest.json").read_text())
+    address = manifest.get("params", {}).get("csv")
+    (out / "pulls.json").write_text(
+        json.dumps({"pull_id": newest.name, "pulled": str(pulled), "csv": address}, indent=2)
+    )
+    years = calsmp.covered_years(events, pulled)
+    rows = calsmp.measures(events, years, pull_id=newest.name)
+    (interim / "site_metrics").mkdir(parents=True, exist_ok=True)
+    rows.to_parquet(interim / "site_metrics" / f"{calsmp.SOURCE}.parquet")
+
+    at = events[events["attribution"].isin(calsmp.ATTRIBUTED)]
+    plumes_path = interim / "plumes_attributed.parquet"
+    in_table = (
+        str(calsmp.in_plume_table(events, pd.read_parquet(plumes_path)))
+        if plumes_path.exists()
+        else "not checked (no plumes_attributed.parquet; run `mw coverage build`)"
+    )
+    near = events[events["attribution"] == "nearby"]
+    return {
+        "newest_pull": newest.name,
+        "events_in_file": len(events),
+        "observed_from": str(events["observed_local"].min().date()),
+        "observed_to": str(events["observed_local"].max().date()),
+        "events_at_registry_landfills": len(at),
+        "landfills_with_events": int(at["site_id"].nunique()),
+        "events_ambiguous": int((events["attribution"] == "ambiguous").sum()),
+        "events_near_but_outside_a_buffer": len(near),
+        "of_the_landfill_events_resolved": int((at["status"] == calsmp.RESOLVED).sum()),
+        "of_the_landfill_events_repair": int(at[calsmp.REPAIR].sum()),
+        "of_the_landfill_events_no_exceedance": int(at[calsmp.NO_EXCEEDANCE].sum()),
+        "of_the_landfill_events_temporary": int(at[calsmp.TEMPORARY].sum()),
+        "of_the_landfill_events_allowable": int(at[calsmp.ALLOWABLE].sum()),
+        "of_the_landfill_events_no_answer": int(at[calsmp.NO_ANSWER].sum()),
+        "of_the_landfill_events_in_the_project_plume_table": in_table,
+        "years_counted_for_pages": ", ".join(map(str, years)) or "none",
+        "page_rows": len(rows),
+        # CARB's name for each matched landfill beside the registry's, to read by eye
+        "matched_names": "; ".join(
+            f"{s} = {loc}"
+            for s, loc in sorted(set(zip(at["site_id"], at["location"], strict=True)))
+        ),
     }
