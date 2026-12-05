@@ -463,6 +463,44 @@ test('a plain year keeps the yearly table for every source that does not ask for
   await expect(page.locator('#reported [data-source="carb-criteria"]')).toContainText('No figures from this source are on file');
 });
 
+test("CARB's plume notices are counted by year, with the operator's answers as its own statement", async ({ page }) => {
+  // In the fixture, Newby Island has one covered year; Potrero Hills has plumes only in a year
+  // not yet covered, so its covered year is a true 0; the dashboard lists nothing at Sonoma
+  // Central. The counts are restricted (the source's terms are not settled), so only a review
+  // build shows them.
+  const carb = '#reported [data-source="carb-calsmp"]';
+  await page.goto('/sites/newby-island/');
+  await page.locator('#reported summary').click();
+  await expect(page.locator(`${carb} h3`)).toHaveText("CARB satellite methane programme, plume notices and operators' answers");
+  await expect(page.locator(`${carb} thead th`)).toHaveText([
+    'Year',
+    'Plumes seen by satellite that CARB told the operator about',
+    'Of these, the operator reported a repair, done or under way',
+    'Of these, the operator reported finding no exceedance',
+    'Of these, the operator reported a temporary activity',
+    'Of these, no answer from the operator listed yet',
+  ]);
+  await expect(page.locator(`${carb} tbody th`)).toHaveText(['2025']);
+  await expect(page.locator(`${carb} tbody td`)).toHaveText(['3', '1', '1', '0', '1']);
+  await expect(page.locator(carb)).toContainText("the operator's own statement to the state. It is not a finding by CARB or by this project");
+  await expect(page.locator(`${carb} caption`)).toContainText('not that there was no plume');
+  await expect(page.locator(`${carb} caption`)).toContainText('do not show how one landfill compares with another');
+  // the provider's plume sizes are never shown, and the section links to CARB, not the provider
+  await expect(page.locator(carb)).not.toContainText('kg/hr');
+  await expect(page.locator(`${carb} a`)).toHaveAttribute('href', /arb\.ca\.gov\//);
+  const results = await new AxeBuilder({ page }).include('#reported').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id)).toEqual([]);
+
+  await page.goto('/sites/potrero-hills/');
+  await page.locator('#reported summary').click();
+  await expect(page.locator(`${carb} tbody td`)).toHaveText(['0', '0', '0', '0', '0']);
+
+  await page.goto('/sites/sonoma-central/');
+  await page.locator('#reported summary').click();
+  await expect(page.locator(`${carb} table`)).toHaveCount(0);
+  await expect(page.locator(carb)).toContainText("CARB's dashboard lists no plume at this landfill. That does not mean there was none");
+});
+
 test('figures about the area around a landfill are shown as context, never as its doing', async ({ page }) => {
   // In the fixture, Newby Island has every figure; the state gives Sonoma Central's own tract no
   // score; Kiefer has a provisional outline; Shoreline has nothing on file.

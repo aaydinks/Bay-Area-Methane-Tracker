@@ -145,6 +145,27 @@ sources:
     checked_on: 2026-12-04
     terms_url: "https://www.baaqmd.gov/en/online-services/terms-of-use"
     credit_line: "Bay Area Air Quality Management District, public table of notices issued"
+  carb-calsmp:
+    display_name: "CARB satellite methane programme, plume notices and operators' answers"
+    instruments: []
+    raw_publishable: false
+    derived_publishable: false
+    # Yearly counts per landfill of the plume events on CARB's CalSMP dashboard and of the
+    # kinds of answer CARB notes from the operator (ADR 0034). CARB's "Privacy & Conditions of
+    # Use" page (https://ww2.arb.ca.gov/privacy-conditions-use, read 2026-12-04) says: "we ask
+    # you not to lift information from this site for placement on another website. If you do
+    # lift information, do not attribute that lifted information to CARB." and "In order to use
+    # any information on this website not owned or created by the CARB, you must seek
+    # permission directly from the owning (or holding) sources." The events are Carbon Mapper
+    # detections, and the file carries Carbon Mapper's rates, which are display-only (ADR
+    # 0017) and never read here. Whether counts made from the file may be shown: check, by
+    # asking CARB (CalSMP@arb.ca.gov). Until then these rows stay restricted, so they appear in
+    # review copies only: stricter than display-only.
+    display_publishable: false
+    confirmed: false
+    checked_on: 2026-12-04
+    terms_url: "https://ww2.arb.ca.gov/privacy-conditions-use"
+    credit_line: "California Air Resources Board, California Satellite Methane Project dashboard; detections by Carbon Mapper"
   # EPA's ECHO service (ICIS-Air file of Clean Air Act inspections and actions, ADR 0032) is
   # read only to propose dated records for data/registry/checks.csv; nothing from it is shown,
   # so it is not listed as a source here. EPA's website terms (read 2026-12-04): its documents

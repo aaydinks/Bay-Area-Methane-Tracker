@@ -151,6 +151,43 @@ function inventoryFigure(cell: SiteMetric, m: MetricEntry): string {
           })}.
         </p>
       </>
+    ) : g.counted && g.source === 'carb-calsmp' ? (
+      <>
+        {/* CARB's satellite plume notices (ADR 0034): what the operator told the state. */}
+        <p>
+          Counted by this project from the public dashboard of the state air board's (CARB's) satellite methane programme, by the year the satellite saw each plume. When the programme sees a large plume at a facility, CARB tells the operator, and its notes record what the operator reported back. What the operator reported is the operator's own statement to the state. It is not a finding by CARB or by this project.
+        </p>
+        <TableWrap label={`Yearly counts from ${g.sourceName}`}>
+          <table>
+            <caption>
+              One row for each whole year of the dashboard's list, which starts with plumes seen in 2025; a year joins the table once the dashboard has had a month to post its plumes. A 0 means the dashboard lists none for that year, not that there was no plume. A plume can carry more than one kind of answer. Landfills differ in how often the satellites look at them, so these counts do not show how one landfill compares with another.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Year</th>
+                {g.columns.map((m) => <th scope="col" class="num">{m.label}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {g.periods.map((period) => (
+                <tr>
+                  <th scope="row">{period}</th>
+                  {g.columns.map((m) => {
+                    const cell = g.cell(period, m.metric_id);
+                    return cell
+                      ? <td class="num">{cell.value != null ? num(cell.value, 6) : cell.value_text}</td>
+                      : <td class="num muted">not counted</td>;
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableWrap>
+        <ul class="muted">
+          {g.columns.filter((m) => m.caveat).map((m) => <li>{m.label}: {m.caveat}</li>)}
+        </ul>
+        {g.url && <p class="muted"><a href={g.url}>CARB's dashboard</a></p>}
+      </>
     ) : g.counted ? (
       <>
         <p>
@@ -227,7 +264,9 @@ function inventoryFigure(cell: SiteMetric, m: MetricEntry): string {
         {g.url && <p class="muted"><a href={g.url}>Source records</a></p>}
       </>
     ) : (
-      <p class="muted">No figures from this source are on file for this landfill. Either it does not report there, or its record has not been matched to this landfill yet.</p>
+      g.source === 'carb-calsmp'
+        ? <p class="muted">CARB's dashboard lists no plume at this landfill. That does not mean there was none: the satellites look only at chosen areas, on some days.</p>
+        : <p class="muted">No figures from this source are on file for this landfill. Either it does not report there, or its record has not been matched to this landfill yet.</p>
     )}
   </div>
 ))}
