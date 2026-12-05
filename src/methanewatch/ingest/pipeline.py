@@ -30,6 +30,10 @@
 - EPA air monitors: EPA's annual file for each of five years -> the nearest fine-particle and
   NO2 monitor to each landfill, in ``interim/site_metrics/epa-aqs.parquet`` (ADR 0027).
   Context only.
+- EPA's Air Quality Index by county: EPA's county file for each of the same five years -> the
+  project's counties in ``interim/epa-aqi/county_aqi.parquet``, and each landfill's county at
+  its newest year with a row in ``interim/site_metrics/epa-aqi.parquet`` (ADR 0037). Context
+  only.
 - EPA landfill reports (WebFIRE): the twice-yearly reports matched landfills file under the
   federal landfill air rule -> their reporting periods, the readings listed as over a limit
   and the wells listed as added, in ``interim/webfire/`` (ADR 0028), and a count of each per
@@ -64,6 +68,7 @@ from methanewatch import schemas
 from methanewatch.attribution import attribute_plumes
 from methanewatch.config import ProjectConfig, load_impact
 from methanewatch.ingest import (
+    aqi,
     aqs,
     calenviroscreen,
     carbonmapper,
@@ -566,6 +571,50 @@ def write_aqs(project: ProjectConfig) -> dict:
         "sites_with_an_no2_monitor": len(sites) - len(none_near[aqs.NO2.key]),
         "sites_with_neither": len(sites) - len(with_any),
         "sites_with_a_provisional_outline": int((~with_any["confirmed"]).sum()),
+        "rows": len(rows),
+    }
+
+
+def ingest_aqi(project: ProjectConfig, last_year: int | None = None) -> dict:
+    aqi.pull(project.resolve(project.paths.raw), last_year)
+    return write_aqi(project)
+
+
+def write_aqi(project: ProjectConfig) -> dict:
+    """EPA's Air Quality Index for each landfill's county, from the newest pull.
+
+    The county is the registry's, so only a change to the registry needs a rerun. No download
+    is needed.
+    """
+    pulls = aqi.finished_pulls(project.resolve(project.paths.raw))
+    if not pulls:
+        raise FileNotFoundError("no EPA county index files yet; run `mw ingest aqi`")
+    interim = project.resolve(project.paths.interim)
+    if not (interim / "sites.parquet").exists():
+        raise FileNotFoundError("no site table yet; run `mw sites build`")
+    newest = pulls[-1]
+    years = aqi.pull_years(newest)
+    fips = {c.name: c.fips for c in project.counties}
+    counties = aqi.county_table(aqi.read_pull(newest), fips)
+    sites = gpd.read_parquet(interim / "sites.parquet")
+    rows = aqi.measures(counties, sites, fips, pull_id=newest.name, years=years)
+    (interim / "epa-aqi").mkdir(parents=True, exist_ok=True)
+    counties.to_parquet(interim / "epa-aqi" / "county_aqi.parquet")
+    (interim / "site_metrics").mkdir(parents=True, exist_ok=True)
+    rows.to_parquet(interim / "site_metrics" / f"{aqi.SOURCE}.parquet")
+    shown = aqi.newest_rows(counties)["year"]
+    listed = set(shown.index)
+    return {
+        "newest_pull": newest.name,
+        "years": aqs.period(years),
+        # A county with no row in any year may be a name EPA spells differently: check by hand.
+        "counties_with_no_row": ", ".join(sorted(set(fips) - listed)) or "none",
+        "year_shown": "; ".join(
+            f"{year}: {', '.join(sorted(shown.index[shown == year]))}"
+            for year in sorted(set(shown), reverse=True)
+        ),
+        "sites_with_figures": int(sites["county"].isin(listed).sum()),
+        "sites_with_county_not_listed": int((~sites["county"].isin(listed)).sum()),
         "rows": len(rows),
     }
 

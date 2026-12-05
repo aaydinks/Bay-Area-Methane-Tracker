@@ -1,6 +1,6 @@
 ---
-// Figures that describe the area around one landfill (ADR 0020, 0026, 0027), one table per
-// source and period: a row for each measure the catalogue lists. They are context: the
+// Figures that describe the area around one landfill (ADR 0020, 0026, 0027, 0037), one table
+// per source and period: a row for each measure the catalogue lists. They are context: the
 // section opens with the fixed sentence that they are not attributed to the landfill, it
 // shares no table or chart with emissions figures, and nothing is coloured, ranked or compared
 // with a standard. A measure without a figure reads "no score", "not listed" or "none close
@@ -20,6 +20,8 @@ interface Wording {
   missing: (m: MetricEntry) => string;
   provisional: string;
   none: string;
+  /** A sentence for a period whose figures are missing as a whole, or null. */
+  gap?: (get: (metricId: string) => SiteMetric | undefined) => string | null;
 }
 const span = (period: string) => period.replace('-', ' to ');
 const TRACTS: Wording = {
@@ -36,7 +38,19 @@ const MONITORS: Wording = {
   provisional: "This landfill's outline is provisional, so the distances given here may change once the outline is drawn.",
   none: 'No monitor close enough to this landfill has a certified full year on file.',
 };
-const wording = (source: string): Wording => (source === 'epa-aqs' ? MONITORS : TRACTS);
+// EPA's yearly index for the whole county (ADR 0037). EPA's names for its bands of the index
+// are never shown, and nothing here says what a level means for people.
+const COUNTY_INDEX: Wording = {
+  period: (p) => `years ${span(p)}`,
+  caption: (p) => `As EPA publishes it for the whole county the landfill is in, from every monitor in the county. The figures are from the county's newest year, from ${span(p)}, that EPA's file has a row for. "Not listed" means EPA's file has no row for the county in those years. It is not a zero.`,
+  missing: () => 'not listed',
+  provisional: "The county is taken from the landfill's entry in the project's list of sites, not from its outline.",
+  none: "No figures from EPA's county file are on file for this landfill.",
+  gap: (get) => (get('aqi_year') ? null
+    : `EPA's file has no index row for ${get('aqi_county')?.value_text ?? 'this county'} in these years, so no figure is listed for it.`),
+};
+const WORDING: Record<string, Wording> = { 'epa-aqs': MONITORS, 'epa-aqi': COUNTY_INDEX };
+const wording = (source: string): Wording => WORDING[source] ?? TRACTS;
 
 /** A figure as the source publishes it: a percentile to one decimal, a distance or a reading
  *  to one decimal with its unit, a year as it is written, a count with no decimals, a tract or
@@ -56,7 +70,11 @@ function figure(cell: SiteMetric, m: MetricEntry): string {
       <h3>{g.sourceName}</h3>
       {g.periods.length ? (
         <>
-          {g.periods.map((period) => (
+          {g.periods.map((period) => {
+            const gap = wording(g.source).gap?.((metricId) => g.cell(period, metricId)) ?? null;
+            return (
+            <>
+            {gap && <p class="muted" data-testid="context-gap">{gap}</p>}
             <TableWrap label={`${g.sourceName}, ${wording(g.source).period(period)}`}>
               <table>
                 <caption>{wording(g.source).caption(period)}</caption>
@@ -76,7 +94,9 @@ function figure(cell: SiteMetric, m: MetricEntry): string {
                 </tbody>
               </table>
             </TableWrap>
-          ))}
+            </>
+            );
+          })}
           <ul class="muted">
             {g.entries.filter((m) => m.caveat).map((m) => <li>{m.label}: {m.caveat}</li>)}
           </ul>

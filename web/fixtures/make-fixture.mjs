@@ -82,6 +82,7 @@ const DATA_TERMS = [
   { source: 'epa-lmop', display_name: 'US EPA Landfill Methane Outreach Program database', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-11-27', terms_url: 'https://www.epa.gov/web-policies-and-procedures/epa-disclaimers', credit_line: 'US EPA Landfill Methane Outreach Program, Landfill and Project Database' },
   { source: 'calenviroscreen', display_name: 'CalEnviroScreen 5.0 (California OEHHA)', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-11-28', terms_url: 'https://oehha.ca.gov/public-information/conditions-use', credit_line: 'California Office of Environmental Health Hazard Assessment, CalEnviroScreen 5.0' },
   { source: 'epa-aqs', display_name: 'US EPA Air Quality System, annual monitor summaries', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-11-28', terms_url: 'https://www.epa.gov/web-policies-and-procedures/epa-disclaimers', credit_line: 'US EPA Air Quality System (AirData), readings reported by state and local air agencies' },
+  { source: 'epa-aqi', display_name: 'US EPA AirData, yearly Air Quality Index by county', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-12-04', terms_url: 'https://www.epa.gov/web-policies-and-procedures/epa-disclaimers', credit_line: 'US EPA AirData, Air Quality Index by county, from readings reported by state and local air agencies' },
   { source: 'epa-webfire', display_name: "US EPA WebFIRE, landfill operators' twice-yearly reports", raw_publishable: false, derived_publishable: true, confirmed: true, checked_on: '2026-12-02', terms_url: 'https://www.epa.gov/electronic-reporting-air-emissions/cedri', credit_line: 'US EPA WebFIRE, reports filed by landfill operators under 40 CFR part 63 subpart AAAA' },
   { source: 'baaqmd-notices', display_name: 'Bay Area Air District, table of notices it has issued', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: 'https://www.baaqmd.gov/en/online-services/terms-of-use', credit_line: 'Bay Area Air Quality Management District, public table of notices issued' },
   { source: 'carb-criteria', display_name: 'California Air Resources Board emission inventory: common air pollutants', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: 'https://ww2.arb.ca.gov/privacy-conditions-use', credit_line: 'California Air Resources Board, CEIDARS facility emission inventory, as reported by air districts' },
@@ -318,6 +319,22 @@ const AQS_CATALOGUE = [
   { metric_id: "aqs_no2_days", unit: "days", label: "Nitrogen dioxide monitor: days measured in that year", caveat: null },
   { metric_id: "aqs_no2_mean", unit: "ppb", label: "Nitrogen dioxide (NO2) at that monitor, average over that year", caveat: "EPA's average of every measured hour, in parts per billion. Nitrogen dioxide comes mostly from burning fuel, so a monitor beside a busy road reads higher." },
 ];
+// EPA's yearly index for the county a landfill is in (ADR 0037), worded as config/metrics.yaml
+// words it. Context only (ADR 0020). EPA's terms are open, so a public build shows these
+// figures for the landfills it may show.
+const AQI_CATALOGUE = [
+  { metric_id: 'aqi_county', unit: 'county', label: 'County the landfill is in', caveat: "EPA works out one index for the whole county from every monitor in it. It describes the county's air from every source, such as traffic, industry, farming, wood burning and wildfires. It is not a figure for the landfill." },
+  { metric_id: 'aqi_year', unit: 'year', label: "Year of the county's figures", caveat: "The newest year, among those the table names, that EPA's file has a row for this county. Some counties have no row for recent years, so the year differs from county to county." },
+  { metric_id: 'aqi_days', unit: 'days', label: 'Days in that year with an index value', caveat: 'Days on which a monitor in the county reported a reading to EPA. The figures below rest on these days only.' },
+  { metric_id: 'aqi_median', unit: 'index', label: 'Median daily index value', caveat: "EPA's Air Quality Index is a daily number from 0 upward: a higher number means more pollution in the air that day. It is worked out only from the pollutants measured in the county that year, so a county that measured fewer of them can show a lower number for that reason alone. Half the days with a value were at or below the median." },
+  { metric_id: 'aqi_p90', unit: 'index', label: '90th percentile of the daily index', caveat: 'Nine in ten days with a value were at or below this number.' },
+  { metric_id: 'aqi_max', unit: 'index', label: 'Highest daily index value', caveat: 'The single highest day in the year. One day of wildfire smoke can set it.' },
+  { metric_id: 'aqi_main_ozone', unit: 'days', label: 'Days ozone set the index', caveat: "Each day the index is set by whichever measured pollutant has the highest value. These counts say how often each one did. A zero can mean the pollutant was measured and never set the index, or that it was not measured in the county that year. EPA's file does not say which." },
+  { metric_id: 'aqi_main_pm25', unit: 'days', label: 'Days fine particles (PM2.5) set the index', caveat: null },
+  { metric_id: 'aqi_main_no2', unit: 'days', label: 'Days nitrogen dioxide (NO2) set the index', caveat: null },
+  { metric_id: 'aqi_main_pm10', unit: 'days', label: 'Days coarser particles (PM10) set the index', caveat: null },
+  { metric_id: 'aqi_main_co', unit: 'days', label: 'Days carbon monoxide (CO) set the index', caveat: null },
+];
 // Counts from the reports landfills file with EPA twice a year (ADR 0029), worded as
 // config/metrics.yaml words them. A report covers a span of dates, so its rows carry that span
 // as their period.
@@ -400,6 +417,9 @@ const metric_catalogue = PUBS.flatMap((pub) => [
   })),
   ...HISTORY_CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, unit: 'count', kind: 'observed', source: 'carbonmapper-history', sort_order: 1000 + i + 1,
+  })),
+  ...AQI_CATALOGUE.map((m, i) => ({
+    publish_id: pub.publish_id, ...m, kind: 'context', source: 'epa-aqi', sort_order: 1000 + HISTORY_CATALOGUE.length + i + 1,
   })),
 ]);
 // Made-up counts from made-up reports. Newby Island has two reports, one with a kind the
@@ -494,6 +514,21 @@ const AQS_ROWS = [
   ['kiefer', '06-067-9003-88101-3', false, 'aqs_pm25_mean', 6.25, null],
 ];
 const aqsUnit = new Map(AQS_CATALOGUE.map((m) => [m.metric_id, m.unit]));
+// Made-up figures for made-up county rows. Newby Island's county is listed for 2024 and Sonoma
+// Central's for 2025; Potrero Hills' county has no row in any year searched, so only its name
+// is given; Kiefer (a screened landfill, review copy only) has a provisional outline, which the
+// county does not depend on; the other landfills have nothing on file.
+const AQI_COUNTIES = [
+  ['newby-island', 'Santa Clara County', '06-085', [2024, 360, 45, 62, 108, 30, 320, 10, 0, 0]],
+  ['sonoma-central', 'Sonoma County', '06-097', [2025, 365, 12, 20, 41, 0, 0, 0, 365, 0]],
+  ['potrero-hills', 'Solano County', '06-095', null],
+  ['kiefer', 'Sacramento County', '06-067', [2025, 365, 50, 70, 120, 200, 165, 0, 0, 0]],
+];
+const AQI_ROWS = AQI_COUNTIES.flatMap(([site_id, county, fips, figures]) => [
+  [site_id, fips, 'aqi_county', null, county],
+  ...(figures ?? []).map((value, i) => [site_id, fips, AQI_CATALOGUE[i + 1].metric_id, value, null]),
+]);
+const aqiUnit = new Map(AQI_CATALOGUE.map((m) => [m.metric_id, m.unit]));
 // Made-up figures. Newby Island has every figure; Sonoma Central has a waste figure with no
 // year, no gas figures and no running project; Kiefer (a screened landfill, review copy only)
 // comes through a match nobody has checked by hand; the other landfills are not matched.
@@ -596,6 +631,10 @@ const site_metrics = PUBS.flatMap((pub) => MEASURES.map(([site_id, facility, met
 }))).concat(AQS_ROWS.filter(([site_id]) => pub.publish_id === REVIEW || !SCREEN_SITES.some((s) => s.site_id === site_id)).map(([site_id, monitor, confirmed, metric_id, value, value_text]) => ({
   publish_id: pub.publish_id, site_id, metric_id, period: '2021-2025', source: 'epa-aqs', value, value_text, unit: aqsUnit.get(metric_id), kind: 'context',
   confirmed, source_id: monitor, url: 'https://aqs.epa.gov/aqsweb/airdata/download_files.html', restricted: false, display_only: false,
+  public_scope: !SCREEN_SITES.some((s) => s.site_id === site_id),
+}))).concat(AQI_ROWS.filter(([site_id]) => pub.publish_id === REVIEW || !SCREEN_SITES.some((s) => s.site_id === site_id)).map(([site_id, fips, metric_id, value, value_text]) => ({
+  publish_id: pub.publish_id, site_id, metric_id, period: '2021-2025', source: 'epa-aqi', value, value_text, unit: aqiUnit.get(metric_id), kind: 'context',
+  confirmed: true, source_id: fips, url: 'https://aqs.epa.gov/aqsweb/airdata/download_files.html', restricted: false, display_only: false,
   public_scope: !SCREEN_SITES.some((s) => s.site_id === site_id),
 }))).concat(WEBFIRE_ROWS.filter(([site_id]) => pub.publish_id === REVIEW || !SCREEN_SITES.some((s) => s.site_id === site_id)).map(([site_id, document, confirmed, period, metric_id, value, value_text]) => ({
   publish_id: pub.publish_id, site_id, metric_id, period, source: 'epa-webfire', value, value_text, unit: 'count', kind: 'reported',
