@@ -374,6 +374,62 @@ test("counts from an operator's reports to EPA are shown per reporting period, a
   await expect(page.locator(filed)).toContainText('No figures from this source are on file for this landfill');
 });
 
+test("a landfill's reported air pollutants are one inventory year, listed as measure and figure", async ({ page }) => {
+  // In the fixture (review copy; CARB's terms are not settled), Newby Island's record lists every
+  // criteria pollutant and seven of the eight substances, one of them very small; Shoreline's
+  // record is matched by name only and lists no toxic substance; Sonoma Central has no record.
+  const criteria = '#reported [data-source="carb-criteria"]';
+  const toxics = '#reported [data-source="carb-toxics"]';
+  const row = (group: string, name: string) => page.locator(`${group} tbody tr`).filter({ has: page.getByRole('rowheader', { name, exact: true }) });
+  await page.goto('/sites/newby-island/');
+  await page.locator('#reported summary').click();
+  await expect(page.locator(`${criteria} h3`)).toHaveText('California Air Resources Board emission inventory: common air pollutants');
+  await expect(page.locator(`${criteria} thead th`)).toHaveText(['Measure', 'As listed']); // a list, not a row a year
+  await expect(page.locator(`${criteria} tbody tr`)).toHaveCount(8);
+  await expect(page.locator(`${criteria} caption`)).toContainText('As listed for the 2024 inventory');
+  await expect(page.locator(`${criteria} caption`)).toContainText('It does not mean zero');
+  await expect(page.locator(criteria)).toContainText('They are not measurements by CARB or by this project.');
+  await expect(row(criteria, 'Facility record')).toContainText('MADE-UP DISPOSAL CO');
+  await expect(row(criteria, 'Total organic gases (TOG)')).toContainText('4,322 short tons/yr');
+  await expect(page.locator(criteria)).toContainText('Methane is included.');
+  await expect(page.locator(`${toxics} tbody tr`)).toHaveCount(8);
+  await expect(row(toxics, 'Hydrogen sulfide')).toContainText('12,346 lb/yr');
+  await expect(row(toxics, 'Vinyl chloride (chloroethene)')).toContainText('0.000046 lb/yr'); // never rounded to 0
+  await expect(row(toxics, 'Hexane').locator('td')).toHaveText('not listed'); // never a zero
+  await expect(page.locator(toxics)).toContainText('may date from an earlier inventory year');
+  await expect(page.locator(`${criteria} [data-testid="match-unchecked"]`)).toHaveCount(0);
+  await expect(page.locator(`${criteria} a`)).toHaveAttribute('href', /arb\.ca\.gov\/app\/emsinv\/iframe\/facinfo\/facdet\.php/);
+  const results = await new AxeBuilder({ page }).include('#reported').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id)).toEqual([]);
+  // On a phone the names wrap, so each figure stays in view without scrolling the table.
+  await page.setViewportSize({ width: 375, height: 812 });
+  for (const group of [criteria, toxics]) {
+    const fits = await page.locator(`${group} table`).evaluate((t) => t.getBoundingClientRect().width <= (t.parentElement?.getBoundingClientRect().width ?? 0) + 1);
+    expect(fits).toBe(true);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+  await page.goto('/sites/shoreline/');
+  await page.locator('#reported summary').click();
+  await expect(page.locator(`${criteria} [data-testid="match-unchecked"]`)).toContainText('not yet been checked by hand');
+  await expect(row(criteria, 'Carbon monoxide (CO)')).toContainText('0 short tons/yr'); // a listed 0 stays 0
+  await expect(row(criteria, 'Reactive organic gases (ROG)').locator('td')).toHaveText('not listed');
+  await expect(page.locator(`${toxics} table`)).toHaveCount(0);
+  await expect(page.locator(toxics)).toContainText('No figures from this source are on file for this landfill');
+});
+
+test('a plain year keeps the yearly table for every source that does not ask for a list', async ({ page }) => {
+  // Sonoma Central has one year of the subpart HH detail: still a row a year, never a list.
+  await page.goto('/sites/sonoma-central/');
+  await page.locator('#reported summary').click();
+  const detail = '#reported [data-source="ghgrp-detail"]';
+  await expect(page.locator(`${detail} thead th`).first()).toHaveText('Year');
+  await expect(page.locator(`${detail} tbody tr`)).toHaveCount(1);
+  await expect(page.locator(`${detail} tbody th`)).toHaveText('2023');
+  await expect(page.locator('#reported table.year-list')).toHaveCount(0);
+  await expect(page.locator('#reported [data-source="carb-criteria"]')).toContainText('No figures from this source are on file');
+});
+
 test('figures about the area around a landfill are shown as context, never as its doing', async ({ page }) => {
   // In the fixture, Newby Island has every figure; the state gives Sonoma Central's own tract no
   // score; Kiefer has a provisional outline; Shoreline has nothing on file.

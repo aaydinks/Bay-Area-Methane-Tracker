@@ -498,6 +498,24 @@ def ingest_ghgrp_detail(
     typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
 
 
+@ingest_app.command("pollutants")
+def ingest_pollutants(
+    offline: Annotated[
+        bool, typer.Option(help="Rebuild from the newest pulls on disk, no download")
+    ] = False,
+) -> None:
+    """The air pollutants each crosswalked landfill's facility record lists in CARB's emission
+    inventory, newest year, checked against the Bay Area Air District's toxic inventory
+    (-> data/interim/pollutants/, data/interim/site_metrics/carb-criteria.parquet and
+    carb-toxics.parquet)."""
+    from methanewatch.ingest import pipeline
+
+    project = config.load_project()
+    step = pipeline.write_pollutants if offline else pipeline.ingest_pollutants
+    counts = _run_or_exit(step, project)
+    typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
+
+
 @coverage_app.command("build")
 def coverage_build() -> None:
     """Build overpasses, attributed plumes and detections from interim footprints and plumes."""

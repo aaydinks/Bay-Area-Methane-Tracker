@@ -9,6 +9,9 @@
 // A source whose figures come from reports filed for a span of dates (ADR 0029) gets a row for
 // each report, under the period the operator wrote. These are counts of what the operator
 // listed, so the table says whose statement they are and that landfills are not compared.
+//
+// A source that asks for it (YEAR_LIST in config.ts, ADR 0033) gets a table of measure and
+// figure for its newest inventory year: one facility record's own reported figures.
 import TableWrap from './TableWrap.astro';
 import { reportedMeasuresFor, type MetricEntry, type SiteMetric } from '../lib/data';
 import { dateSpan, listText, month, num } from '../lib/format';
@@ -24,11 +27,52 @@ function listed(cell: SiteMetric, m: MetricEntry): string {
   const figure = cell.value.toLocaleString('en-US', { maximumFractionDigits: 3 });
   return m.unit === 'count' ? figure : `${figure} ${m.unit}`;
 }
+
+/** An inventory figure in the source's own unit, to three significant figures, so a small
+ *  amount such as 0.000046 lb/yr never reads as 0. A 0 the source lists stays 0. */
+function inventoryFigure(cell: SiteMetric, m: MetricEntry): string {
+  if (cell.value == null) return cell.value_text ?? '';
+  return `${num(cell.value, 3)} ${m.unit}`;
+}
 ---
 {groups.map((g) => (
   <div data-testid="reported-measures" data-source={g.source}>
     <h3>{g.sourceName}</h3>
-    {g.listing ? (
+    {g.yearList ? (
+      <>
+        <p>{g.yearList}</p>
+        <TableWrap label={`As listed by ${g.sourceName}, ${g.periods[0]}`}>
+          <table class="year-list">
+            <caption>
+              As listed for the {g.periods[0]} inventory, in the source's units. "Not listed" means the source gives no figure for this record. It does not mean zero.
+            </caption>
+            <thead>
+              <tr><th scope="col">Measure</th><th scope="col">As listed</th></tr>
+            </thead>
+            <tbody>
+              {g.entries.map((m) => {
+                const cell = g.cell(g.periods[0], m.metric_id);
+                return (
+                  <tr>
+                    <th scope="row">{m.label}</th>
+                    {cell
+                      ? <td class={cell.value == null ? 'text' : 'figure'}>{inventoryFigure(cell, m)}</td>
+                      : <td class="muted figure">not listed</td>}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </TableWrap>
+        <ul class="muted">
+          {g.entries.filter((m) => m.caveat).map((m) => <li>{m.label}: {m.caveat}</li>)}
+        </ul>
+        {g.unchecked && (
+          <p class="muted" data-testid="match-unchecked">This landfill was matched to the source's record by name and place. The match has not yet been checked by hand.</p>
+        )}
+        {g.url && <p class="muted"><a href={g.url}>The facility's page at the source</a></p>}
+      </>
+    ) : g.listing ? (
       <>
         {g.periods.map((period) => (
           <TableWrap label={`As listed by ${g.sourceName}, ${month(period)}`}>
@@ -154,4 +198,9 @@ function listed(cell: SiteMetric, m: MetricEntry): string {
 <style>
   /* Measure names are long: let the column headings wrap so five columns fit a desktop page. */
   th[scope="col"] { white-space: normal; min-width: 6.5rem; max-width: 11rem; vertical-align: bottom; }
+  /* An inventory list has long pollutant names: let them wrap so the figure stays in view on a
+     phone, and keep each figure with its unit on one line. */
+  table.year-list th[scope="row"] { white-space: normal; }
+  table.year-list td.figure { white-space: nowrap; }
+  table.year-list td.text { min-width: 10rem; }
 </style>

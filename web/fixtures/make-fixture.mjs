@@ -82,6 +82,9 @@ const DATA_TERMS = [
   { source: 'calenviroscreen', display_name: 'CalEnviroScreen 5.0 (California OEHHA)', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-11-28', terms_url: 'https://oehha.ca.gov/public-information/conditions-use', credit_line: 'California Office of Environmental Health Hazard Assessment, CalEnviroScreen 5.0' },
   { source: 'epa-aqs', display_name: 'US EPA Air Quality System, annual monitor summaries', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-11-28', terms_url: 'https://www.epa.gov/web-policies-and-procedures/epa-disclaimers', credit_line: 'US EPA Air Quality System (AirData), readings reported by state and local air agencies' },
   { source: 'epa-webfire', display_name: "US EPA WebFIRE, landfill operators' twice-yearly reports", raw_publishable: false, derived_publishable: true, confirmed: true, checked_on: '2026-12-02', terms_url: 'https://www.epa.gov/electronic-reporting-air-emissions/cedri', credit_line: 'US EPA WebFIRE, reports filed by landfill operators under 40 CFR part 63 subpart AAAA' },
+  { source: 'carb-criteria', display_name: 'California Air Resources Board emission inventory: common air pollutants', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: 'https://ww2.arb.ca.gov/privacy-conditions-use', credit_line: 'California Air Resources Board, CEIDARS facility emission inventory, as reported by air districts' },
+  { source: 'carb-toxics', display_name: 'California Air Resources Board emission inventory: toxic air contaminants', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: 'https://ww2.arb.ca.gov/privacy-conditions-use', credit_line: 'California Air Resources Board, CEIDARS facility emission inventory, as reported by air districts' },
+  { source: 'baaqmd-tac', display_name: 'Bay Area Air District toxic air contaminant inventory', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: 'https://www.baaqmd.gov/en/online-services/terms-of-use', credit_line: 'Bay Area Air Quality Management District, Toxic Air Contaminant Inventory for 2024' },
   { source: 'baaqmd', display_name: 'Bay Area Air District public records', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-10-30', terms_url: null, credit_line: 'Bay Area Air Quality Management District public records' },
   { source: 'census', display_name: 'US Census Bureau ACS and TIGER', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-10-30', terms_url: null, credit_line: 'US Census Bureau, American Community Survey 5-year estimates' },
   { source: 'calrecycle', display_name: 'CalRecycle SWIS', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-10-30', terms_url: null, credit_line: 'CalRecycle Solid Waste Information System (SWIS)' },
@@ -315,6 +318,29 @@ const WEBFIRE_CATALOGUE = [
   { metric_id: 'webfire_temperature_over', label: 'Wellhead temperature measurements listed as over the limit', caveat: 'The rule expects the gas at each wellhead to stay under 145 °F (62.8 °C), unless a higher figure has been approved for that well.' },
   { metric_id: 'webfire_wells_added', label: 'Gas wells or extensions listed as added', caveat: 'Wells and extensions of the gas collection system that the operator listed as installed. Each row the operator listed is counted once.' },
 ];
+// The air pollutants a landfill's facility record lists in CARB's emission inventory (ADR 0033),
+// worded as config/metrics.yaml words them. One inventory year, shown as a list.
+const CARB_TONS = 'short tons/yr';
+const CARB_CATALOGUE = [
+  { metric_id: 'carb_facility_record', unit: 'text', source: 'carb-criteria', label: 'Facility record', caveat: "The record's name, address, facility number and air district as CARB lists them. One record can cover more of the site than the landfill, such as a recycling yard; separate records at the same address, such as an energy plant, are not added in." },
+  { metric_id: 'carb_tog', unit: CARB_TONS, source: 'carb-criteria', label: 'Total organic gases (TOG)', caveat: 'All gases made of carbon and hydrogen, with or without other elements. Methane is included.' },
+  { metric_id: 'carb_rog', unit: CARB_TONS, source: 'carb-criteria', label: 'Reactive organic gases (ROG)', caveat: 'Organic gases without methane, ethane and a few other slow-reacting gases.' },
+  { metric_id: 'carb_co', unit: CARB_TONS, source: 'carb-criteria', label: 'Carbon monoxide (CO)', caveat: null },
+  { metric_id: 'carb_nox', unit: CARB_TONS, source: 'carb-criteria', label: 'Nitrogen oxides (NOx)', caveat: 'Mostly nitric oxide and nitrogen dioxide, counted as nitrogen dioxide.' },
+  { metric_id: 'carb_sox', unit: CARB_TONS, source: 'carb-criteria', label: 'Sulfur oxides (SOx)', caveat: 'Sulfur dioxide and sulfur trioxide, counted as sulfur dioxide.' },
+  { metric_id: 'carb_pm10', unit: CARB_TONS, source: 'carb-criteria', label: 'Particles 10 micrometres across or smaller (PM10)', caveat: null },
+  { metric_id: 'carb_pm25', unit: CARB_TONS, source: 'carb-criteria', label: 'Fine particles, 2.5 micrometres across or smaller (PM2.5)', caveat: null },
+  ...[
+    ['carb_h2s', 'Hydrogen sulfide'],
+    ['carb_benzene', 'Benzene'],
+    ['carb_vinyl_chloride', 'Vinyl chloride (chloroethene)'],
+    ['carb_toluene', 'Toluene (methylbenzene)'],
+    ['carb_xylenes', 'Xylenes (dimethylbenzenes)'],
+    ['carb_ethylbenzene', 'Ethylbenzene'],
+    ['carb_perc', 'Perc (tetrachloroethylene)'],
+    ['carb_hexane', 'Hexane'],
+  ].map(([metric_id, label]) => ({ metric_id, unit: 'lb/yr', source: 'carb-toxics', label, caveat: null })),
+];
 const metric_catalogue = PUBS.flatMap((pub) => [
   ...CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, unit: 't CO2e', kind: 'reported', source: 'ghgrp', sort_order: i + 1,
@@ -336,6 +362,9 @@ const metric_catalogue = PUBS.flatMap((pub) => [
   })),
   ...WEBFIRE_CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, unit: 'count', kind: 'reported', source: 'epa-webfire', sort_order: CATALOGUE.length + GHGRP_DETAIL_CATALOGUE.length + CO2_CATALOGUE.length + LMOP_CATALOGUE.length + CES_CATALOGUE.length + AQS_CATALOGUE.length + i + 1,
+  })),
+  ...CARB_CATALOGUE.map((m, i) => ({
+    publish_id: pub.publish_id, ...m, kind: 'reported', sort_order: CATALOGUE.length + GHGRP_DETAIL_CATALOGUE.length + CO2_CATALOGUE.length + LMOP_CATALOGUE.length + CES_CATALOGUE.length + AQS_CATALOGUE.length + WEBFIRE_CATALOGUE.length + i + 1,
   })),
 ]);
 // Made-up counts from made-up reports. Newby Island has two reports, one with a kind the
@@ -453,6 +482,23 @@ const GHGRP_DETAIL_ROWS = [
 ].flatMap(([site_id, facility, period, figures]) => GHGRP_DETAIL_CATALOGUE
   .map((m, i) => [site_id, facility, period, m.metric_id, m.unit, figures[i]])
   .filter((row) => row[5] != null));
+// Made-up inventory figures (ADR 0033). CARB's terms are not settled, so every row is restricted
+// and appears in the review build only. Newby Island's record lists every criteria pollutant and
+// seven of the eight substances (hexane reads "not listed"), one of them too small to round to
+// zero; Shoreline's record is matched by name only and lists no toxic substance.
+const CARB_URL = 'https://www.arb.ca.gov/app/emsinv/iframe/facinfo/facdet.php';
+const CARB_ROWS = [
+  ['newby-island', 'BA-0001', true, 'carb_facility_record', null, 'MADE-UP DISPOSAL CO, 1 EXAMPLE RD, MILPITAS (facility 0001, BAY AREA AQMD)'],
+  ...[['carb_tog', 4321.5], ['carb_rog', 98.7], ['carb_co', 45.6], ['carb_nox', 23.4], ['carb_sox', 12.3], ['carb_pm10', 8.9], ['carb_pm25', 2.1]]
+    .map(([metric_id, value]) => ['newby-island', 'BA-0001', true, metric_id, value, null]),
+  ...[['carb_h2s', 12345.6], ['carb_benzene', 123.4], ['carb_vinyl_chloride', 0.0000463], ['carb_toluene', 2345.6], ['carb_xylenes', 2100], ['carb_ethylbenzene', 987.6], ['carb_perc', 65.4]]
+    .map(([metric_id, value]) => ['newby-island', 'BA-0001', true, metric_id, value, null]),
+  ['shoreline', 'BA-0002', false, 'carb_facility_record', null, 'MADE-UP CITY LANDFILL, 2 SAMPLE BLVD, MOUNTAIN VIEW (facility 0002, BAY AREA AQMD)'],
+  ['shoreline', 'BA-0002', false, 'carb_tog', 543.2, null],
+  ['shoreline', 'BA-0002', false, 'carb_co', 0, null],
+];
+const carbSource = new Map(CARB_CATALOGUE.map((m) => [m.metric_id, m.source]));
+const carbUnit = new Map(CARB_CATALOGUE.map((m) => [m.metric_id, m.unit]));
 const site_metrics = PUBS.flatMap((pub) => MEASURES.map(([site_id, facility, metric_id, period, value]) => ({
   publish_id: pub.publish_id, site_id, metric_id, period, source: 'ghgrp', value, value_text: null, unit: 't CO2e', kind: 'reported',
   confirmed: true, source_id: facility, url: 'https://enviro.epa.gov/', restricted: false, display_only: false, public_scope: true,
@@ -478,6 +524,9 @@ const site_metrics = PUBS.flatMap((pub) => MEASURES.map(([site_id, facility, met
   publish_id: pub.publish_id, site_id, metric_id, period, source: 'epa-webfire', value, value_text, unit: 'count', kind: 'reported',
   confirmed, source_id: document, url: `https://cfpub.epa.gov/webfire/FIRE/view/dspERTDocumentDetails.cfm?ID=${document}`, restricted: false, display_only: false,
   public_scope: !SCREEN_SITES.some((s) => s.site_id === site_id),
+}))).concat(CARB_ROWS.map(([site_id, record, confirmed, metric_id, value, value_text]) => ({
+  publish_id: pub.publish_id, site_id, metric_id, period: '2024', source: carbSource.get(metric_id), value, value_text, unit: carbUnit.get(metric_id), kind: 'reported',
+  confirmed, source_id: record, url: CARB_URL, restricted: true, display_only: false, public_scope: true,
 }))));
 
 const population = PUBS.flatMap((pub) => SITES.flatMap((s, i) => [1, 3, 5].map((r) => ({

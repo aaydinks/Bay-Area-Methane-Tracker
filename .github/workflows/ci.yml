@@ -96,7 +96,13 @@ jobs:
           export CHROME_PATH="$(node -e "console.log(require('playwright').chromium.executablePath())")"
           npm run lighthouse
       - name: Public build with wording and output checks
-        run: npm run build
+        # A reported source whose terms are not settled has no section on a public page, so the
+        # page never says its figures are not on file when they are only withheld (ADR 0033).
+        run: |
+          npm run build
+          if grep -q 'data-source="carb-criteria"' dist/sites/newby-island/index.html; then
+            echo "a source whose terms are not settled has a section on a public page"; exit 1
+          fi
         env:
           DATA_SOURCE: fixture
           SITE_MODE: public
