@@ -1,6 +1,6 @@
 # PR #98: Each landfill's reported air pollutants
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/98)
+**Status:** merged 2026-12-04 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/98)
 
 ## In one sentence
 
