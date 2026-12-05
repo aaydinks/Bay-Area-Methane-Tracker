@@ -221,6 +221,8 @@ test('the fine-particle layer is off at first and, when on, is keyed as context 
   await expect(legend).toContainText('It is not a measure of what any landfill emits and is not attributed to the landfills on this map.');
   await expect(legend.getByRole('link', { name: /Washington University in St\. Louis, SatPM V6\.GL\.03/ })).toHaveAttribute('href', 'https://www.satpm.org/v6-gl-03');
   await expect(legend.getByRole('link', { name: 'CC BY 4.0' })).toHaveAttribute('href', 'https://creativecommons.org/licenses/by/4.0/');
+  // The licence asks for any change to be named.
+  await expect(legend).toContainText('Clipped to the region, resampled and coloured for this map.');
   // Nothing in the key names a landfill or judges the air.
   await expect(legend).not.toContainText(/\b(good|unhealthy|safe|dangerous|moderate|hazardous|AQI|standard)\b/i);
   const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();

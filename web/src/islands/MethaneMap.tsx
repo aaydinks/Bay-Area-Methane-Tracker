@@ -3,7 +3,7 @@ import { type GeoJSONSource, type LayerSpecification, LngLatBounds, Map as MapLi
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { AIR_LAYER, AIR_LAYER_IMAGE, AIR_LAYER_OPACITY, AIR_LAYER_SENTENCES, AIR_LAYER_SOURCE, AIR_LAYER_TITLE, AIR_LAYER_TOGGLE, AIR_LAYER_UNIT } from '../lib/air-layer';
+import { AIR_LAYER, AIR_LAYER_IMAGE, AIR_LAYER_OPACITY, AIR_LAYER_CHANGES, AIR_LAYER_SENTENCES, AIR_LAYER_SOURCE, AIR_LAYER_TITLE, AIR_LAYER_TOGGLE, AIR_LAYER_UNIT } from '../lib/air-layer';
 import { firstMonthOf, shortMonth, stepLabel, stepOf, stepsFor, type StepKind } from '../lib/timeline';
 
 setWorkerUrl(workerUrl);
@@ -143,7 +143,7 @@ function AirLegend() {
       ))}
       <p className="air-legend-credit">
         Source: <a href={AIR_LAYER.source.page}>{AIR_LAYER_SOURCE}</a>. Licensed under{' '}
-        <a href={AIR_LAYER.licence.url}>{AIR_LAYER.licence.name}</a>.
+        <a href={AIR_LAYER.licence.url}>{AIR_LAYER.licence.name}</a>. {AIR_LAYER_CHANGES}
       </p>
     </section>
   );

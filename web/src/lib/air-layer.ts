@@ -34,3 +34,5 @@ export const AIR_LAYER_SENTENCES = [
 ] as const;
 // The credit the licence asks for, shown wherever the layer is shown.
 export const AIR_LAYER_SOURCE = `${AIR_LAYER.credit} (Shen et al., 2024), ${AIR_LAYER.year} average`;
+// The licence asks users to say what they changed.
+export const AIR_LAYER_CHANGES = 'Clipped to the region, resampled and coloured for this map.';

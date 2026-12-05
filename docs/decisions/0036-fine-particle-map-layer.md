@@ -79,8 +79,9 @@ What was checked live on 2026-12-04:
    - "It is an estimate from satellite data, a model of the atmosphere and ground monitors, about
      1 km across, so it does not show differences over shorter distances. Open ocean far from
      shore has no estimate."
-   - The credit, linked to the version page, and "Licensed under CC BY 4.0", linked to the
-     licence.
+   - The credit, linked to the version page, "Licensed under CC BY 4.0", linked to the
+     licence, and "Clipped to the region, resampled and coloured for this map.", because the
+     licence asks users to "indicate if changes were made".
    The map page's "About this map" repeats the title, the sentences, the credit and the full
    reference as text, marked as context, so the wording check reads them and requires the
    sentence that the layer is not attributed to the landfills.
