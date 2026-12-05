@@ -9,6 +9,8 @@ Hand-curated inputs. These are the only data files tracked in git.
 | `checks.csv` | Dated checks: air district inspections and notices, operator repairs (with a `repair_kind`), CARB plume notices. **Every row cites a source document** (order, notice, monitoring report, operator log). An official title goes in `source_doc_title`; `description` is in the project's own words. `regulator` says who issued the record (see below) |
 | `operator_crosswalk.csv` | Maps `site_id` to EPA GHGRP and CARB reporting IDs. `mw ingest ghgrp` and `mw ingest ghgrp-detail` pull EPA figures only for the landfills with a GHGRP id here |
 | `webfire_crosswalk.csv` | Maps `site_id` to the facility name and city under which EPA's WebFIRE report search lists a landfill's twice-yearly reports (`mw ingest webfire`). A landfill listed under two names has two rows. `confirmed` is `true` only once a person has checked the match against the report itself; a landfill with no listed report, or whose listed name is not clearly the landfill, has a blank facility and the reason in `notes` |
+| `notices_crosswalk.csv` | Maps `site_id` to the site number (and the name and address) under which the Bay Area Air District's public table of notices lists a landfill (`mw ingest notices`, ADR 0032). A site number belongs to one landfill; a gas or energy plant at the same address has its own and is not matched (it is named in `notes`). `confirmed` is `true` only when the district's street number and street are CalRecycle's address for the landfill. A landfill with no notice in the table has a blank site number, unless EPA's ECHO gives it one (then `confirmed` is `false`) |
+| `echo_crosswalk.csv` | Maps every `site_id` to the air programme id (`air_id`) and registry id under which EPA's ECHO lists a landfill's Clean Air Act records (`mw ingest notices`, ADR 0032). A landfill may have more than one programme id (its own permit, and a record EPA opened for an inspection). `confirmed` follows the same address rule. `shared` is `true` when the id's registry record also holds a neighbouring plant, or sits at an address shared with one, so a record under it may concern the neighbour; `notes` names the neighbour |
 | `screening_overrides.csv` | Landfills where a person overruled the screening rule, one per row: `swis_number`, `include` (`yes` or `no`) and the reason. `mw sites screen` reads it |
 
 Blank fields in `sites.csv` are filled from permits and air district records; do not fill them from memory.
@@ -58,3 +60,20 @@ check until a person has compared it with its report. For each proposal you want
    report says otherwise. Never paste the evidence columns; the build refuses them.
 
 A pasted row appears on the website's checks page at the next publish.
+
+## Entering a proposed record from an agency
+
+`mw repair propose` also writes `data/interim/notices/proposed_checks.csv` (ADR 0032): the air
+district's notices, and the inspections (and, outside the Bay Area, the notices) that EPA's ECHO
+lists. The same rules apply:
+
+1. If `match_confirmed` is `false`, first check that the record's address is this landfill's. If
+   `may_concern_neighbour` is `true`, check that the record concerns the landfill and not the
+   neighbouring plant named in `echo_crosswalk.csv`.
+2. For a notice from the air district's table, open `source_url` and type each number in
+   `record_ids` into the table's Search box. For an ECHO record, open `source_url` (ECHO's report for
+   the facility) and find each record in `record_ids`.
+3. Check the dates. A notice is dated the day it was issued; what it concerns may be earlier. ECHO
+   dates an inspection by the day it was finished.
+4. Copy only the first 14 columns into `checks.csv`, as above. The district's own formal name for a
+   notice may go only in `source_doc_title`.

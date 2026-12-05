@@ -242,6 +242,29 @@ measures:
     caveat: >-
       Wells and extensions of the gas collection system that the operator listed as installed.
       Each row the operator listed is counted once.
+  # The Bay Area Air District's public table of the notices it has issued (ADR 0032). Written
+  # by `mw ingest notices`: per calendar year the table covers whole, how many notices it lists
+  # under the landfill's site numbers. The table holds every notice of the past five years, so
+  # a covered year with none is a true 0; a year it does not cover whole has no row. The table's
+  # page and the meaning of each status were read on 2026-12-04.
+  district_notices:
+    label: "Notices the air district issued"
+    unit: "count"
+    kind: reported
+    source: baaqmd-notices
+    caveat: >-
+      A notice is the air district's statement that it believes one of its rules was broken.
+      The operator can contest it, and it can be corrected or settled; it is not a finding by
+      this project. Counted by the day each notice was issued. Notices the district later
+      cancelled are left out, so a count can change as notices are settled or cancelled.
+  district_notices_landfill_gas:
+    label: "Of these, notices citing the landfill gas rule"
+    unit: "count"
+    kind: reported
+    source: baaqmd-notices
+    caveat: >-
+      Notices that cite the air district's Regulation 8, Rule 34, its rule for collecting and
+      controlling landfill gas and for methane at the landfill's surface.
   # CalEnviroScreen 5.0, the state's score for each census tract (ADR 0026). Context only
   # (ADR 0020): these describe the area around a landfill and are never attributed to it.
   # Written by `mw ingest calenviroscreen` from the outline of each landfill; nothing is

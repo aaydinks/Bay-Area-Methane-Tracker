@@ -312,3 +312,61 @@ site_estimates = pa.DataFrameSchema(
     strict=False,
     coerce=True,
 )
+
+# The Bay Area Air District's table of the notices it has issued (ADR 0032), for the notices
+# under a site number matched to a landfill. ``section`` is the rule section as the district
+# writes it (``8-34-301.1``); ``landfill_gas_rule`` marks Regulation 8, Rule 34.
+NOTICE_STATUSES = ["Pending", "Resolved", "Cancelled", "No Further Action"]
+
+district_notices = pa.DataFrameSchema(
+    {
+        "site_id": pa.Column(str),
+        "confirmed": pa.Column(bool),
+        "notice_number": pa.Column(str, pa.Check.str_length(min_value=1), unique=True),
+        "issued": pa.Column("datetime64[ns]"),
+        "name": pa.Column(str),
+        "city": pa.Column(str, nullable=True),
+        "county": pa.Column(str, nullable=True),
+        "address": pa.Column(str, nullable=True),
+        "district_facility": pa.Column(str, nullable=True),
+        "district_site": pa.Column(str),
+        "status": pa.Column(str, pa.Check.isin(NOTICE_STATUSES)),
+        "status_date": pa.Column("datetime64[ns]", nullable=True),
+        "section": pa.Column(str, nullable=True),
+        "regulation": pa.Column(str, nullable=True),
+        "rule": pa.Column(str, nullable=True),
+        "landfill_gas_rule": pa.Column(bool),
+    },
+    strict=False,
+    coerce=True,
+)
+
+# Dated Clean Air Act records from EPA's ECHO service (ICIS-Air), for the air programme ids
+# matched to a landfill (ADR 0032): inspections or evaluations, and enforcement actions.
+# ``agency`` is who recorded it: the local air district, the state, or EPA. ``shared`` marks a
+# record id that also covers, or sits at the address of, a neighbouring plant. No compliance
+# status, penalty or pass/fail field is kept.
+ECHO_EVENTS = ["evaluation", "informal-action", "formal-action"]
+ECHO_AGENCIES = ["local", "state", "epa"]
+
+echo_events = pa.DataFrameSchema(
+    {
+        "site_id": pa.Column(str),
+        "confirmed": pa.Column(bool),
+        "shared": pa.Column(bool),
+        "registry_id": pa.Column(str),
+        "air_id": pa.Column(str),
+        "activity_id": pa.Column(str),
+        "event": pa.Column(str, pa.Check.isin(ECHO_EVENTS)),
+        "date": pa.Column("datetime64[ns]", nullable=True),
+        "agency": pa.Column(str, pa.Check.isin(ECHO_AGENCIES)),
+        "regulator": pa.Column(str, nullable=True),
+        "kind": pa.Column(str, nullable=True),
+        "on_site": pa.Column(bool),
+        "purpose": pa.Column(str, nullable=True),
+        "programs": pa.Column(str, nullable=True),
+    },
+    unique=["air_id", "event", "activity_id"],
+    strict=False,
+    coerce=True,
+)

@@ -374,6 +374,39 @@ test("counts from an operator's reports to EPA are shown per reporting period, a
   await expect(page.locator(filed)).toContainText('No figures from this source are on file for this landfill');
 });
 
+test("yearly counts of the air district's notices are shown as the agency's own records, with a true 0", async ({ page }) => {
+  // In the fixture, Newby Island has four covered years, one with none; Shoreline comes through
+  // an unchecked match; Sonoma Central is not matched. The counts are restricted (the source's
+  // terms are not settled), so only a review build shows them.
+  const notices = '#reported [data-source="baaqmd-notices"]';
+  const row = (year: string) => page.locator(`${notices} tbody tr`).filter({ has: page.getByRole('rowheader', { name: year, exact: true }) });
+  await page.goto('/sites/newby-island/');
+  await page.locator('#reported summary').click();
+  await expect(page.locator(`${notices} h3`)).toHaveText('Bay Area Air District, table of notices it has issued');
+  await expect(page.locator(`${notices} thead th`)).toHaveText(['Year', 'Notices the air district issued', 'Of these, notices citing the landfill gas rule']);
+  await expect(page.locator(`${notices} tbody th`)).toHaveText(['2025', '2024', '2023', '2022']); // newest first
+  await expect(row('2024').locator('td')).toHaveText(['7', '3']);
+  await expect(row('2023').locator('td')).toHaveText(['0', '0']); // the table covers the year: a true zero
+  await expect(page.locator(`${notices} caption`)).toContainText('a 0 means the list holds none for that year');
+  await expect(page.locator(`${notices} caption`)).toContainText('do not show how one landfill compares with another');
+  await expect(page.locator(notices)).toContainText("the air district's statement that it believes one of its rules was broken");
+  await expect(page.locator(notices)).toContainText('not findings by this project');
+  await expect(page.locator(`${notices} a`)).toHaveAttribute('href', /baaqmd\.gov\//);
+  await expect(page.locator(`${notices} [data-testid="match-unchecked"]`)).toHaveCount(0);
+  const results = await new AxeBuilder({ page }).include('#reported').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id)).toEqual([]);
+
+  await page.goto('/sites/shoreline/');
+  await page.locator('#reported summary').click();
+  await expect(page.locator(`${notices} tbody tr`)).toHaveCount(2);
+  await expect(page.locator(`${notices} [data-testid="match-unchecked"]`)).toContainText('not yet been checked by hand');
+
+  await page.goto('/sites/sonoma-central/');
+  await page.locator('#reported summary').click();
+  await expect(page.locator(`${notices} table`)).toHaveCount(0);
+  await expect(page.locator(notices)).toContainText('No figures from this source are on file for this landfill');
+});
+
 test('figures about the area around a landfill are shown as context, never as its doing', async ({ page }) => {
   // In the fixture, Newby Island has every figure; the state gives Sonoma Central's own tract no
   // score; Kiefer has a provisional outline; Shoreline has nothing on file.

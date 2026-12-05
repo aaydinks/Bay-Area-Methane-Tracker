@@ -242,6 +242,9 @@ export interface MeasureGroup {
   /** The source files a report for a span of dates (such as 2025-08-01/2026-01-31), not a
    *  figure for each year (ADR 0029). */
   spans: boolean;
+  /** Every figure is a yearly count the project made from an agency's own list of records
+   *  (ADR 0032), so a year listed with none is a true 0 and a year not covered has no row. */
+  counted: boolean;
   /** Some figure comes through a match to the source's record that nobody has checked by hand. */
   unchecked: boolean;
   cell: (period: string, metricId: string) => SiteMetric | undefined;
@@ -268,16 +271,26 @@ function measureGroups(siteId: string, kind: MetricEntry['kind']): MeasureGroup[
       url: mine.find((r) => r.url)?.url ?? null,
       listing: mine.length > 0 && mine.every((r) => /^\d{4}-\d{2}$/.test(r.period)),
       spans: mine.length > 0 && mine.every((r) => /^\d{4}-\d{2}-\d{2}\/\d{4}-\d{2}-\d{2}$/.test(r.period)),
+      counted: kind === 'reported' && mine.length > 0 && mine.every((r) => /^\d{4}$/.test(r.period))
+        && columns.every((m) => m.unit === 'count'),
       unchecked: mine.some((r) => !r.confirmed),
       cell: (period: string, metricId: string) => byKey.get(`${period}|${metricId}`),
     };
   });
 }
 
-/** Reported figures for a site, one group per source. A measure or a year without a row is
- *  "not reported"; it is never shown as zero. */
+// A reported source is listed only when this copy holds a figure from it for some landfill. A
+// public build drops restricted rows before this point, so a source whose terms are not
+// settled (such as the air district's table of notices, ADR 0032) gives no section there,
+// rather than "no figures on file" beside every landfill.
+const reportedSources = new Set(
+  (snapshot.site_metrics ?? []).filter((r) => r.kind === 'reported').map((r) => r.source),
+);
+
+/** Reported figures for a site, one group per source this copy holds figures from. A measure
+ *  or a year without a row is "not reported"; it is never shown as zero. */
 export function reportedMeasuresFor(siteId: string): MeasureGroup[] {
-  return measureGroups(siteId, 'reported');
+  return measureGroups(siteId, 'reported').filter((g) => reportedSources.has(g.source));
 }
 
 // Counts the project made in a source's public lists (ADR 0024). A source is listed only when
