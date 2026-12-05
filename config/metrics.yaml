@@ -580,3 +580,86 @@ measures:
     caveat: >-
       EPA's average of every measured hour, in parts per billion. Nitrogen dioxide comes
       mostly from burning fuel, so a monitor beside a busy road reads higher.
+  # EPA's Air Quality Index by county (ADR 0037). Context only (ADR 0020): these describe the
+  # air of the whole county a landfill sits in, from every source, and are never attributed to
+  # the landfill. Written by `mw ingest aqi` from EPA's yearly county file, each county at its
+  # own newest year with a row. EPA's counts of days in each of its named bands of the index
+  # are not read. Column meanings read from EPA's description of its AirData reports on
+  # 2026-12-04.
+  aqi_county:
+    label: "County the landfill is in"
+    unit: "county"
+    kind: context
+    source: epa-aqi
+    caveat: >-
+      EPA works out one index for the whole county from every monitor in it. It describes the
+      county's air from every source, such as traffic, industry, farming, wood burning and
+      wildfires. It is not a figure for the landfill.
+  aqi_year:
+    label: "Year of the county's figures"
+    unit: "year"
+    kind: context
+    source: epa-aqi
+    caveat: >-
+      The newest year, among those the table names, that EPA's file has a row for this county.
+      Some counties have no row for recent years, so the year differs from county to county.
+  aqi_days:
+    label: "Days in that year with an index value"
+    unit: "days"
+    kind: context
+    source: epa-aqi
+    caveat: >-
+      Days on which a monitor in the county reported a reading to EPA. The figures below rest on
+      these days only.
+  aqi_median:
+    label: "Median daily index value"
+    unit: "index"
+    kind: context
+    source: epa-aqi
+    caveat: >-
+      EPA's Air Quality Index is a daily number from 0 upward: a higher number means more
+      pollution in the air that day. It is worked out only from the pollutants measured in the
+      county that year, so a county that measured fewer of them can show a lower number for
+      that reason alone. Half the days with a value were at or below the median.
+  aqi_p90:
+    label: "90th percentile of the daily index"
+    unit: "index"
+    kind: context
+    source: epa-aqi
+    caveat: "Nine in ten days with a value were at or below this number."
+  aqi_max:
+    label: "Highest daily index value"
+    unit: "index"
+    kind: context
+    source: epa-aqi
+    caveat: "The single highest day in the year. One day of wildfire smoke can set it."
+  aqi_main_ozone:
+    label: "Days ozone set the index"
+    unit: "days"
+    kind: context
+    source: epa-aqi
+    caveat: >-
+      Each day the index is set by whichever measured pollutant has the highest value. These
+      counts say how often each one did. A zero can mean the pollutant was measured and never
+      set the index, or that it was not measured in the county that year. EPA's file does not
+      say which.
+  aqi_main_pm25:
+    label: "Days fine particles (PM2.5) set the index"
+    unit: "days"
+    kind: context
+    source: epa-aqi
+  aqi_main_no2:
+    label: "Days nitrogen dioxide (NO2) set the index"
+    unit: "days"
+    kind: context
+    source: epa-aqi
+  aqi_main_pm10:
+    label: "Days coarser particles (PM10) set the index"
+    unit: "days"
+    kind: context
+    source: epa-aqi
+  aqi_main_co:
+    label: "Days carbon monoxide (CO) set the index"
+    unit: "days"
+    kind: context
+    source: epa-aqi

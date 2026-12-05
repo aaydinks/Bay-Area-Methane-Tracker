@@ -128,6 +128,20 @@ sources:
     checked_on: 2026-11-28
     terms_url: "https://www.epa.gov/web-policies-and-procedures/epa-disclaimers"
     credit_line: "US EPA Air Quality System (AirData), readings reported by state and local air agencies"
+  epa-aqi:
+    display_name: "US EPA AirData, yearly Air Quality Index by county"
+    instruments: []
+    raw_publishable: true
+    derived_publishable: true
+    # The same AirData page and terms as epa-aqs. EPA's website terms, read again 2026-12-04:
+    # its documents "may be freely distributed and used for non-commercial, scientific and
+    # educational purposes". EPA works out the county figures from readings that state and
+    # local air agencies report to it. The file's counts of days in each of EPA's named bands
+    # of the index are not read or shown (ADR 0037).
+    confirmed: true
+    checked_on: 2026-12-04
+    terms_url: "https://www.epa.gov/web-policies-and-procedures/epa-disclaimers"
+    credit_line: "US EPA AirData, Air Quality Index by county, from readings reported by state and local air agencies"
   epa-webfire:
     display_name: "US EPA WebFIRE, landfill operators' twice-yearly reports"
     instruments: []

@@ -1,0 +1,5 @@
+"State","County","Year","Days with AQI","Good Days","Moderate Days","Unhealthy for Sensitive Groups Days","Unhealthy Days","Very Unhealthy Days","Hazardous Days","Max AQI","90th Percentile AQI","Median AQI","Days CO","Days NO2","Days Ozone","Days PM2.5","Days PM10"
+"California","Sacramento",2024,366,182,169,15,0,0,0,140,84,51,0,0,193,173,0
+"California","Santa Clara",2024,363,201,161,1,0,0,0,111,63,47,0,1,28,334,0
+"California","Sonoma",2024,366,348,18,0,0,0,0,72,41,19,1,0,44,197,124
+"Nevada","Washoe",2024,366,188,174,4,0,0,0,119,77,50,0,2,281,83,0
