@@ -61,8 +61,12 @@ Rebuild after a publication changes: trigger a deploy from the dashboard, or cal
   yet, provisional, Carbon Mapper held back), footer with credits and run ids. One light theme:
   white, black, red and a light green, set as tokens at the top of `src/styles/global.css`.
 - `src/components/`: badges, tags, ranges, empty states, and `ReportedMeasures.astro`, the table
-  of figures an operator or agency reported for a landfill. Its labels and caveats come from the
-  published catalogue (`config/metrics.yaml`); a year with no figure reads "not reported". A
+  of figures an operator or agency reported for a landfill, one table per source in catalogue
+  order. Its labels and caveats come from the
+  published catalogue (`config/metrics.yaml`); a year with no figure reads "not reported", and
+  a column whose unit differs from the others names its unit in its heading. To give a group of
+  figures its own table, give them their own source key, as the EPA subpart HH detail does
+  (`ghgrp-detail`, ADR 0031). A
   source that publishes a file of current facts under an edition, such as EPA's landfill gas
   file (ADR 0025), gets a list of measure and figure there, with "not listed" for a blank and a
   note when the landfill's match to the source has not been checked by hand. A source whose

@@ -77,6 +77,7 @@ const DATA_TERMS = [
   { source: 'emit-v2', display_name: 'NASA EMIT L2B CH4 v002', raw_publishable: true, derived_publishable: true, confirmed: false, checked_on: '2026-10-30', terms_url: 'https://lpdaac.usgs.gov/products/emitl2bch4plmv002/', credit_line: 'NASA EMIT L2B methane products, LP DAAC' },
   { source: 's2-local', display_name: 'ESA Copernicus Sentinel-2 L1C', raw_publishable: true, derived_publishable: true, confirmed: false, checked_on: '2026-10-30', terms_url: null, credit_line: 'Contains modified Copernicus Sentinel data' },
   { source: 'ghgrp', display_name: 'US EPA Greenhouse Gas Reporting Program', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-10-30', terms_url: 'https://www.epa.gov/ghgreporting', credit_line: 'US EPA Greenhouse Gas Reporting Program, accessed via Envirofacts' },
+  { source: 'ghgrp-detail', display_name: 'US EPA Greenhouse Gas Reporting Program, landfill methane detail (subpart HH)', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-12-04', terms_url: 'https://www.epa.gov/web-policies-and-procedures/epa-disclaimers', credit_line: 'US EPA Greenhouse Gas Reporting Program, subpart HH detail, accessed via Envirofacts' },
   { source: 'epa-lmop', display_name: 'US EPA Landfill Methane Outreach Program database', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-11-27', terms_url: 'https://www.epa.gov/web-policies-and-procedures/epa-disclaimers', credit_line: 'US EPA Landfill Methane Outreach Program, Landfill and Project Database' },
   { source: 'calenviroscreen', display_name: 'CalEnviroScreen 5.0 (California OEHHA)', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-11-28', terms_url: 'https://oehha.ca.gov/public-information/conditions-use', credit_line: 'California Office of Environmental Health Hazard Assessment, CalEnviroScreen 5.0' },
   { source: 'epa-aqs', display_name: 'US EPA Air Quality System, annual monitor summaries', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-11-28', terms_url: 'https://www.epa.gov/web-policies-and-procedures/epa-disclaimers', credit_line: 'US EPA Air Quality System (AirData), readings reported by state and local air agencies' },
@@ -246,6 +247,16 @@ const CATALOGUE = [
   { metric_id: 'epa_combustion_ch4', label: 'Methane from burning fuel on site', caveat: EPA_CAVEAT },
   { metric_id: 'epa_combustion_n2o', label: 'Nitrous oxide from burning fuel on site', caveat: EPA_CAVEAT },
 ];
+// The figures behind each landfill's reported methane (ADR 0031), worded as config/metrics.yaml
+// words them. Their own source key gives them their own yearly table, after the GHGRP one.
+const GHGRP_DETAIL_CATALOGUE = [
+  { metric_id: "epa_hh_ch4_total", unit: "t CH4", label: "Reported total methane", caveat: "The operator's own total, calculated with EPA's method, not measured. It is the same total as \"Methane from the landfill\" in t CO2e, here in tonnes of methane as EPA publishes it. For a landfill with a gas collection system it is the result of one of EPA's two equations, HH-6 or HH-8, which the operator chooses." },
+  { metric_id: "epa_hh_ch4_generated", unit: "t CH4", label: "Methane made, by EPA's model", caveat: "The operator's calculation with EPA's model of how buried waste breaks down (equation HH-1), from the tonnes of waste buried each year. It is a model, not a measurement." },
+  { metric_id: "epa_hh_ch4_collected", unit: "t CH4", label: "Methane caught by the gas system", caveat: "The operator's calculation with EPA's equation HH-4, from its own meters' readings of gas flow and methane content. It is not measured by EPA or by this project. Only a landfill with a gas collection system reports it." },
+  { metric_id: "epa_hh_collection_efficiency", unit: "fraction", label: "Share counted as caught", caveat: "The share of the methane made that the operator counts its gas system as catching, as a fraction: 0.75 means three quarters. It is the operator's estimate from EPA's set values for each kind of cover over the waste, not a measurement. In the rule as published from 2017 until EPA lowered the set values in 2024, the set value was 0.75 for areas with intermediate soil cover and gas collection, and 0.75 was to be used when the areas under each cover were not known." },
+  { metric_id: "epa_hh_ch4_emitted_hh6", unit: "t CH4", label: "Methane emitted by equation HH-6, from the model", caveat: "The operator's calculation: the methane the model says the landfill makes, less the methane caught and destroyed, less a share of the rest taken up by the soil cover. When more is caught than the model gives, the rule has the operator start from the methane caught instead. This result is then small, and the rule has the operator report the result of equation HH-8." },
+  { metric_id: "epa_hh_ch4_emitted_hh8", unit: "t CH4", label: "Methane emitted by equation HH-8, from the gas caught", caveat: "The operator's calculation: the methane caught is divided by the share counted as caught to give the methane made. What was not caught, less a share taken up by the soil cover, counts as emitted, with any caught methane that was not destroyed. Under the rule, the operator reports whichever of the two equations best represents the landfill." },
+];
 // Counts from Carbon Mapper's CO2 search (ADR 0024), worded as config/metrics.yaml words them.
 // Their source's terms are not settled, so every count is restricted: a review build shows
 // them and a public build must show no trace of the section.
@@ -308,20 +319,23 @@ const metric_catalogue = PUBS.flatMap((pub) => [
   ...CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, unit: 't CO2e', kind: 'reported', source: 'ghgrp', sort_order: i + 1,
   })),
+  ...GHGRP_DETAIL_CATALOGUE.map((m, i) => ({
+    publish_id: pub.publish_id, ...m, kind: 'reported', source: 'ghgrp-detail', sort_order: CATALOGUE.length + i + 1,
+  })),
   ...CO2_CATALOGUE.map((m, i) => ({
-    publish_id: pub.publish_id, ...m, unit: 'count', kind: 'observed', source: 'carbonmapper-co2', sort_order: CATALOGUE.length + i + 1,
+    publish_id: pub.publish_id, ...m, unit: 'count', kind: 'observed', source: 'carbonmapper-co2', sort_order: CATALOGUE.length + GHGRP_DETAIL_CATALOGUE.length + i + 1,
   })),
   ...LMOP_CATALOGUE.map((m, i) => ({
-    publish_id: pub.publish_id, ...m, kind: 'reported', source: 'epa-lmop', sort_order: CATALOGUE.length + CO2_CATALOGUE.length + i + 1,
+    publish_id: pub.publish_id, ...m, kind: 'reported', source: 'epa-lmop', sort_order: CATALOGUE.length + GHGRP_DETAIL_CATALOGUE.length + CO2_CATALOGUE.length + i + 1,
   })),
   ...CES_CATALOGUE.map((m, i) => ({
-    publish_id: pub.publish_id, ...m, kind: 'context', source: 'calenviroscreen', sort_order: CATALOGUE.length + CO2_CATALOGUE.length + LMOP_CATALOGUE.length + i + 1,
+    publish_id: pub.publish_id, ...m, kind: 'context', source: 'calenviroscreen', sort_order: CATALOGUE.length + GHGRP_DETAIL_CATALOGUE.length + CO2_CATALOGUE.length + LMOP_CATALOGUE.length + i + 1,
   })),
   ...AQS_CATALOGUE.map((m, i) => ({
-    publish_id: pub.publish_id, ...m, kind: 'context', source: 'epa-aqs', sort_order: CATALOGUE.length + CO2_CATALOGUE.length + LMOP_CATALOGUE.length + CES_CATALOGUE.length + i + 1,
+    publish_id: pub.publish_id, ...m, kind: 'context', source: 'epa-aqs', sort_order: CATALOGUE.length + GHGRP_DETAIL_CATALOGUE.length + CO2_CATALOGUE.length + LMOP_CATALOGUE.length + CES_CATALOGUE.length + i + 1,
   })),
   ...WEBFIRE_CATALOGUE.map((m, i) => ({
-    publish_id: pub.publish_id, ...m, unit: 'count', kind: 'reported', source: 'epa-webfire', sort_order: CATALOGUE.length + CO2_CATALOGUE.length + LMOP_CATALOGUE.length + CES_CATALOGUE.length + AQS_CATALOGUE.length + i + 1,
+    publish_id: pub.publish_id, ...m, unit: 'count', kind: 'reported', source: 'epa-webfire', sort_order: CATALOGUE.length + GHGRP_DETAIL_CATALOGUE.length + CO2_CATALOGUE.length + LMOP_CATALOGUE.length + CES_CATALOGUE.length + AQS_CATALOGUE.length + i + 1,
   })),
 ]);
 // Made-up counts from made-up reports. Newby Island has two reports, one with a kind the
@@ -429,10 +443,23 @@ const MEASURES = [
   ['potrero-hills', '1007345', 'epa_landfill_ch4', '2023', 30862],
   ['potrero-hills', '1007345', 'epa_combustion_co2', '2018', 412],
 ];
+// Made-up figures. Newby Island has two years, one with no HH-6 result filed, so that cell reads
+// "not reported"; Sonoma Central has only the total and the model's figure, as a landfill without
+// a gas collection system would; the other landfills have nothing on file.
+const GHGRP_DETAIL_ROWS = [
+  ['newby-island', '1006179', '2023', [2222.2, 8000, 6000, 0.7136, 200.5, 2222.2]],
+  ['newby-island', '1006179', '2022', [2100, 7900, 5500, 0.7395, null, 2100]],
+  ['sonoma-central', '1004123', '2023', [1500, 5000, null, null, null, null]],
+].flatMap(([site_id, facility, period, figures]) => GHGRP_DETAIL_CATALOGUE
+  .map((m, i) => [site_id, facility, period, m.metric_id, m.unit, figures[i]])
+  .filter((row) => row[5] != null));
 const site_metrics = PUBS.flatMap((pub) => MEASURES.map(([site_id, facility, metric_id, period, value]) => ({
   publish_id: pub.publish_id, site_id, metric_id, period, source: 'ghgrp', value, value_text: null, unit: 't CO2e', kind: 'reported',
   confirmed: true, source_id: facility, url: 'https://enviro.epa.gov/', restricted: false, display_only: false, public_scope: true,
-})).concat(CO2_COUNTS.map(([site_id, metric_id, period, value]) => ({
+})).concat(GHGRP_DETAIL_ROWS.map(([site_id, facility, period, metric_id, unit, value]) => ({
+  publish_id: pub.publish_id, site_id, metric_id, period, source: 'ghgrp-detail', value, value_text: null, unit, kind: 'reported',
+  confirmed: true, source_id: facility, url: `https://data.epa.gov/efservice/HH_GAS_COLLECTION_SYSTEM_DETLS/facility_id/=/${facility}`, restricted: false, display_only: false, public_scope: true,
+}))).concat(CO2_COUNTS.map(([site_id, metric_id, period, value]) => ({
   publish_id: pub.publish_id, site_id, metric_id, period, source: 'carbonmapper-co2', value, value_text: null, unit: 'count', kind: 'observed',
   confirmed: true, source_id: null, url: null, restricted: true, display_only: false, public_scope: true,
 }))).concat(LMOP_ROWS.filter(([site_id]) => pub.publish_id === REVIEW || !SCREEN_SITES.some((s) => s.site_id === site_id)).map(([site_id, landfill, confirmed, metric_id, value, value_text]) => ({

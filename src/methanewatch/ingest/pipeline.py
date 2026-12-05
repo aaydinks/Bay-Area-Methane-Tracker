@@ -11,6 +11,9 @@
   ``interim/ghgrp_facilities_<year>.csv``; reports for crosswalked sites ->
   ``interim/operator_reports.parquet``, and every gas they reported ->
   ``interim/site_metrics/ghgrp.parquet``.
+- GHGRP subpart HH detail: the figures behind each crosswalked landfill's reported methane ->
+  four tables in ``interim/ghgrp_detail/`` and six yearly measures in
+  ``interim/site_metrics/ghgrp-detail.parquet`` (ADR 0031).
 
 - Carbon Mapper CO2: plumes and scenes from their own raw folder -> counts per landfill and
   year in ``interim/site_metrics/carbonmapper-co2.parquet``, and nothing else (ADR 0024).
@@ -50,6 +53,7 @@ from methanewatch.ingest import (
     carbonmapper_co2,
     emit,
     ghgrp,
+    ghgrp_detail,
     lmop,
     webfire,
 )
@@ -224,6 +228,46 @@ def ingest_ghgrp(project: ProjectConfig, year: int) -> dict[str, int]:
         "operator_rows": len(reports),
         "gas_rows": len(gases),
         "gas_rows_left_out": int(left_out["rows"].sum()),
+    }
+
+
+def ingest_ghgrp_detail(project: ProjectConfig) -> dict:
+    registry = project.resolve(project.paths.registry)
+    crosswalk = ghgrp_detail.read_crosswalk(registry / "operator_crosswalk.csv")
+    ghgrp_detail.pull(crosswalk["ghgrp_facility_id"].tolist(), project.resolve(project.paths.raw))
+    return write_ghgrp_detail(project)
+
+
+def write_ghgrp_detail(project: ProjectConfig) -> dict:
+    """The subpart HH detail of each matched landfill, from the newest pull (ADR 0031).
+
+    Rerun this after ``data/registry/operator_crosswalk.csv`` changes. A corrected match needs
+    no download; a newly matched facility does, because only matched facilities are downloaded.
+    """
+    pulls = ghgrp_detail.finished_pulls(project.resolve(project.paths.raw))
+    if not pulls:
+        raise FileNotFoundError("no EPA subpart HH detail yet; run `mw ingest ghgrp-detail`")
+    newest = pulls[-1]
+    registry = project.resolve(project.paths.registry)
+    crosswalk = ghgrp_detail.read_crosswalk(registry / "operator_crosswalk.csv")
+    got = ghgrp_detail.tables(newest, crosswalk)
+    interim = project.resolve(project.paths.interim)
+    out = interim / "ghgrp_detail"
+    out.mkdir(parents=True, exist_ok=True)
+    for table, name in ghgrp_detail.INTERIM.items():
+        got[table].to_parquet(out / f"{name}.parquet")
+    rows, left_out = ghgrp_detail.measures(got, pull_id=newest.name)
+    (interim / "site_metrics").mkdir(parents=True, exist_ok=True)
+    rows.to_parquet(interim / "site_metrics" / f"{ghgrp_detail.SOURCE}.parquet")
+    left_out.to_csv(out / "left_off_pages.csv", index=False)
+    years = rows["period"].astype(int)
+    return {
+        "pull": newest.name,
+        "landfills_with_rows": int(rows["site_id"].nunique()),
+        "first_year": int(years.min()) if len(rows) else None,
+        "last_year": int(years.max()) if len(rows) else None,
+        "measure_rows": len(rows),
+        "figures_left_off_pages": int(left_out["rows"].sum()),
     }
 
 
