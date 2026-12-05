@@ -14,8 +14,8 @@ What was checked live on 2026-12-04:
 
 - **The file.** EPA's AirData page of pre-generated files, the same page as ADR 0027, lists
   `annual_aqi_by_county_<year>.zip`, one row per county and year for the whole country (985 rows
-  for 2025). No account is needed. Every file on the page was dated 2026-06-25 and served with
-  the same last-modified time (2026-07-13). A 2026 file is listed too; EPA says a year's figures
+  for 2025). No account is needed. The page dated every county file 2026-06-25, and each
+  county file from 2016 to 2026 was served with the same last-modified time (2026-07-13). A 2026 file is listed too; EPA says a year's figures
   are preliminary until May 1 of the following year, so it is not read.
 - **Its columns**, matched by name to EPA's description of its AirData index report (the
   report's headers differ slightly from the file's: "AQI Max" is `Max AQI`, "# Days O3" is
