@@ -73,7 +73,7 @@ of its own would need a database migration; this mapping can be changed then.
 
 On the five pilot landfills (official fit `fit-20261122T211406Z`; aircraft, EMIT and Tanager-1;
 Sentinel-2 left out; detection curves unconfirmed, so provisional), report
-`placebo-20261206T012821Z`: **not judged, too few passes.**
+`placebo-20261206T013533Z`: **not judged, too few passes.**
 
 - 125 fake dates tried (5 landfills x 25 months), none near a real check (the registry has none).
 - 20 met the window rule, at 2 of the 5 landfills. All 20 were fitted.
@@ -81,7 +81,7 @@ Sentinel-2 left out; detection curves unconfirmed, so provisional), report
 - 0 of the 14 were called (Wilson 0.000 to 0.215).
 - Those 14 come down to 2 dates with separate windows, against the 35 needed.
 
-The run took about 70 seconds, and a second run gave the same counts.
+The run took about 70 seconds, and two more runs gave the same counts.
 
 ## Options turned down
 
