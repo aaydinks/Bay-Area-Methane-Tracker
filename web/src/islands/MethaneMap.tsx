@@ -4,6 +4,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AIR_LAYER, AIR_LAYER_IMAGE, AIR_LAYER_OPACITY, AIR_LAYER_CHANGES, AIR_LAYER_SENTENCES, AIR_LAYER_SOURCE, AIR_LAYER_TITLE, AIR_LAYER_TOGGLE, AIR_LAYER_UNIT } from '../lib/air-layer';
+import { boundaryKey } from '../lib/boundaries';
 import { firstMonthOf, shortMonth, stepLabel, stepOf, stepsFor, type StepKind } from '../lib/timeline';
 
 setWorkerUrl(workerUrl);
@@ -189,6 +190,8 @@ export default function MethaneMap({ sites: allSites, availableSources, regions 
   const steps = useMemo(() => (stepKind === 'all' ? [] : stepsFor(dates, stepKind)), [dates, stepKind]);
   const current = stepKind === 'all' ? null : (steps[Math.min(index, steps.length - 1)] ?? null);
   const hasRates = useMemo(() => Boolean(data?.plumes.features.some((f) => f.properties?.q_kg_hr != null)), [data]);
+  // County and air district lines: the words follow the lines that were loaded (ADR 0040).
+  const lines = useMemo(() => boundaryKey(data?.boundaries ?? EMPTY), [data]);
 
   const filtered = useMemo<FC>(() => {
     if (!data) return EMPTY;
@@ -299,12 +302,15 @@ export default function MethaneMap({ sites: allSites, availableSources, regions 
     if (!map || !ready || !data) return;
     const set = (id: string, fc: FC) => (map.getSource(id) as GeoJSONSource | undefined)?.setData(fc);
     const shownIds = new Set(sites.map((s) => s.site_id));
+    // The lines' sources join the map's credit line; setting the data refreshes it.
+    const boundaries = map.getSource('boundaries') as GeoJSONSource | undefined;
+    if (boundaries) boundaries.attribution = lines.credit;
     set('boundaries', data.boundaries);
     set('sites', region === 'all' ? data.sites : { type: 'FeatureCollection', features: data.sites.features.filter((f) => shownIds.has(String(f.properties?.site_id))) });
     set('neighbours', data.neighbours);
     set('passes', passFc);
     set('plumes', filtered);
-  }, [ready, data, filtered, passFc, region, sites]);
+  }, [ready, data, filtered, passFc, region, sites, lines]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -516,10 +522,10 @@ export default function MethaneMap({ sites: allSites, availableSources, regions 
                 ['passes', 'Usable passes per site'],
                 ['outlines', 'Site outlines'],
                 ['neighbours', 'Neighbouring sources'],
-                ['boundaries', 'County and air district lines'],
+                ['boundaries', lines.toggle],
                 ['air', AIR_LAYER_TOGGLE],
               ] as const
-            ).map(([key, label]) => (
+            ).filter(([, label]) => label).map(([key, label]) => (
               <label key={key}>
                 <input type="checkbox" checked={layers[key]} onChange={() => setLayers({ ...layers, [key]: !layers[key] })} /> {label}
               </label>
@@ -535,9 +541,16 @@ export default function MethaneMap({ sites: allSites, availableSources, regions 
           <li><span className="swatch pass" /> Usable passes (size)</li>
           <li><span className="swatch outline" /> Site outline (dashed: provisional)</li>
           <li><span className="swatch neighbour" /> Neighbouring source</li>
-          <li><span className="swatch boundary" /> County and air district</li>
+          {lines.key && <li><span className="swatch boundary" /> {lines.key}</li>}
           <li>Marker shape: type of the latest record; colour: its result; grey: no check on record</li>
         </ul>
+        {lines.note.length > 0 && (
+          <div className="map-lines-note" data-testid="lines-note">
+            {lines.note.map((s) => (
+              <p key={s}>{s}</p>
+            ))}
+          </div>
+        )}
       </details>
     </div>
   );

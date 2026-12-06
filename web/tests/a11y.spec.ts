@@ -234,6 +234,45 @@ test('the fine-particle layer is off at first and, when on, is keyed as context 
   await expect(page.locator('#about-air-layer')).toContainText('not attributed to the landfills on this map');
 });
 
+test('the county and air district lines are keyed with their sources and the district date', async ({ page }) => {
+  await page.goto('/map/');
+  const load = page.getByRole('button', { name: 'Load the map now' });
+  if (await load.isVisible()) await load.click({ timeout: 3000 }).catch(() => undefined);
+  await expect(page.locator('.timeline-label')).toContainText(/plumes? seen/);
+  await page.locator('details.map-more summary').click();
+  // The fixture carries one made-up line of each kind.
+  await expect(page.getByLabel('County and air district lines', { exact: true })).toBeChecked();
+  const key = page.getByRole('list', { name: 'Full key' });
+  await expect(key).toContainText('County and air district');
+  const note = page.locator('[data-testid="lines-note"]');
+  await expect(note).toContainText('Lines are for reference only.');
+  await expect(note).toContainText('US Census Bureau, 2025 Cartographic Boundary Files');
+  await expect(note).toContainText('California Air Resources Board, air district boundaries as of March 2004');
+  await expect(note).toContainText('Air district lines are as of March 2004: check them against the current district.');
+  const results = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => `${v.id}: ${v.nodes[0]?.html.slice(0, 160) ?? ''}`)).toEqual([]);
+});
+
+test('with county lines only, the map names no air district', async ({ page }) => {
+  // What the public map gets while CARB's terms are unconfirmed: county lines alone.
+  await page.route('**/data/boundaries.geojson', async (route) => {
+    const fc = await (await route.fetch()).json();
+    fc.features = fc.features.filter((f: { properties: { kind: string } }) => f.properties.kind === 'county');
+    await route.fulfill({ json: fc });
+  });
+  await page.goto('/map/');
+  const load = page.getByRole('button', { name: 'Load the map now' });
+  if (await load.isVisible()) await load.click({ timeout: 3000 }).catch(() => undefined);
+  await expect(page.locator('.timeline-label')).toContainText(/plumes? seen/);
+  await page.locator('details.map-more summary').click();
+  await expect(page.getByLabel('County lines', { exact: true })).toBeChecked();
+  await expect(page.getByLabel('County and air district lines', { exact: true })).toHaveCount(0);
+  const note = page.locator('[data-testid="lines-note"]');
+  await expect(note).toContainText('US Census Bureau, 2025 Cartographic Boundary Files');
+  await expect(note).not.toContainText(/air district/i);
+  await expect(page.getByRole('list', { name: 'Full key' })).not.toContainText(/air district/i);
+});
+
 test('the map and site pages lead with one sentence and keep the notices', async ({ page }) => {
   for (const route of ['/map/', '/sites/newby-island/']) {
     await page.goto(route);

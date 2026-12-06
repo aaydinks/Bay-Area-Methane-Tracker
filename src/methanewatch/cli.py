@@ -1428,6 +1428,61 @@ def publish_prune(
     typer.echo(f"removed {done['deleted']} publications")
 
 
+@publish_app.command("boundaries")
+def publish_boundaries(
+    apply: Annotated[
+        bool, typer.Option("--apply", help="Write them. Without this, only list them.")
+    ] = False,
+    yes: Annotated[bool, typer.Option("--yes", help="Skip the confirmation.")] = False,
+) -> None:
+    """List the county and air district lines for the map, and with --apply load them.
+
+    Only the regions in config/public_scope.json, and only files whose terms are confirmed in
+    config/data_terms.yaml: the table is read by the public map. Every county and district row
+    is replaced in one transaction; no other table is touched (ADR 0040).
+    """
+    from methanewatch.publish import boundaries as bnd
+
+    project = config.load_project()
+    try:
+        plan = bnd.plan(
+            project,
+            config.load_public_scope(),
+            config.load_data_terms(),
+            project.resolve(project.paths.datasets) / "boundaries",
+        )
+    except ValueError as exc:
+        typer.secho(str(exc), fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=2) from exc
+    typer.echo(f"regions in the public scope: {', '.join(plan.regions) or 'none'}")
+    for o in plan.outlines:
+        shift = f"  moved at most {o.shift_m:.0f} m" if o.shift_m is not None else ""
+        typer.echo(
+            f"{o.boundary_id:24} {o.kind:12} {o.name:28} {o.points:6} points "
+            f"{o.bytes / 1000:7.1f} KB{shift}"
+        )
+    for line in plan.skipped:
+        typer.echo(line)
+    typer.echo(
+        f"{len(plan.outlines)} lines; boundaries.geojson would be "
+        f"{plan.geojson_bytes / 1000:.1f} KB"
+    )
+    if not apply:
+        typer.echo("dry run: nothing was written; add --apply to load them")
+        return
+    if not yes:
+        typer.confirm(
+            f"Replace the map's county and district lines with these {len(plan.outlines)}?",
+            abort=True,
+        )
+    try:
+        done = bnd.apply(_dsn(), plan.outlines)
+    except Exception as exc:  # psycopg errors carry the plain reason, e.g. a paused project
+        typer.secho(f"load failed, nothing was changed: {exc}", fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=1) from exc
+    typer.echo(f"removed {done['removed']} rows, loaded {done['loaded']}")
+
+
 # --- scheduled run ------------------------------------------------------------------------
 
 
