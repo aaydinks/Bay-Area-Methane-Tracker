@@ -8,6 +8,7 @@ const screened = sites.filter((s) => !isStudied(s)).length;
 const GATES: Record<string, string> = {
   gate3: 'Gate 3: 90% ranges contain the simulated truth 85 to 95% of the time',
   holdout: 'Hold-out: at least 80% of held-out sites fall inside the 90% range',
+  operator: 'Operator comparison: every year outside the range has a written explanation',
   placebo: 'Placebo: false calls on dates with no repair stay at or below 10%',
   power: 'Power: the smallest drop the test can catch 80% of the time',
 };

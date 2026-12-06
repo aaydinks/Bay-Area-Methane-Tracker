@@ -949,14 +949,23 @@ def validate_holdout(
         typer.Option(
             help="Keep this instrument's passes although its plume search has not run, so "
             "each one counts as a pass that saw nothing. Repeat for several. Recorded in the "
-            "run manifest."
+            "run manifest. Not with --run-id."
+        ),
+    ] = None,
+    run_id: Annotated[
+        str | None,
+        typer.Option(
+            help="Model run to check: its own passes are refitted, so the sites and "
+            "instruments are the run's. Default: the official fit in config/project.yaml."
         ),
     ] = None,
 ) -> None:
     """Fit on 80% of overpasses, predict detections in the held-out 20%.
 
-    On real data, an instrument whose plume search has not run is left out, as in
-    `mw model fit` (decision record 0016).
+    On real data this checks one model run (decision record 0038): the passes that run was
+    fitted to are split, refitted and predicted. With --include-unsearched and no --run-id
+    it builds its own selection from the pass table instead, as `mw model fit` does
+    (decision record 0016).
     """
     from methanewatch.model.run import ConfigNotReadyError
     from methanewatch.validate import gates
@@ -968,6 +977,7 @@ def validate_holdout(
             synthetic=synthetic,
             allow_unconfirmed=allow_unconfirmed,
             include_unsearched=tuple(include_unsearched or ()),
+            run_id=run_id,
         )
     except ConfigNotReadyError as exc:
         typer.secho(str(exc), fg=typer.colors.RED, err=True)
