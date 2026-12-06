@@ -131,5 +131,13 @@ def operator_comparison(run_id: str) -> bool:
     return gate4.operator_report(project, out_root, run_id).passed
 
 
-def placebo() -> bool:
-    raise NotImplementedError("Gate 5: week 10")
+def placebo(**kwargs) -> str:
+    """Gate 5 on the real pass schedules: "pass", "fail" or "not-judged" (ADR 0039).
+
+    Keyword arguments go to ``gate5.run_real`` (site choice, instruments, ``max_fits``).
+    """
+    from methanewatch.config import load_instruments, load_model
+    from methanewatch.validate import gate5
+
+    project, out_root = _out_root()
+    return gate5.run_real(project, load_model(), load_instruments(), out_root, **kwargs).status

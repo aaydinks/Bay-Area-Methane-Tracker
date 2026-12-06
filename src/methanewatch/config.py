@@ -59,6 +59,19 @@ class Coverage(_Strict):
     sentinel2_site_tiers: tuple[str, ...] = ("pilot",)
 
 
+class PlaceboSettings(_Strict):
+    """Gate 5 on the real pass schedules: fake check dates where nothing is known (ADR 0039)."""
+
+    # A fake date on the first of every step_months-th month, at every chosen site
+    step_months: int = Field(default=1, gt=0)
+    # Fewest judged fake dates whose windows do not overlap before the share is judged
+    min_independent_units: int = Field(default=35, gt=0)
+    # Pass mark: share of judged fake dates called "drop" or "rise"
+    max_false_call_share: float = Field(default=0.10, gt=0, lt=1)
+    # At most this many fits; a seeded draw picks them when more dates qualify
+    max_fits: int = Field(default=200, gt=0)
+
+
 class RepairWindows(_Strict):
     window_months: int = Field(gt=0)
     gap_days: int = Field(ge=0)
@@ -68,6 +81,7 @@ class RepairWindows(_Strict):
     date_uncertainty_days: dict[str, int] = Field(
         default_factory=lambda: {"exact": 0, "week": 7, "month": 31}
     )
+    placebo: PlaceboSettings = PlaceboSettings()
 
 
 BBox = tuple[float, float, float, float]  # min lon, min lat, max lon, max lat

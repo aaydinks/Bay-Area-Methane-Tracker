@@ -161,7 +161,7 @@ def validation_summaries(reports_root: Path) -> list[dict]:
     for md in sorted((reports_root / "validation").glob("*/*.md")):
         text = md.read_text()
         title = text.splitlines()[0].lstrip("# ").strip()
-        result = re.search(r"\*\*Result: (PASS|FAIL)\*\*", text)
+        result = re.search(r"\*\*Result: (PASS|FAIL|NOT JUDGED[^*]*)\*\*", text)
         fpr = re.search(r"False-positive rate \(drop or rise\): \*\*([0-9.]+)\*\*", text)
         summary = result.group(1) if result else (f"placebo FPR {fpr.group(1)}" if fpr else "")
         # Repair dry runs from before ADR 0006 used the 90%-interval call rule.

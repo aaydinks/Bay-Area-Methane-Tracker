@@ -988,11 +988,69 @@ def validate_repair_synthetic(
 
 
 @validate_app.command("placebo")
-def validate_placebo() -> None:
-    """Gate 5: placebo repair false-positive rate at or below 10%."""
+def validate_placebo(
+    allow_unconfirmed: Annotated[
+        bool, typer.Option(help="Use unconfirmed POD curves; stamps the report provisional.")
+    ] = False,
+    include_unsearched: Annotated[
+        list[str] | None,
+        typer.Option(
+            help="Keep this instrument's passes although its plume search has not run, so "
+            "each one counts as a pass that saw nothing. Repeat for several."
+        ),
+    ] = None,
+    site: FitSites = None,
+    tier: FitTiers = None,
+    fit: Annotated[
+        str | None,
+        typer.Option(
+            "--fit",
+            help="Use the sites of this model run (processed/runs) in place of --tier and "
+            "--site. With no choice at all, the official fit's sites are used.",
+        ),
+    ] = None,
+    max_fits: Annotated[
+        int | None,
+        typer.Option(help="At most this many fits (default: repair.placebo.max_fits)."),
+    ] = None,
+) -> None:
+    """Gate 5: the repair test at fake check dates on the real pass schedules.
+
+    Runs `mw repair run`'s test at a fake date on the first of each month at each chosen
+    landfill, with the same windows, rule and controls, and reports the share called "drop"
+    or "rise" (pass mark 10%). Exits 0 on a pass, 1 on a fail, and 2 when too few fake dates
+    could be judged for the share to mean anything (decision record 0039).
+    """
+    from methanewatch.model.run import ConfigNotReadyError
     from methanewatch.validate import gates
 
-    _gate(_run(gates.placebo))
+    instruments = config.load_instruments()
+    if instruments.unconfirmed() and not allow_unconfirmed:
+        typer.secho(
+            "unconfirmed POD curves: "
+            + ", ".join(instruments.unconfirmed())
+            + " (rerun with --allow-unconfirmed for a provisional report)",
+            fg=typer.colors.RED,
+            err=True,
+        )
+        raise typer.Exit(code=1)
+    try:
+        status = _run_or_exit(
+            gates.placebo,
+            allow_unconfirmed=allow_unconfirmed,
+            include_unsearched=tuple(include_unsearched or ()),
+            sites=tuple(site or ()),
+            tiers=tuple(tier or ()),
+            fit_run_id=fit,
+            max_fits=max_fits,
+        )
+    except ConfigNotReadyError as exc:
+        typer.secho(str(exc), fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=1) from exc
+    if status == "not-judged":
+        typer.secho("too few passes to judge Gate 5", fg=typer.colors.YELLOW, err=True)
+        raise typer.Exit(code=2)
+    _gate(status == "pass")
 
 
 @report_app.command("build")
