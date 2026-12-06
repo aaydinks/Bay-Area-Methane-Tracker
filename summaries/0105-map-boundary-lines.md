@@ -1,6 +1,6 @@
 # PR #105: County and air district lines for the map
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/105)
+**Status:** merged 2026-12-05 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/105)
 
 ## In one sentence
 
