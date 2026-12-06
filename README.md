@@ -58,6 +58,7 @@ docs/               plan, decision records, technical note, briefing
 | Site registry | `mw sites build` | — |
 | Ingest | `mw ingest carbonmapper / carbonmapper-co2 / carbonmapper-history / emit / ghgrp / ghgrp-detail / lmop / calenviroscreen / aqs / aqi / webfire / notices / pollutants / plume-notices` | — |
 | Map layer about the air (context) | `mw context pm25-layer` (writes `web/public/context/`, committed) | — |
+| County and air district lines on the map | `mw publish boundaries` (dry run; `--apply` writes the database's `boundaries` table) | public scope and confirmed terms only |
 | Overpasses | `mw coverage build` | `mw validate gate1` |
 | Sentinel-2 | `mw s2 search …`, `mw s2 site-clear` | `mw validate gate2` |
 | Persistence model | `mw model fit` | `mw validate synthetic` (85–95% coverage), `mw validate holdout` |

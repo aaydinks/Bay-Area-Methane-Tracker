@@ -62,6 +62,23 @@ four outside are in Solano and Sonoma; one of them, Recology Hay Road, is 0.4 km
 edge. All five pilot sites are inside, at least 2 km from the edge. These are reference
 points, not site outlines, and the outline is from 2004: check against current BAAQMD.
 
+## On the website's map
+
+`mw publish boundaries` lists the lines the website's map may draw, and with `--apply` loads them
+into the database (ADR 0040). It reads these files and never changes them. It takes only the
+regions in `config/public_scope.json`, and only files whose terms are confirmed in
+`config/data_terms.yaml`:
+
+- `counties_2025.geojson`: loaded as it is (already simplified). The nine county lines come to
+  86 KB in the map's `boundaries.geojson`.
+- `air_districts.geojson`: the districts named in `carb_districts` of the regions in scope,
+  simplified for display only with a 50 m coverage tolerance in UTM zone 10N, so shared edges
+  stay shared. The Bay Area line then moves at most 92 m (at 100 m it moved up to 332 m) and
+  drops from 22,619 to 6,978 points, 152 KB. Not loaded until CARB's terms are confirmed.
+
+The North Valley counties are not in `counties_2025.geojson`, so widening the scope to the North
+Valley stops the load until the file is rebuilt for them.
+
 ## Raw only
 
 `mw ingest boundaries` also downloads these, which stay in `data/raw/boundaries/<pull_id>/`

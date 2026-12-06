@@ -696,7 +696,7 @@ Sites fall under five air districts (by CARB's 2004 outlines, unconfirmed): Bay 
 - **A record names its regulator.** `checks.csv` has a `regulator` column. An air district inspection or notice must name its district, and that must be the district its site sits in; `mw publish build` stops otherwise.
 - **Pages name the regulator from the site.** A record's label is built from its site's district ("Sacramento Metro AQMD inspection"), so nothing on a page says "the Air District". Because the build has checked the record against the site, no new database column is needed.
 - **A district joins `config/data_terms.yaml` when its records arrive** and its terms have been checked, not before. Until then it is listed in `DATA_TERMS.md` only, so the website's list of sources names no district the project holds nothing from.
-- **Still to do:** the map has a layer for county and air district lines, but no outlines are loaded into the website's database yet (checked 2026-11-23). The outlines are in `datasets/boundaries/`.
+- **Lines on the map are reference only (ADR 0040).** `mw publish boundaries --apply` loads them from `datasets/boundaries/` into the database's `boundaries` table, which every build of the site reads, public included. So it loads only the regions in `config/public_scope.json`, and only files whose terms are confirmed in `config/data_terms.yaml`. Today that is the nine Bay Area county lines (US Census Bureau, 2025). The Bay Area district line (CARB, as of March 2004) waits until CARB confirms its terms, and North Valley lines wait until the scope is widened or a migration gives the table a scope column. Nothing joins a landfill to a line.
 
 ### 16.8 Out of scope
 
