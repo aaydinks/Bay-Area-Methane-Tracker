@@ -257,6 +257,8 @@ def apply(dsn: str, outlines: Sequence[Outline]) -> dict[str, int]:
     with psycopg.connect(dsn) as conn, conn.transaction(), conn.cursor() as cur:
         cur.execute("delete from public.boundaries where kind = any(%s)", (list(KINDS),))
         removed = cur.rowcount
+        if not outlines:  # an empty scope clears the lines
+            return {"removed": removed, "loaded": 0}
         cur.executemany(
             "insert into public.boundaries (boundary_id, kind, name, geom, source, as_of) "
             "values (%s, %s, %s, extensions.st_multi(extensions.st_geomfromtext(%s, 4326)), "

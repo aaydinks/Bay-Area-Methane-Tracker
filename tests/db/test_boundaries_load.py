@@ -60,6 +60,10 @@ def test_load_is_repeatable_and_replaces_what_it_loaded(clean):
         assert [k for (k,) in rows(conn, "select distinct kind from public.boundaries")] == [
             "county"
         ]
+    # an empty scope clears the lines
+    assert bnd.apply(clean, []) == {"removed": 9, "loaded": 0}
+    with psycopg.connect(clean) as conn:
+        assert rows(conn, "select count(*) from public.boundaries") == [(0,)]
 
 
 def test_anonymous_key_reads_the_lines_through_the_view(clean):
