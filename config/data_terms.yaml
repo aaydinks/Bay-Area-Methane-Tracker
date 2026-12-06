@@ -278,6 +278,33 @@ sources:
     checked_on: 2026-10-30
     terms_url: null
     credit_line: "US Census Bureau, American Community Survey 5-year estimates"
+  census-boundaries:
+    display_name: "US Census Bureau 2025 cartographic boundaries (county lines on the map)"
+    instruments: []
+    raw_publishable: true
+    derived_publishable: true
+    # The county lines drawn on the map (ADR 0040). Chapter 1 of the Census Bureau's TIGER/Line
+    # technical documentation, read 2026-12-05: "Copyright protection is not available for any
+    # work of the United States Government (Title 17 U.S.C., Section 105). Thus, you are free to
+    # reproduce census materials as you see fit." It asks that the Census Bureau be cited.
+    confirmed: true
+    checked_on: 2026-12-05
+    terms_url: "https://www2.census.gov/geo/pdfs/maps-data/data/tiger/tgrshp2026/TGRSHP2026_TechDoc_Ch1.pdf"
+    credit_line: "US Census Bureau, 2025 Cartographic Boundary Files"
+  carb-air-districts:
+    display_name: "CARB air district boundaries, as of March 2004 (air district lines on the map)"
+    instruments: []
+    raw_publishable: false
+    derived_publishable: false
+    # Read 2026-12-05. The layer's own metadata (CaAirDistrict_PublicWeb) lists access and use
+    # constraints as "None." CARB's Privacy & Conditions of Use (effective 2026-06-25) "ask you
+    # not to lift information from this site for placement on another website", and do not say
+    # which of CARB's sites they cover. Which applies to the map service: check, by asking CARB.
+    # Until then `mw publish boundaries` leaves the district lines out (ADR 0040).
+    confirmed: false
+    checked_on: 2026-12-05
+    terms_url: "https://gis.carb.arb.ca.gov/hosting/rest/services/California_Air_Resources_Board_Air_Districts_MIL1/MapServer/info/metadata"
+    credit_line: "California Air Resources Board, air district boundaries as of March 2004 (originally developed by Teale Data Center GIS Lab)"
   calrecycle:
     display_name: "CalRecycle SWIS"
     instruments: []
