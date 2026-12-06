@@ -1,6 +1,6 @@
 # PR #106: Gate 5 on the real pass schedules
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/106)
+**Status:** merged 2026-12-05 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/106)
 
 ## In one sentence
 
