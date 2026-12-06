@@ -445,6 +445,8 @@ All tests live under `mw validate <name>`. Each writes `reports/validation/<name
 
 See §7. **Pass: FPR ≤ 10%** under the 97.5% call rule (nominal 5%). On synthetic data, run placebos across independent simulated worlds and bootstrap over worlds.
 
+On the real pass schedules (ADR 0039, `mw validate placebo`): a fake date on the first of every month at each landfill of the official fit (or `--fit`, `--tier`, `--site`, one region only), wherever both windows fit inside the passes, in place of §7's 200 random dates. The test is `mw repair run`'s, with each landfill left out of its own controls, and dates near a real dated check at the same landfill are not used. The share is judged only when at least 35 judged dates have windows that do not overlap (`repair.placebo.min_independent_units`); otherwise the report reads "too few passes to judge" and the command exits 2. The public report gives overall counts only; the table with one row per date stays in `data/processed/validation/placebo/`. First run (2026-12-05, five pilots): not judged, too few passes.
+
 ---
 
 ## 9. Impact accounting (`impact.py`)

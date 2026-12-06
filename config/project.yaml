@@ -80,6 +80,20 @@ repair:
     exact: 0
     week: 7
     month: 31
+  # Gate 5 on the real pass schedules (`mw validate placebo`, ADR 0039)
+  placebo:
+    # One fake check date on the first of each month at each chosen site. Fixed, so the count
+    # of qualifying dates cannot be raised by packing the dates closer together.
+    step_months: 1
+    # The share is judged only with at least this many judged fake dates whose windows do not
+    # overlap. 35 is the fewest for which a run with no false calls at all has a 95% Wilson
+    # upper bound under the 10% pass mark; below it even a perfect run could not show the
+    # rate is under the mark. Dates at one site a month apart share 11 of 12 window months,
+    # so they are not counted as separate evidence.
+    min_independent_units: 35
+    max_false_call_share: 0.10
+    # About 13 s per fit on the five pilots; a seeded draw picks this many when more qualify
+    max_fits: 200
 
 # Dated checks (ADR 0010) and how their results are labelled for the website (ADR 0009).
 checks:

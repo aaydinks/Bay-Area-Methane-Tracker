@@ -277,7 +277,35 @@ def site_covariates(
     return features.design(table[table["site_id"].isin(sites)], cfg.covariates.names)
 
 
-def _fit_sites(project: ProjectConfig, run_id: str, other_choice: bool) -> list[str]:
+def real_settings(
+    project: ProjectConfig,
+    cfg: ModelConfig,
+    instruments: InstrumentsConfig,
+    used: Sequence[str],
+    covariates: features.Covariates | None,
+    allow_unconfirmed: bool,
+) -> Settings:
+    """``Settings`` from the real instrument settings of the instruments in ``used``."""
+    from methanewatch.model.run import ConfigNotReadyError
+
+    inst = {k: instruments.instruments[k] for k in used}
+    unset = [k for k, v in inst.items() if not v.pod.is_set or v.meas_sigma_log.value is None]
+    if unset:
+        raise ConfigNotReadyError(f"instrument settings missing for: {unset}")
+    return Settings(
+        grid=LogRateGrid.build(cfg.grid.q_min_kg_hr, cfg.grid.q_max_kg_hr, cfg.grid.n_points),
+        curves={k: v.pod for k, v in inst.items()},
+        release={k: v.release_prob.value for k, v in inst.items()},
+        meas_sigma_log={k: v.meas_sigma_log.value for k, v in inst.items()},
+        cfg=cfg,
+        windows=project.repair,
+        sampler=cfg.sampler,
+        allow_unconfirmed=allow_unconfirmed,
+        covariates=covariates,
+    )
+
+
+def fit_sites(project: ProjectConfig, run_id: str, other_choice: bool) -> list[str]:
     """The sites the model run ``run_id`` recorded in its manifest."""
     import json
 
@@ -335,7 +363,7 @@ def run_real(
     if cfg.grid.q_min_kg_hr is None:
         raise ConfigNotReadyError("set model.grid.q_min_kg_hr (the emission floor) first")
     if fit_run_id:
-        sites = _fit_sites(project, fit_run_id, bool(tuple(sites) or tuple(tiers)))
+        sites = fit_sites(project, fit_run_id, bool(tuple(sites) or tuple(tiers)))
     chosen = select_sites(interim, det, sites, tiers)
     if chosen.explicit:
         # The checked sites keep their own passes; only the controls are limited
@@ -345,21 +373,7 @@ def run_real(
     det = sel.detections
     used = sel.used
     cov = site_covariates(project, cfg, sorted(det["site_id"].unique()))
-    inst = {k: instruments.instruments[k] for k in used}
-    unset = [k for k, v in inst.items() if not v.pod.is_set or v.meas_sigma_log.value is None]
-    if unset:
-        raise ConfigNotReadyError(f"instrument settings missing for: {unset}")
-    settings = Settings(
-        grid=LogRateGrid.build(cfg.grid.q_min_kg_hr, cfg.grid.q_max_kg_hr, cfg.grid.n_points),
-        curves={k: v.pod for k, v in inst.items()},
-        release={k: v.release_prob.value for k, v in inst.items()},
-        meas_sigma_log={k: v.meas_sigma_log.value for k, v in inst.items()},
-        cfg=cfg,
-        windows=project.repair,
-        sampler=cfg.sampler,
-        allow_unconfirmed=allow_unconfirmed,
-        covariates=cov,
-    )
+    settings = real_settings(project, cfg, instruments, used, cov, allow_unconfirmed)
     run_id = new_id("repairs")
     # Controls come from the chosen sites that still have passes after the instrument selection
     controls = sorted(set(chosen.site_ids) & set(det["site_id"])) if chosen.explicit else None

@@ -62,7 +62,7 @@ docs/               plan, decision records, technical note, briefing
 | Sentinel-2 | `mw s2 search …`, `mw s2 site-clear` | `mw validate gate2` |
 | Persistence model | `mw model fit` | `mw validate synthetic` (85–95% coverage), `mw validate holdout` (checks the official fit; `--run-id` for another), `mw validate operator --run-id <fit>` |
 | Dashboard preview | `mw model demo`, then `mw report build --run-id demo-…` | — (SYNTHETIC, labelled) |
-| Repair verification | `mw repair propose` (proposals to check by hand), `mw repair count …` | `mw validate placebo` (false-positive rate ≤ 10%) |
+| Repair verification | `mw repair propose` (proposals to check by hand), `mw repair count …` | `mw validate placebo` (Gate 5 on the real passes: false calls at fake dates ≤ 10%, judged only with enough passes; ADR 0039), `mw validate repair-synthetic` (dry run) |
 | Report | `mw report build --run-id …` | every page passes the wording check |
 
 Unbuilt steps exit with code 2 and say which week of the plan they belong to.

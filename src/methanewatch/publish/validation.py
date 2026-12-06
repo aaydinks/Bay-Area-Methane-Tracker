@@ -273,6 +273,57 @@ def _cloud_recent_rows(md: Path, run_id: str, created: str | None) -> list[dict]
     ]
 
 
+GATE5_METRICS = (
+    "n_sites",
+    "n_tried",
+    "n_qualified",
+    "n_failed_diagnostics",
+    "n_judged",
+    "n_called",
+    "n_independent",
+    "min_independent_units",
+    "max_false_call_share",
+    "call_probability",
+)
+
+
+def _gate5_row(run_id: str, manifest: dict, created: str | None) -> dict:
+    """Gate 5 on the real pass schedules (ADR 0039), from the report's run manifest.
+
+    Only overall figures, as in the report. The database's result column takes pass, fail or
+    dry-run; "too few passes to judge" is shown as dry-run, with a note that says so.
+    """
+    g = manifest["gate5"]
+    metrics = {k: g[k] for k in GATE5_METRICS}
+    metrics["false_call_share"] = g["share_called"]
+    metrics["wilson"] = [round(g["wilson_lo"], 3), round(g["wilson_hi"], 3)]
+    metrics["instruments"] = [_INSTRUMENT_LABEL.get(k, k) for k in manifest.get("instruments", [])]
+    status = "dry-run" if not g["judged"] else "pass" if g["passed"] else "fail"
+    note = "Gate 5 on the real pass schedules: fake check dates at the landfills of " + (
+        f"model run {manifest['sites_from_fit']}."
+        if manifest.get("sites_from_fit")
+        else "the chosen sites."
+    )
+    if not g["judged"]:
+        note = (
+            "Not judged: too few passes. "
+            f"{g['n_independent']} judged fake dates with windows that do not overlap, "
+            f"{g['min_independent_units']} needed. " + note
+        )
+    if manifest.get("provisional"):
+        note += " Provisional: detection curves not yet confirmed."
+    return {
+        "report_id": run_id,
+        "gate": "placebo",
+        "run_id": run_id,
+        "result": status,
+        "metrics": metrics,
+        "superseded": False,
+        "note": note,
+        "created_at": created,
+    }
+
+
 def validation_rows(reports_root: Path) -> list[dict]:
     """One row per method check (two for a repair dry run: placebo and power; two for the
     Sentinel-2 cloud model: one per pre-registered claim)."""
@@ -288,6 +339,9 @@ def validation_rows(reports_root: Path) -> list[dict]:
             continue
         if folder == "s2-cloud-recent":
             rows.extend(_cloud_recent_rows(md, run_id, created))
+            continue
+        if folder == "placebo":
+            rows.append(_gate5_row(run_id, manifest, created))
             continue
         if folder == "repair-synthetic":
             superseded = "Call rule:" not in text
