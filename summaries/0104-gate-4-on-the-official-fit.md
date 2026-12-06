@@ -1,6 +1,6 @@
 # PR #104: The hold-out and operator checks, run on the official fit
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/104)
+**Status:** merged 2026-12-05 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/104)
 
 ## In one sentence
 
