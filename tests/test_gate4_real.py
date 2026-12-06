@@ -185,6 +185,12 @@ def test_the_public_operator_report_leaves_the_models_figures_out(tmp_path):
     assert "- **site-a 2024:** Most passes fell in one spring." in text
     (rows,) = (tmp_path / "processed" / "validation" / "operator").glob("*.csv")
     assert list(pd.read_csv(rows)["E_t_yr_med"]) == [9876.5, 120.0]
+    (row,) = validation_rows(tmp_path / "reports")
+    assert row["gate"] == "operator" and row["result"] == "pass"
+    assert row["metrics"] == {"years_compared": 2, "outside_range": 1, "unexplained": 0}
+    assert row["note"].startswith(
+        f"Comparison with the methane operators reported to EPA, for model run {RUN}. "
+    )
 
 
 def test_an_operator_gap_with_no_written_explanation_fails_the_check(tmp_path):
