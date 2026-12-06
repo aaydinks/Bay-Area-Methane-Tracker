@@ -91,6 +91,8 @@ const DATA_TERMS = [
   { source: 'carb-calsmp', display_name: "CARB satellite methane programme, plume notices and operators' answers", raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: 'https://ww2.arb.ca.gov/privacy-conditions-use', credit_line: 'California Air Resources Board, California Satellite Methane Project dashboard; detections by Carbon Mapper' },
   { source: 'baaqmd', display_name: 'Bay Area Air District public records', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-10-30', terms_url: null, credit_line: 'Bay Area Air Quality Management District public records' },
   { source: 'census', display_name: 'US Census Bureau ACS and TIGER', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-10-30', terms_url: null, credit_line: 'US Census Bureau, American Community Survey 5-year estimates' },
+  { source: 'census-boundaries', display_name: 'US Census Bureau 2025 cartographic boundaries (county lines on the map)', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-12-05', terms_url: 'https://www2.census.gov/geo/pdfs/maps-data/data/tiger/tgrshp2026/TGRSHP2026_TechDoc_Ch1.pdf', credit_line: 'US Census Bureau, 2025 Cartographic Boundary Files' },
+  { source: 'carb-air-districts', display_name: 'CARB air district boundaries, as of March 2004 (air district lines on the map)', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-05', terms_url: 'https://gis.carb.arb.ca.gov/hosting/rest/services/California_Air_Resources_Board_Air_Districts_MIL1/MapServer/info/metadata', credit_line: 'California Air Resources Board, air district boundaries as of March 2004 (originally developed by Teale Data Center GIS Lab)' },
   { source: 'calrecycle', display_name: 'CalRecycle SWIS', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-10-30', terms_url: null, credit_line: 'CalRecycle Solid Waste Information System (SWIS)' },
 ];
 
@@ -182,6 +184,14 @@ const neighbours = PUBS.map((pub) => ({
   publish_id: pub.publish_id, neighbour_id: 'fx-compost-1', name: 'Sample compost facility (fixture)', kind: 'compost',
   nearest_site_id: 'newby-island', distance_m: 1800, source: 'fixture', geojson: { type: 'Point', coordinates: [-121.925, 37.465] },
 }));
+
+// Made-up county and air district lines (ADR 0040): two rectangles, not real outlines. Their
+// source and date read as `mw publish boundaries` writes them, so the map's key can be checked.
+const rect = (w, s, e, n) => ({ type: 'MultiPolygon', coordinates: [[[[w, s], [e, s], [e, n], [w, n], [w, s]]]] });
+const BOUNDARIES = [
+  { boundary_id: 'county-fixture', kind: 'county', name: 'Sample County (fixture)', source: 'US Census Bureau, 2025 Cartographic Boundary Files', as_of: null, geojson: rect(-122.2, 37.2, -121.6, 37.6) },
+  { boundary_id: 'air-district-fixture', kind: 'air-district', name: 'Sample air district (fixture)', source: 'California Air Resources Board, air district boundaries as of March 2004 (originally developed by Teale Data Center GIS Lab)', as_of: '2004-03-01', geojson: rect(-122.9, 37.1, -121.4, 38.4) },
+];
 
 const gen1 = passesAndPlumes(PUBS[0], '2026-08');
 seed = 20261030;
@@ -1502,7 +1512,7 @@ const snapshot = {
   publications: PUBS,
   runs: RUNS,
   data_terms: DATA_TERMS,
-  boundaries: [],
+  boundaries: BOUNDARIES,
   sites,
   neighbours,
   passes: [...gen1.passes, ...gen2.passes, ...gen3.passes],

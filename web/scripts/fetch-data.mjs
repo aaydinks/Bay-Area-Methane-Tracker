@@ -384,7 +384,7 @@ await writeFile(
   path.join(publicDir, 'boundaries.geojson'),
   JSON.stringify(featureCollection(
     raw.boundaries.filter((b) => b.geojson).map((b) => ({
-      type: 'Feature', geometry: b.geojson, properties: { boundary_id: b.boundary_id, kind: b.kind, name: b.name, as_of: b.as_of },
+      type: 'Feature', geometry: b.geojson, properties: { boundary_id: b.boundary_id, kind: b.kind, name: b.name, as_of: b.as_of, source: b.source },
     })),
   )),
 );
