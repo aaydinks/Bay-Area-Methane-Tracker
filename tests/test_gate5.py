@@ -191,7 +191,7 @@ def test_run_real_writes_overall_figures_only_and_a_private_table(tmp_path):
     assert "**Result: NOT JUDGED (too few passes to judge)**" in text
     assert "false call of the test" in text
     # No per-date or per-landfill figures in the public report
-    for word in ("n_before", "n_after", "effect_med", "p_decrease", "plume_tables"):
+    for word in ("n_before", "n_after", "effect_med", "p_decrease", "plume_tables", "not_selected"):
         assert word not in text
     private = tmp_path / "processed" / "placebo" / f"{md.stem}.parquet"
     table = pd.read_parquet(private)

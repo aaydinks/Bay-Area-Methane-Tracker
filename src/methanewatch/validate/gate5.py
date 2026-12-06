@@ -444,20 +444,21 @@ def run_real(
         "selection_text": selection_text,
         "sites_from_fit": fit_run_id,
         "sites": chosen_sites,
-        **chosen.manifest(),
+        "site_selection": chosen.manifest()["site_selection"],
         "instruments": sel.used,
         "instruments_left_out": sel.left_out,
         "included_unsearched": sel.included_unsearched,
         "covariates": cov.manifest() if cov is not None else None,
         "n_real_checks": len(checks),
         "windows": windows.model_dump(),
-        "step_months": windows.placebo.step_months,
         "max_fits": cap,
         "seed": cfg.sampler.seed,
         "provisional": bool(unconfirmed),
         "unconfirmed_pod": unconfirmed,
     }
+    # Kept out of the public report: the sites left out by name, and the plume table sizes
+    private = {**sel.manifest(), "sites_not_selected": chosen.not_selected}
     processed = project.resolve(project.paths.processed)
-    path = write(res, table, run_id, context, sel.manifest(), out_root, processed)
+    path = write(res, table, run_id, context, private, out_root, processed)
     print(f"wrote {path}")
     return res
