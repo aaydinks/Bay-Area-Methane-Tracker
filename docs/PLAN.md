@@ -432,12 +432,14 @@ All tests live under `mw validate <name>`. Each writes `reports/validation/<name
 - For each site, split usable overpasses 80/20, stratified by instrument, over 5 random folds.
 - Fit on 80%. Draw the posterior-predictive number of detections in the held-out 20%.
 - **Pass:** the observed held-out count falls inside the 90% predictive interval for ≥ 80% of site-folds (a proposed threshold). Also show a calibration plot of predicted versus observed detection frequency.
+- **On real passes the check is of one model run** (ADR 0038): it splits and refits the passes that run was fitted to, so the sites and instruments are the run's own. `mw validate holdout` checks the official fit unless `--run-id` names another. A run fitted with site covariates cannot be checked this way yet.
 
 ### 8.4 Operator comparison (`validate operator`): part of Gate 4
 
 - For each site-year, compare the model's E_s interval with GHGRP-reported CH4. Classify each as `model above`, `model below`, or `consistent`.
 - Output a table and a forest plot. Each gap gets a free-text "possible explanations" column: floor definition, daytime bias, reporting method, neighbors.
 - **Gate:** all gaps documented. This is a documentation gate, not a numeric one.
+- **What is committed** (ADR 0038): the public report gives each compared year, the operator's figure, where the model's range sits against it and the written explanation from `data/registry/operator_gap_notes.csv`. The model's own figures stay in `data/processed/validation/`, which is not committed. The same holds for the hold-out check's row per landfill and fold.
 
 ### 8.5 Placebo repairs (`validate placebo`): Gate 5
 
