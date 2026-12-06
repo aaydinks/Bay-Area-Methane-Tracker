@@ -58,7 +58,7 @@ so it holds overall figures only: dates tried, near a real check, meeting the wi
 qualifying, fitted, failing sampler checks, judged, called (drop and rise), and judged with
 separate windows; the share and interval; instruments used and left out; the landfill choice. No
 landfill's own count, effect or interval. The table with one row per fake date goes to
-`data/processed/placebo/<run_id>.parquet`, with the full run manifest beside it. PLAN section 7
+`data/processed/validation/placebo/<run_id>.parquet`, with the full run manifest beside it. PLAN section 7
 also asks for the rate per landfill and a bootstrap over landfills. The first is a figure for one
 landfill and stays in the private table. The second says little with the few landfills that have
 judged dates today, so it waits until the gate can be judged.

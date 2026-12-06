@@ -193,10 +193,12 @@ def test_run_real_writes_overall_figures_only_and_a_private_table(tmp_path):
     # No per-date or per-landfill figures in the public report
     for word in ("n_before", "n_after", "effect_med", "p_decrease", "plume_tables", "not_selected"):
         assert word not in text
-    private = tmp_path / "processed" / "placebo" / f"{md.stem}.parquet"
+    private = tmp_path / "processed" / "validation" / "placebo" / f"{md.stem}.parquet"
     table = pd.read_parquet(private)
     assert {"site_id", "fake_date", "n_before", "call"} <= set(table.columns)
-    manifest = json.loads((tmp_path / "processed" / "placebo" / f"{md.stem}.json").read_text())
+    manifest = json.loads(
+        (tmp_path / "processed" / "validation" / "placebo" / f"{md.stem}.json").read_text()
+    )
     assert manifest["sites_from_fit"] == "fit-x" and "plume_tables" in manifest
 
     # The website row reads the manifest; "not judged" is shown as dry-run with a note

@@ -13,7 +13,7 @@ not overlap were judged (``repair.placebo.min_independent_units``); otherwise th
 "too few passes to judge", never a pass.
 
 The committed report holds overall figures only. The table with one row per fake date goes to
-``data/processed/placebo/``, which is not published (ADR 0017).
+``data/processed/validation/placebo/``, which is not committed or published (ADR 0017, ADR 0038).
 """
 
 from __future__ import annotations
@@ -327,7 +327,7 @@ def report_lines(res: Gate5Result, run_id: str, context: dict) -> list[str]:
         "overlap",
         "",
         "The table with one row per fake date is not published. It is written to "
-        f"`data/processed/placebo/{run_id}.parquet`.",
+        f"`data/processed/validation/placebo/{run_id}.parquet`.",
     ]
     if context.get("provisional"):
         lines += [
@@ -349,10 +349,10 @@ def write(
     processed: Path,
 ) -> Path:
     """The public report under ``out_root/placebo``; the per-date table and the full run
-    manifest under ``processed/placebo``."""
+    manifest under ``processed/validation/placebo``."""
     from methanewatch.provenance import run_manifest
 
-    private = processed / "placebo"
+    private = processed / "validation" / "placebo"
     private.mkdir(parents=True, exist_ok=True)
     table.to_parquet(private / f"{run_id}.parquet")
     public = run_manifest(run_id, extra={"kind": "real", "gate5": asdict(res), **context})
