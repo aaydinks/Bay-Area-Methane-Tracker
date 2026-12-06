@@ -60,12 +60,26 @@ class OperatorResult:
     undocumented: list[str] = field(default_factory=list)
 
 
+def explanations(table: pd.DataFrame, notes: pd.DataFrame | None) -> dict[tuple[str, int], str]:
+    """The written explanation for each gap in ``table`` that has one, in the table's order."""
+    if notes is None or not len(notes):
+        return {}
+    text = {
+        (r.site_id, int(r.year)): str(r.explanation).strip()
+        for r in notes.itertuples()
+        if isinstance(r.explanation, str) and r.explanation.strip()
+    }
+    gaps = table[table["direction"] != "consistent"]
+    return {
+        (r.site_id, int(r.year)): text[(r.site_id, int(r.year))]
+        for r in gaps.itertuples()
+        if (r.site_id, int(r.year)) in text
+    }
+
+
 def evaluate(table: pd.DataFrame, notes: pd.DataFrame | None) -> OperatorResult:
     gaps = table[table["direction"] != "consistent"]
-    documented = set()
-    if notes is not None and len(notes):
-        filled = notes[notes["explanation"].fillna("").str.strip() != ""]
-        documented = {(r.site_id, int(r.year)) for r in filled.itertuples()}
+    documented = set(explanations(table, notes))
     missing = [
         f"{r.site_id} {r.year}"
         for r in gaps.itertuples()

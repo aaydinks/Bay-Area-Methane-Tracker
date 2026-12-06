@@ -75,6 +75,8 @@ def _real_holdout_note(manifest: dict) -> str:
         return ", ".join(_INSTRUMENT_LABEL.get(k, k) for k in sorted(keys))
 
     note = "Hold-out prediction on real detections."
+    if manifest.get("model_run"):
+        note += f" It refits the passes of model run {manifest['model_run']}."
     left = manifest.get("instruments_left_out") or {}
     if left:
         note += f" Left out because no plume search has run on their passes: {names(left)}."

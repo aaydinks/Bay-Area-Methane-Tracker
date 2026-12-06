@@ -6,6 +6,10 @@
 - Matched pairs: Sentinel-2 against the reference instruments.
 
 Every report goes to ``reports/validation/<name>/<run_id>.md`` with a run manifest.
+
+Everything under ``reports/validation`` is public. A check on real passes therefore writes
+only overall figures there. Its table with a row per landfill goes under
+``processed/validation/<name>/``, which is not committed (ADR 0038).
 """
 
 from __future__ import annotations
@@ -47,9 +51,12 @@ def _holdout_report(
     out_root: Path,
     run_id: str,
     extra: dict,
+    rows_dir: Path | None = None,
 ) -> Path:
-    (out_root / "holdout").mkdir(parents=True, exist_ok=True)
-    results.to_csv(out_root / "holdout" / f"{run_id}.csv", index=False)
+    """``rows_dir`` is where the row per site and fold is written; by default beside the report."""
+    rows_dir = rows_dir or out_root / "holdout"
+    rows_dir.mkdir(parents=True, exist_ok=True)
+    results.to_csv(rows_dir / f"{run_id}.csv", index=False)
     calib = (
         results.assign(
             bin=pd.cut(
@@ -119,32 +126,70 @@ def holdout_synthetic(out_root: Path, n_folds: int = 5, seed: int = 21) -> holdo
     return res
 
 
+def _fit_passes(project: ProjectConfig, run_id: str) -> tuple[pd.DataFrame, dict]:
+    """The passes a model run was fitted to, and its run manifest."""
+    runs = project.resolve(project.paths.processed) / "runs"
+    manifest_path, det_path = runs / f"{run_id}.json", runs / f"{run_id}-detections.parquet"
+    if not manifest_path.exists() or not det_path.exists():
+        raise FileNotFoundError(f"missing {manifest_path} or {det_path}; no such model run here")
+    return pd.read_parquet(det_path), json.loads(manifest_path.read_text())
+
+
 def holdout_real(
     project: ProjectConfig,
     out_root: Path,
     n_folds: int = 5,
     *,
+    run_id: str | None = None,
     allow_unconfirmed: bool = False,
     include_unsearched: Iterable[str] = (),
 ) -> holdout.HoldoutResult:
     """Hold-out prediction on real detections.
 
-    Like ``mw model fit``, it leaves out instruments whose plume search has not run, unless
-    named in ``include_unsearched``, and the report says so (ADR 0016).
+    With ``run_id`` it checks that model run: it refits the passes the run was fitted to, so
+    the sites and instruments are the run's own (ADR 0038). Without one it takes
+    ``interim/detections.parquet`` and, like ``mw model fit``, leaves out instruments whose
+    plume search has not run, unless named in ``include_unsearched`` (ADR 0016). That path
+    stops when the registry holds sites of several tiers, because it has no way to choose.
     """
-    from methanewatch.model.run import ConfigNotReadyError, select_searched
+    from methanewatch.model.run import ConfigNotReadyError, select_searched, select_sites
 
     cfg, instruments = load_model(), load_instruments()
-    interim = project.resolve(project.paths.interim)
-    path = interim / "detections.parquet"
-    if not path.exists():
-        raise FileNotFoundError(f"missing {path}; run `mw coverage build` first")
-    det = pd.read_parquet(path)
     if cfg.grid.q_min_kg_hr is None:
         raise ConfigNotReadyError("set model.grid.q_min_kg_hr (the emission floor) first")
-    sel = select_searched(interim, det, instruments, include_unsearched)
-    det = sel.detections
-    inst = {k: instruments.instruments[k] for k in sel.used}
+    if run_id is not None:
+        if tuple(include_unsearched):
+            raise ConfigNotReadyError(
+                "a hold-out check of a model run uses that run's instruments; "
+                "drop --include-unsearched or drop --run-id"
+            )
+        det, fit = _fit_passes(project, run_id)
+        if fit.get("covariates"):
+            raise ConfigNotReadyError(
+                f"{run_id} was fitted with site covariates; the hold-out check cannot refit "
+                "those yet"
+            )
+        used = sorted(det["instrument"].unique())
+        selection = {
+            "model_run": run_id,
+            "sites": sorted(det["site_id"].unique()),
+            "site_selection": fit.get("site_selection"),
+            "instruments_left_out": fit.get("instruments_left_out") or {},
+            "included_unsearched": fit.get("included_unsearched") or [],
+        }
+        left_out = selection["instruments_left_out"]
+        kept = selection["included_unsearched"]
+    else:
+        interim = project.resolve(project.paths.interim)
+        path = interim / "detections.parquet"
+        if not path.exists():
+            raise FileNotFoundError(f"missing {path}; run `mw coverage build` first")
+        chosen = select_sites(interim, pd.read_parquet(path))
+        sel = select_searched(interim, chosen.detections, instruments, include_unsearched)
+        det, used = sel.detections, sel.used
+        selection = sel.manifest()
+        left_out, kept = sel.left_out, sel.included_unsearched
+    inst = {k: instruments.instruments[k] for k in used}
     results = holdout.run(
         det,
         grid=LogRateGrid.build(cfg.grid.q_min_kg_hr, cfg.grid.q_max_kg_hr, cfg.grid.n_points),
@@ -158,33 +203,49 @@ def holdout_real(
         allow_unconfirmed=allow_unconfirmed,
     )
     res = holdout.evaluate(results)
-    run_id = new_id("holdout")
+    report_id = new_id("holdout")
     note = "Real detections." + (
         " Unconfirmed detection curves: PROVISIONAL." if allow_unconfirmed else ""
     )
-    if sel.left_out:
+    if run_id is not None:
+        note += (
+            f" The passes are those model run {run_id} was fitted to: "
+            f"{len(det)} usable passes at {det['site_id'].nunique()} landfills."
+        )
+    if left_out:
         note += (
             " Left out because no plume search has run on their passes: "
-            + ", ".join(f"{k} ({v['n_passes']} usable passes)" for k, v in sel.left_out.items())
+            + ", ".join(f"{k} ({v['n_passes']} usable passes)" for k, v in left_out.items())
             + "."
         )
-    if sel.included_unsearched:
+    if kept:
         note += (
             " Kept on purpose although no plume search has run on their passes: "
-            + ", ".join(sel.included_unsearched)
+            + ", ".join(kept)
             + "."
         )
+    rows_dir = project.resolve(project.paths.processed) / "validation" / "holdout"
+    note += (
+        " The row for each landfill and fold is not part of this report; it is written to "
+        f"`{project.paths.processed}/validation/holdout/{report_id}.csv`, which is not committed."
+    )
     path = _holdout_report(
         results,
         res,
         "Hold-out prediction",
         note,
         out_root,
-        run_id,
-        {"kind": "real", "instruments": sel.used, **sel.manifest()},
+        report_id,
+        {"kind": "real", "instruments": used, **selection},
+        rows_dir=rows_dir,
     )
     print(f"wrote {path}")
     return res
+
+
+# What the public report shows for each compared year: the operator's own figure and how the
+# model's range sits against it. The model's figures stay out (ADR 0038).
+_OPERATOR_PUBLIC = ["site_id", "year", "reported_ch4_t", "direction", "status"]
 
 
 def operator_report(project: ProjectConfig, out_root: Path, run_id: str) -> operator.OperatorResult:
@@ -201,8 +262,11 @@ def operator_report(project: ProjectConfig, out_root: Path, run_id: str) -> oper
     res = operator.evaluate(table, notes)
 
     report_id = new_id("operator")
-    (out_root / "operator").mkdir(parents=True, exist_ok=True)
-    table.to_csv(out_root / "operator" / f"{report_id}.csv", index=False)
+    rows_dir = processed / "validation" / "operator"
+    rows_dir.mkdir(parents=True, exist_ok=True)
+    table.to_csv(rows_dir / f"{report_id}.csv", index=False)
+    shown = table[_OPERATOR_PUBLIC].rename(columns={"direction": "model range"})
+    explained = operator.explanations(table, notes)
     lines = [
         f"# Operator comparison ({report_id}, model run {run_id})",
         "",
@@ -215,10 +279,18 @@ def operator_report(project: ProjectConfig, out_root: Path, run_id: str) -> oper
         "Standing caveats for every row:",
         *[f"- {c}" for c in operator.STANDING_CAVEATS],
         "",
-        table.to_markdown(index=False, floatfmt=".3g")
+        "A gap is a question to explain. It is not proof that either figure is wrong.",
+        "",
+        shown.to_markdown(index=False, floatfmt=".3g")
         if len(table)
         else "_No overlapping site-years._",
+        "",
+        "The model's own figures are not part of this report. The full table is written to "
+        f"`{project.paths.processed}/validation/operator/{report_id}.csv`, which is not committed.",
     ]
+    if explained:
+        lines += ["", "## Written explanations", ""]
+        lines += [f"- **{site} {year}:** {text}" for (site, year), text in explained.items()]
     path = _write(
         out_root, "operator", report_id, lines, {"model_run": run_id, "operator": asdict(res)}
     )
