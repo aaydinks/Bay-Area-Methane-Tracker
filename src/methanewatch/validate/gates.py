@@ -109,16 +109,23 @@ def holdout(
     synthetic: bool = False,
     allow_unconfirmed: bool = False,
     include_unsearched: tuple[str, ...] = (),
+    run_id: str | None = None,
 ) -> bool:
+    """On real passes this checks a model run: the named one, else the official fit in
+    ``config/project.yaml``. ``include_unsearched`` with no run named keeps the older path,
+    which builds its own selection from ``interim/detections.parquet``."""
     from methanewatch.validate import gate4
 
     project, out_root = _out_root()
     if synthetic:
         return gate4.holdout_synthetic(out_root, n_folds).passed
+    if run_id is None and not include_unsearched:
+        run_id = project.publish.official_model_run
     return gate4.holdout_real(
         project,
         out_root,
         n_folds,
+        run_id=run_id,
         allow_unconfirmed=allow_unconfirmed,
         include_unsearched=include_unsearched,
     ).passed

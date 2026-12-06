@@ -75,6 +75,8 @@ def _real_holdout_note(manifest: dict) -> str:
         return ", ".join(_INSTRUMENT_LABEL.get(k, k) for k in sorted(keys))
 
     note = "Hold-out prediction on real detections."
+    if manifest.get("model_run"):
+        note += f" It refits the passes of model run {manifest['model_run']}."
     left = manifest.get("instruments_left_out") or {}
     if left:
         note += f" Left out because no plume search has run on their passes: {names(left)}."
@@ -82,6 +84,24 @@ def _real_holdout_note(manifest: dict) -> str:
     if kept:
         note += f" Kept on purpose although no plume search has run on them: {names(kept)}."
     return note
+
+
+def _operator(manifest: dict) -> tuple[dict, str]:
+    """Counts and a plain note for one comparison with operator-reported methane."""
+    res = manifest.get("operator") or {}
+    metrics = {
+        "years_compared": res.get("n_compared"),
+        "outside_range": res.get("n_gaps"),
+        "unexplained": len(res.get("undocumented") or []),
+    }
+    note = "Comparison with the methane operators reported to EPA"
+    if manifest.get("model_run"):
+        note += f", for model run {manifest['model_run']}"
+    note += (
+        ". A year outside the model's 90% range is a question to explain, not proof that "
+        "either figure is wrong; the check asks that each has a written explanation."
+    )
+    return metrics, note
 
 
 def _placebo(text: str) -> dict:
@@ -369,6 +389,8 @@ def validation_rows(reports_root: Path) -> list[dict]:
                 if manifest.get("kind") == "real"
                 else "Dry run on simulated data, not Gate 4."
             )
+        elif gate == "operator":
+            metrics, note = _operator(manifest)
         else:
             note = text.splitlines()[0].lstrip("# ").strip()
         rows.append(
