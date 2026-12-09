@@ -985,6 +985,33 @@ def validate_holdout(
     _gate(passed)
 
 
+@validate_app.command("sensitivity")
+def validate_sensitivity(
+    run_id: Annotated[
+        str | None,
+        typer.Option(
+            help="Model run to check: its own passes are refitted. Default: the official "
+            "fit in config/project.yaml."
+        ),
+    ] = None,
+    allow_unconfirmed: Annotated[bool, typer.Option()] = False,
+) -> None:
+    """Refit a model run with each detection limit halved and doubled, then with fewer
+    plumes released, and report how far the estimates move (no threshold).
+
+    Five fits of the run's own passes (decision record 0041). The public report gives
+    overall figures only; the table for each landfill stays in data/processed.
+    """
+    from methanewatch.model.run import ConfigNotReadyError
+    from methanewatch.validate import gates
+
+    try:
+        _gate(_run_or_exit(gates.sensitivity, run_id, allow_unconfirmed=allow_unconfirmed))
+    except ConfigNotReadyError as exc:
+        typer.secho(str(exc), fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=1) from exc
+
+
 @validate_app.command("repair-synthetic")
 def validate_repair_synthetic(
     worlds: Annotated[int, typer.Option(help="Independent simulated worlds.")] = 40,

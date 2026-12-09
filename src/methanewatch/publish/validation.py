@@ -104,6 +104,32 @@ def _operator(manifest: dict) -> tuple[dict, str]:
     return metrics, note
 
 
+def _sensitivity(manifest: dict) -> tuple[dict, str]:
+    """Overall figures and a plain note for the sensitivity runs of one model run (ADR 0041)."""
+    res = manifest.get("sensitivity") or {}
+    largest = res.get("largest_change")
+    metrics = {
+        "scenarios": res.get("n_usable"),
+        "same_order": res.get("order_held"),
+        "largest_change_factor": None if largest is None else round(largest, 2),
+    }
+    note = "Report only, no pass mark. The passes"
+    if manifest.get("model_run"):
+        note += f" of model run {manifest['model_run']}"
+    note += (
+        " are refitted with each detection limit halved and doubled, then with 85% and 70% of "
+        "real plumes released. It counts the scenarios in which the order of the landfills by "
+        "annual total stays the same, and gives the largest factor by which any landfill's "
+        "middle estimate moves."
+    )
+    failed = (res.get("n_scenarios") or 0) - (res.get("n_usable") or 0)
+    if failed:
+        note += f" {failed} scenario(s) failed the sampler checks and are not counted."
+    if manifest.get("provisional"):
+        note += " Provisional: detection curves not yet confirmed."
+    return metrics, note
+
+
 def _placebo(text: str) -> dict:
     out = {}
     m = re.search(r"False-positive rate \(drop or rise\): \*\*([0-9.]+)\*\*", text)
@@ -391,6 +417,8 @@ def validation_rows(reports_root: Path) -> list[dict]:
             )
         elif gate == "operator":
             metrics, note = _operator(manifest)
+        elif gate == "sensitivity":
+            metrics, note = _sensitivity(manifest)
         else:
             note = text.splitlines()[0].lstrip("# ").strip()
         rows.append(

@@ -373,6 +373,8 @@ Sampler: 4 chains × 1000 draws after 1000 tuning steps, `target_accept=0.95` (0
 | Neighbor contamination | Only `inside`/`buffer` plumes. Count `ambiguous` per site on the dashboard |
 | Passes nobody searched counted as "saw nothing" | An instrument enters a real fit only once a plume table from one of its sources exists (ADR 0016); the run manifest and site pages name any instrument left out |
 
+The POD and release-probability checks are `mw validate sensitivity` (ADR 0041): the passes of a named model run, the official fit by default, are refitted with every instrument's q50 × {0.5, 2} and release probability {0.85, 0.7}, one input at a time, and compared with a refit as configured. No pass mark. The public report gives overall figures only: whether the order of the landfills holds and how far the medians move. First run (2026-12-08, five pilots): order unchanged in all four scenarios, and no median annual total moved by more than a factor of 1.81.
+
 ### 6.6 "Insufficient data" rule (config)
 
 A site is reported as `insufficient_data` instead of a number when any of these holds:
