@@ -1,6 +1,6 @@
 # PR #108: The hold-out and sensitivity checks, run on the 52-landfill screening fit
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/108)
+**Status:** merged 2026-12-08 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/108)
 
 ## In one sentence
 
