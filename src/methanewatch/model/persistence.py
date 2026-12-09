@@ -26,6 +26,7 @@ import xarray as xr
 from methanewatch.config import ModelConfig, PodCurve, Priors, Sampler
 from methanewatch.features import Covariates
 from methanewatch.impact import HOURS_PER_YEAR, KG_PER_T
+from methanewatch.model import numerics
 from methanewatch.model.grid import LogRateGrid
 from methanewatch.model.pod import pod_matrix
 
@@ -182,7 +183,12 @@ def build_model(
 
 
 def fit(model: pm.Model, sampler: Sampler, *, seed: int | None = None, quiet: bool = True):
-    """Sample with NUTS (nutpie when installed). Returns an xarray DataTree."""
+    """Sample with NUTS (nutpie when installed). Returns an xarray DataTree.
+
+    The model code is compiled with exact arithmetic, so the same model, data and seed give
+    the same draws whatever the state of the compile cache (``model.numerics``).
+    """
+    numerics.exact_arithmetic()
     with model:
         return pm.sample(
             draws=sampler.draws,

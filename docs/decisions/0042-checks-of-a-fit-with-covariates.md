@@ -73,4 +73,6 @@ landfills.
   gave slightly different draws. The cause is not confirmed (check: the order of sums in
   threaded linear algebra). The differences are the size of sampling noise, but a fit near the
   limit of a sampler check can fall on either side of it.
+- **Later:** the cause was found and fixed in decision record 0043. It was the state of the
+  compile cache, not machine load.
 - A fit whose site table has since changed cannot be checked until it is refitted.
