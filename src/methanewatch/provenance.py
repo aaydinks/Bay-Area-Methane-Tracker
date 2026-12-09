@@ -110,11 +110,15 @@ def config_hashes(config_dir: Path | None = None) -> dict[str, str]:
 
 
 def run_manifest(run_id: str, extra: dict[str, Any] | None = None) -> dict[str, Any]:
-    """What a published number depends on: code version, config, library versions."""
+    """What a published number depends on: code version, config, library versions, and whether
+    model code is compiled with exact arithmetic (decision record 0043)."""
     import numpy
     import pymc
     import pytensor
 
+    from methanewatch.model import numerics
+
+    compiled = numerics.settings()
     return {
         "run_id": run_id,
         "created_at": utcnow().isoformat(),
@@ -125,6 +129,9 @@ def run_manifest(run_id: str, extra: dict[str, Any] | None = None) -> dict[str, 
             "pymc": pymc.__version__,
             "pytensor": pytensor.__version__,
             "numpy": numpy.__version__,
+            "nutpie": compiled["nutpie"],
+            "numba": compiled["numba"],
         },
+        "numba_fastmath": compiled["numba_fastmath"],
         **(extra or {}),
     }
