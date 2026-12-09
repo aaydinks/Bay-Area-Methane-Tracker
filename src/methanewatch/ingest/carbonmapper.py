@@ -55,6 +55,9 @@ INSTRUMENTS = {
     "gao": "aircraft",
     "av3": "aircraft",
     "tan": "tanager1",
+    # Scene records carry "tan-1" since Carbon Mapper updated them on 2026-12-02; plume rows
+    # and older scene collections still say "tan".
+    "tan-1": "tanager1",
     "emi": "emit",
     "iss": "emit",
 }
@@ -293,9 +296,18 @@ def footprints(scenes: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     EMIT scenes (platform ``iss``) are left out: EMIT passes come from NASA's own
     scene list, and counting them twice would double EMIT's looks. The scenes have
     no cloud mask, so ``valid_frac`` is 1 and every covered pass counts as usable.
+    A platform code that is not in ``INSTRUMENTS`` stops the build.
     """
     platform = scenes["platform"].str.lower()
-    keep = scenes[(platform != "iss") & platform.isin(list(INSTRUMENTS))]
+    unknown = sorted(set(platform.fillna("(none)")) - set(INSTRUMENTS))
+    if unknown:
+        # Dropping them would remove real passes without a word: a renamed code once took
+        # every Tanager scene after June 2026 out of the pass table (summary 0110).
+        raise ValueError(
+            f"unknown Carbon Mapper platform codes in the scene list: {unknown}; "
+            "add each to INSTRUMENTS in ingest/carbonmapper.py, or leave it out on purpose"
+        )
+    keep = scenes[platform != "iss"]
     out = keep.assign(
         instrument=platform[keep.index].map(INSTRUMENTS),
         valid_frac=1.0,

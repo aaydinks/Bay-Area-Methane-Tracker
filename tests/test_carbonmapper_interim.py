@@ -47,6 +47,35 @@ def test_load_scenes_merges_collections_and_footprints_drop_emit(tmp_path):
     assert fp.loc["g1", "data_version"] == "v1"
 
 
+def test_a_tanager_scene_counts_under_either_platform_code(tmp_path):
+    # Carbon Mapper renamed the code in its scene records on 2026-12-02
+    (tmp_path / "scenes_l2b-ch4-mfa-v3e.json").write_text(
+        json.dumps(
+            [
+                _item("t1", "tan", "2025-05-01T19:00:00+00:00"),
+                _item("t2", "tan-1", "2026-07-14T20:24:00+00:00"),
+                _item("t3", "TAN-1", "2026-09-22T20:20:00+00:00"),
+            ]
+        )
+    )
+    fp = carbonmapper.footprints(carbonmapper.load_scenes(tmp_path)).set_index("scene_id")
+    assert fp["instrument"].to_dict() == {"t1": "tanager1", "t2": "tanager1", "t3": "tanager1"}
+
+
+def test_an_unknown_platform_code_stops_the_build_instead_of_dropping_scenes(tmp_path):
+    (tmp_path / "scenes_l2b-ch4-mfa-v3e.json").write_text(
+        json.dumps(
+            [
+                _item("t1", "tan", "2025-05-01T19:00:00+00:00"),
+                _item("x1", "tan-2", "2027-01-01T19:00:00+00:00"),
+            ]
+        )
+    )
+    scenes = carbonmapper.load_scenes(tmp_path)
+    with pytest.raises(ValueError, match=r"unknown Carbon Mapper platform codes.*tan-2"):
+        carbonmapper.footprints(scenes)
+
+
 def _plume_rows():
     return pd.DataFrame(
         {
