@@ -16,6 +16,7 @@ import numpy as np
 import pandas as pd
 
 from methanewatch.config import ModelConfig, PodCurve, Sampler
+from methanewatch.features import Covariates
 from methanewatch.model import persistence
 from methanewatch.model.grid import LogRateGrid
 from methanewatch.model.pod import pod
@@ -80,8 +81,14 @@ def run(
     n_folds: int,
     rng: np.random.Generator,
     allow_unconfirmed: bool = False,
+    covariates: Covariates | None = None,
 ) -> pd.DataFrame:
-    """One row per (fold, site): observed held-out detections and the predictive interval."""
+    """One row per (fold, site): observed held-out detections and the predictive interval.
+
+    ``covariates`` are the checked fit's own, standardized over all of its sites; every fold
+    is fitted with them. The per-site ``f`` and ``mu`` already carry each site's shift, so the
+    prediction needs nothing more.
+    """
     det = det.reset_index(drop=True)
     folds = fold_assignments(det, n_folds, rng)
     instruments = sorted(det["instrument"].unique())
@@ -97,9 +104,10 @@ def run(
             meas_sigma_log=meas_sigma_log,
             allow_unconfirmed=allow_unconfirmed,
         )
-        idata = persistence.fit(
-            persistence.build_model(data, cfg.priors), sampler, seed=int(rng.integers(2**31))
+        model = persistence.build_model(
+            data, cfg.priors, covariates, beta_sd=cfg.covariates.beta_sd
         )
+        idata = persistence.fit(model, sampler, seed=int(rng.integers(2**31)))
         diag = persistence.diagnostics(idata, cfg)
         f = persistence.posterior_draws(idata, "f")
         mu = persistence.posterior_draws(idata, "mu")

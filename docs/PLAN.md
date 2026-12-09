@@ -373,7 +373,7 @@ Sampler: 4 chains × 1000 draws after 1000 tuning steps, `target_accept=0.95` (0
 | Neighbor contamination | Only `inside`/`buffer` plumes. Count `ambiguous` per site on the dashboard |
 | Passes nobody searched counted as "saw nothing" | An instrument enters a real fit only once a plume table from one of its sources exists (ADR 0016); the run manifest and site pages name any instrument left out |
 
-The POD and release-probability checks are `mw validate sensitivity` (ADR 0041): the passes of a named model run, the official fit by default, are refitted with every instrument's q50 × {0.5, 2} and release probability {0.85, 0.7}, one input at a time, and compared with a refit as configured. No pass mark. The public report gives overall figures only: whether the order of the landfills holds and how far the medians move. First run (2026-12-08, five pilots): order unchanged in all four scenarios, and no median annual total moved by more than a factor of 1.81.
+The POD and release-probability checks are `mw validate sensitivity` (ADR 0041): the passes of a named model run, the official fit by default, are refitted with every instrument's q50 × {0.5, 2} and release probability {0.85, 0.7}, one input at a time, and compared with a refit as configured. No pass mark. The public report gives overall figures only: whether the order of the landfills holds and how far the medians move. First run (2026-12-08, five pilots): order unchanged in all four scenarios, and no median annual total moved by more than a factor of 1.81. On the 52-landfill screening fit (ADR 0042): rank correlation with the baseline at least 0.97 in the three scenarios that passed the sampler checks; the fit with the limits doubled failed them; landfills with no detection moved most.
 
 ### 6.6 "Insufficient data" rule (config)
 
@@ -434,7 +434,7 @@ All tests live under `mw validate <name>`. Each writes `reports/validation/<name
 - For each site, split usable overpasses 80/20, stratified by instrument, over 5 random folds.
 - Fit on 80%. Draw the posterior-predictive number of detections in the held-out 20%.
 - **Pass:** the observed held-out count falls inside the 90% predictive interval for ≥ 80% of site-folds (a proposed threshold). Also show a calibration plot of predicted versus observed detection frequency.
-- **On real passes the check is of one model run** (ADR 0038): it splits and refits the passes that run was fitted to, so the sites and instruments are the run's own. `mw validate holdout` checks the official fit unless `--run-id` names another. A run fitted with site covariates cannot be checked this way yet.
+- **On real passes the check is of one model run** (ADR 0038): it splits and refits the passes that run was fitted to, so the sites and instruments are the run's own. `mw validate holdout` checks the official fit unless `--run-id` names another. A run fitted with site covariates, such as the region term of the screening fit, is refitted with the covariates and sampler settings its manifest records (ADR 0042); the report then adds the share inside the range for each region. First run on the 52-landfill screening fit (2026-12-08): pass, 99.6% of 255 site-folds, though 197 of them held no detection.
 
 ### 8.4 Operator comparison (`validate operator`): part of Gate 4
 

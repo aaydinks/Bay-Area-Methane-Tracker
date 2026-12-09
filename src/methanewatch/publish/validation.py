@@ -68,6 +68,22 @@ _INSTRUMENT_LABEL = {
 }
 
 
+# Plain names for site covariates (methanewatch.features)
+_COVARIATE_LABEL = {
+    "north_valley": "region",
+    "closed": "open or closed",
+    "ghgrp_reporter": "reports to EPA",
+    "log_area": "area",
+    "log_dist_neighbor": "distance to the nearest neighbour",
+}
+
+
+def _covariates_note(manifest: dict) -> str:
+    """A check that refitted a run with that run's site covariates (ADR 0042) says so."""
+    names = [_COVARIATE_LABEL.get(n, n) for n in manifest.get("covariates") or []]
+    return f" Refitted with the run's site covariates ({', '.join(names)})." if names else ""
+
+
 def _real_holdout_note(manifest: dict) -> str:
     """A hold-out run on real detections, and the instruments it left out (ADR 0016)."""
 
@@ -77,6 +93,15 @@ def _real_holdout_note(manifest: dict) -> str:
     note = "Hold-out prediction on real detections."
     if manifest.get("model_run"):
         note += f" It refits the passes of model run {manifest['model_run']}."
+    note += _covariates_note(manifest)
+    by_region = manifest.get("by_region") or {}
+    if by_region:
+        parts = [
+            f"{region} {r['share_inside']:.0%} of {r['n_site_folds']}"
+            + (" site-folds" if i == 0 else "")
+            for i, (region, r) in enumerate(by_region.items())
+        ]
+        note += f" By region: {', '.join(parts)}."
     left = manifest.get("instruments_left_out") or {}
     if left:
         note += f" Left out because no plume search has run on their passes: {names(left)}."
@@ -108,11 +133,16 @@ def _sensitivity(manifest: dict) -> tuple[dict, str]:
     """Overall figures and a plain note for the sensitivity runs of one model run (ADR 0041)."""
     res = manifest.get("sensitivity") or {}
     largest = res.get("largest_change")
+    usable = [x for x in res.get("scenarios") or [] if x.get("diag_ok")]
     metrics = {
         "scenarios": res.get("n_usable"),
         "same_order": res.get("order_held"),
         "largest_change_factor": None if largest is None else round(largest, 2),
     }
+    if usable:
+        metrics["lowest_rank_correlation"] = round(min(x["rank_correlation"] for x in usable), 2)
+    if res.get("largest_change_detected") is not None:
+        metrics["largest_change_factor_with_detection"] = round(res["largest_change_detected"], 2)
     note = "Report only, no pass mark. The passes"
     if manifest.get("model_run"):
         note += f" of model run {manifest['model_run']}"
@@ -122,6 +152,12 @@ def _sensitivity(manifest: dict) -> tuple[dict, str]:
         "annual total stays the same, and gives the largest factor by which any landfill's "
         "middle estimate moves."
     )
+    if res.get("largest_change_detected") is not None:
+        note += (
+            " The second factor is for landfills where at least one pass detected a plume; "
+            "the others rest on what the passes could have seen and move most."
+        )
+    note += _covariates_note(manifest)
     failed = (res.get("n_scenarios") or 0) - (res.get("n_usable") or 0)
     if failed:
         note += f" {failed} scenario(s) failed the sampler checks and are not counted."

@@ -9,7 +9,6 @@ from typer.testing import CliRunner
 
 from methanewatch.cli import app
 from methanewatch.config import PodCurve, load_project
-from methanewatch.model.run import ConfigNotReadyError
 from methanewatch.publish.validation import validation_rows
 from methanewatch.validate import gate4, gates, sensitivity
 
@@ -29,6 +28,7 @@ def _estimates(scenario, medians, *, diag_ok=True, status="provisional"):
             "E_t_yr_med": med,
             "E_t_yr_lo": med / 2,
             "E_t_yr_hi": med * 2,
+            "n_detections": [0, 3, 5],  # site-a has none
             "f_med": [0.2, 0.4, 0.6],
             "qbar_kg_hr_med": med / 10,
         }
@@ -92,6 +92,24 @@ def test_each_scenario_is_compared_with_the_baseline():
     assert double.rank_correlation == pytest.approx(0.5)
     assert double.inside_baseline_range == 2  # site-a moved from 100 to 500, above 200
     assert double.ratio_max["E_t_yr"] == pytest.approx(5.0)
+    # site-a, with no detection, moved most; the two with detections moved far less
+    assert double.largest_change_undetected == pytest.approx(5.0)
+    assert double.largest_change_detected == pytest.approx(450 / 400)
+    assert half.largest_change_detected == pytest.approx(1.5)
+    assert res.largest_change_detected == pytest.approx(1.5)
+    assert res.lowest_rank_correlation == pytest.approx(0.5)
+
+
+def test_without_detection_counts_the_split_is_left_out():
+    res = sensitivity.evaluate(_table().drop(columns="n_detections"))
+    assert res.largest_change_detected is None and res.largest_change_undetected is None
+    assert res.largest_change == pytest.approx(5.0)
+
+
+def test_with_a_detection_everywhere_there_is_no_second_group():
+    res = sensitivity.evaluate(_table().assign(n_detections=2))
+    assert res.largest_change_undetected is None
+    assert res.largest_change_detected == pytest.approx(5.0)
 
 
 def test_a_scenario_that_failed_the_sampler_checks_is_listed_but_not_counted():
@@ -178,8 +196,10 @@ def test_the_report_refits_the_runs_own_passes_and_gives_overall_figures(tmp_pat
     assert seen["scenarios"][0] == "baseline" and len(seen["scenarios"]) == 5
     assert f"model run {RUN} was fitted to: 4 usable passes at 3 landfills" in text
     assert "No pass mark." in text and "**Result:" not in text
-    assert "stayed the same in 1 of 2 scenarios" in text
-    assert "was a factor of 5.00" in text
+    assert "stayed the same in 1 of 2 scenarios; the rank correlation with the baseline" in text
+    assert "was at least 0.50.**" in text
+    assert "was a factor of 5.00; among landfills with at least one detection it was 1.50." in text
+    assert "| x1.12" in text and "| x5.00" in text  # the doubled limit, with and without
     assert "| detection limit doubled (q50 x 2)" in text
     assert "x1.11 to x5.00" in text  # annual total under the doubled limit
     assert "within 1.0% of the stored estimates" in text  # 100 refitted against 101 stored
@@ -200,7 +220,14 @@ def test_the_website_row_is_a_report_with_no_pass_mark(tmp_path, monkeypatch):
     reports, _ = _report(tmp_path, monkeypatch)
     (row,) = validation_rows(reports)
     assert row["gate"] == "sensitivity" and row["result"] == "dry-run"
-    assert row["metrics"] == {"scenarios": 2, "same_order": 1, "largest_change_factor": 5.0}
+    assert row["metrics"] == {
+        "scenarios": 2,
+        "same_order": 1,
+        "largest_change_factor": 5.0,
+        "lowest_rank_correlation": 0.5,
+        "largest_change_factor_with_detection": 1.5,
+    }
+    assert "The second factor is for landfills where at least one pass detected" in row["note"]
     assert row["note"].startswith(f"Report only, no pass mark. The passes of model run {RUN} are")
     assert "1 scenario(s) failed the sampler checks and are not counted." in row["note"]
     assert row["note"].endswith("Provisional: detection curves not yet confirmed.")
@@ -210,7 +237,8 @@ def test_a_run_that_cannot_be_refitted_is_refused(tmp_path, monkeypatch):
     _fit(tmp_path, covariates={"names": ["north_valley"]})
     _stub_fits(monkeypatch, {})
     project, out = _project(tmp_path), tmp_path / "reports" / "validation"
-    with pytest.raises(ConfigNotReadyError, match="site covariates"):
+    # a run with site covariates needs the site table to rebuild them (test_region_fit_checks)
+    with pytest.raises(FileNotFoundError, match="mw features build"):
         gate4.sensitivity_report(project, out, RUN, allow_unconfirmed=True)
     with pytest.raises(FileNotFoundError, match="no such model run"):
         gate4.sensitivity_report(project, out, "fit-missing")
