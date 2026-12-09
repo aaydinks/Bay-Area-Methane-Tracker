@@ -1,6 +1,6 @@
 # PR #110: Tanager passes that went missing after Carbon Mapper renamed a code
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/110)
+**Status:** merged 2026-12-08 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/110)
 
 ## In one sentence
 
