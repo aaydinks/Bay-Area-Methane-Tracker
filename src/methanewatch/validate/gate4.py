@@ -3,6 +3,7 @@
 - Hold-out prediction: real detections (``interim/detections.parquet``) or a
   SYNTHETIC dry run.
 - Operator comparison: one model run's estimates against GHGRP figures.
+- Sensitivity runs: one model run's passes refitted with an assumed input changed.
 - Matched pairs: Sentinel-2 against the reference instruments.
 
 Every report goes to ``reports/validation/<name>/<run_id>.md`` with a run manifest.
@@ -31,7 +32,7 @@ from methanewatch.config import (
 from methanewatch.model import simulate
 from methanewatch.model.grid import LogRateGrid
 from methanewatch.provenance import new_id, run_manifest
-from methanewatch.validate import holdout, matched_pairs, operator
+from methanewatch.validate import holdout, matched_pairs, operator, sensitivity
 
 
 def _write(out_root: Path, name: str, run_id: str, lines: list[str], extra: dict) -> Path:
@@ -293,6 +294,138 @@ def operator_report(project: ProjectConfig, out_root: Path, run_id: str) -> oper
         lines += [f"- **{site} {year}:** {text}" for (site, year), text in explained.items()]
     path = _write(
         out_root, "operator", report_id, lines, {"model_run": run_id, "operator": asdict(res)}
+    )
+    print(f"wrote {path}")
+    return res
+
+
+def _change(lo: float, hi: float) -> str:
+    return f"x{lo:.2f} to x{hi:.2f}"
+
+
+def sensitivity_report(
+    project: ProjectConfig,
+    out_root: Path,
+    run_id: str,
+    *,
+    allow_unconfirmed: bool = False,
+    scenarios: tuple[sensitivity.Scenario, ...] = sensitivity.SCENARIOS,
+) -> sensitivity.SensitivityResult:
+    """Sensitivity runs for one model run (PLAN 6.5, ADR 0041): its own passes, refitted with
+    the detection limits and then the release probability changed. No pass mark."""
+    from methanewatch.config import Sampler
+    from methanewatch.model.run import ConfigNotReadyError
+
+    cfg, instruments = load_model(), load_instruments()
+    if cfg.grid.q_min_kg_hr is None:
+        raise ConfigNotReadyError("set model.grid.q_min_kg_hr (the emission floor) first")
+    det, fit = _fit_passes(project, run_id)
+    if fit.get("covariates"):
+        raise ConfigNotReadyError(
+            f"{run_id} was fitted with site covariates; the sensitivity runs cannot refit those yet"
+        )
+    used = sorted(det["instrument"].unique())
+    inst = {k: instruments.instruments[k] for k in used}
+    sampler = Sampler(**fit["sampler"]) if fit.get("sampler") else cfg.sampler
+    table = sensitivity.run(
+        det,
+        grid=LogRateGrid.build(cfg.grid.q_min_kg_hr, cfg.grid.q_max_kg_hr, cfg.grid.n_points),
+        curves={k: v.pod for k, v in inst.items()},
+        release={k: v.release_prob.value for k, v in inst.items()},
+        meas_sigma_log={k: v.meas_sigma_log.value for k, v in inst.items()},
+        cfg=cfg,
+        sampler=sampler,
+        scenarios=scenarios,
+        allow_unconfirmed=allow_unconfirmed,
+    )
+    res = sensitivity.evaluate(table)
+
+    processed = project.resolve(project.paths.processed)
+    report_id = new_id("sensitivity")
+    rows_dir = processed / "validation" / "sensitivity"
+    rows_dir.mkdir(parents=True, exist_ok=True)
+    table.to_csv(rows_dir / f"{report_id}.csv", index=False)
+
+    # The baseline is a refit; it should give the run's own stored medians back.
+    refit_gap = None
+    stored_path = processed / "site_estimates" / f"{run_id}.parquet"
+    if stored_path.exists():
+        stored = pd.read_parquet(stored_path).set_index("site_id")["E_t_yr_med"]
+        base = table[table["scenario"] == sensitivity.BASELINE].set_index("site_id")["E_t_yr_med"]
+        refit_gap = float((base / stored.reindex(base.index) - 1).abs().max())
+
+    label = {s.name: s.label for s in scenarios}
+    shown = pd.DataFrame(
+        [
+            {
+                "scenario": label.get(s.scenario, s.scenario),
+                "sampler checks": "ok" if s.diag_ok else "failed",
+                "rank correlation": f"{s.rank_correlation:.2f}",
+                "same order": "yes" if s.same_order else "no",
+                "same top landfill": "yes" if s.same_top else "no",
+                "medians inside the baseline range": f"{s.inside_baseline_range} of {s.n_sites}",
+                **{
+                    f"{name}, change": _change(s.ratio_min[q], s.ratio_max[q])
+                    for q, name in sensitivity.QUANTITIES.items()
+                },
+            }
+            for s in res.scenarios
+        ]
+    )
+    usable = res.usable
+    lines = [
+        f"# Sensitivity runs ({report_id}, model run {run_id})",
+        "",
+        "No pass mark. This report shows how far the estimates move when an assumed input "
+        "changes (PLAN 6.5): every instrument's detection limit halved and doubled, and the "
+        "share of real plumes that are released after review set to 85% and to 70%.",
+        "",
+        f"The passes are those model run {run_id} was fitted to: {len(det)} usable passes at "
+        f"{det['site_id'].nunique()} landfills. Each scenario refits them with one input changed "
+        "and is compared with a refit that uses the settings as configured (the baseline)."
+        + (" Unconfirmed detection curves: PROVISIONAL." if allow_unconfirmed else ""),
+        "",
+        f"**The order of the landfills by annual total stayed the same in {res.order_held} of "
+        f"{len(usable)} scenarios.** The largest change in any landfill's median annual total "
+        f"was a factor of {res.largest_change:.2f}."
+        if usable
+        else "**No scenario passed the sampler checks, so nothing is compared.**",
+        "",
+        shown.to_markdown(index=False, disable_numparse=True),
+        "",
+        "A change is the scenario's median divided by the baseline's, as the smallest and "
+        "largest value over the landfills. The rank correlation is Spearman's, on the median "
+        "annual totals. A scenario whose fit failed the sampler checks is listed but not "
+        "counted.",
+        "",
+        "Baseline fit: sampler checks "
+        + ("ok" if res.baseline_ok else "FAILED")
+        + "."
+        + (
+            f" Its median annual totals are within {refit_gap:.1%} of the stored estimates of "
+            f"{run_id}."
+            if refit_gap is not None
+            else ""
+        ),
+        "",
+        "The figures for each landfill are not part of this report. They are written to "
+        f"`{project.paths.processed}/validation/sensitivity/{report_id}.csv`, which is not "
+        "committed.",
+    ]
+    path = _write(
+        out_root,
+        "sensitivity",
+        report_id,
+        lines,
+        {
+            "kind": "real",
+            "model_run": run_id,
+            "instruments": used,
+            "n_passes": len(det),
+            "provisional": allow_unconfirmed,
+            "baseline_refit_gap": refit_gap,
+            "sensitivity": res.manifest(),
+        },
     )
     print(f"wrote {path}")
     return res

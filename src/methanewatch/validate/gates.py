@@ -138,6 +138,17 @@ def operator_comparison(run_id: str) -> bool:
     return gate4.operator_report(project, out_root, run_id).passed
 
 
+def sensitivity(run_id: str | None = None, *, allow_unconfirmed: bool = False) -> bool:
+    """Sensitivity runs for a model run: the named one, else the official fit in
+    ``config/project.yaml``. Writes a report; there is no pass mark (ADR 0041)."""
+    from methanewatch.validate import gate4
+
+    project, out_root = _out_root()
+    run_id = run_id or project.publish.official_model_run
+    gate4.sensitivity_report(project, out_root, run_id, allow_unconfirmed=allow_unconfirmed)
+    return True
+
+
 def placebo(**kwargs) -> str:
     """Gate 5 on the real pass schedules: "pass", "fail" or "not-judged" (ADR 0039).
 
