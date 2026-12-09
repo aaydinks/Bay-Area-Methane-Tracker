@@ -136,6 +136,69 @@ def _fit_passes(project: ProjectConfig, run_id: str) -> tuple[pd.DataFrame, dict
     return pd.read_parquet(det_path), json.loads(manifest_path.read_text())
 
 
+def _fit_settings(project: ProjectConfig, cfg, fit: dict, site_ids: list[str]):
+    """The sampler settings and site covariates a model run was fitted with.
+
+    A check that refits a run must fit the same model. The run manifest names the covariates
+    and how each was centred and scaled; they are rebuilt here from the site table and must
+    come out the same, or the site table has changed since the fit and the check stops.
+    """
+    from methanewatch import features
+    from methanewatch.config import Sampler
+    from methanewatch.model import siteselect
+    from methanewatch.model.run import ConfigNotReadyError
+
+    sampler = Sampler(**fit["sampler"]) if fit.get("sampler") else cfg.sampler
+    recorded = fit.get("covariates")
+    if not recorded:
+        return sampler, None
+    interim = project.resolve(project.paths.interim)
+    feat_path = interim / "site_features.parquet"
+    if not feat_path.exists():
+        raise FileNotFoundError(f"missing {feat_path}; run `mw features build` first")
+    table = features.with_regions(pd.read_parquet(feat_path), siteselect.site_regions(interim))
+    names = recorded["names"]
+    try:
+        cov = features.design(table[table["site_id"].isin(site_ids)], names)
+        cov.rows(site_ids)  # every fitted site needs its row
+    except ValueError as exc:
+        raise ConfigNotReadyError(str(exc)) from exc
+    now = cov.manifest()
+    if not all(
+        np.isclose(now[key][n], recorded[key][n], rtol=1e-6)
+        for key in ("center", "scale")
+        for n in names
+    ):
+        raise ConfigNotReadyError(
+            f"the site table has changed since {fit.get('run_id', 'the run')} was fitted: its "
+            f"covariates ({', '.join(names)}) no longer come out as the run recorded them, so "
+            "a refit would not be the same model"
+        )
+    return sampler, cov
+
+
+def _by_region(project: ProjectConfig, results: pd.DataFrame) -> dict[str, dict]:
+    """Share of site-folds inside the range for each region, by its label, when the sites span
+    several."""
+    from methanewatch.model import siteselect
+
+    region_of = siteselect.site_regions(project.resolve(project.paths.interim))
+    if region_of is None:
+        return {}
+    usable = results[results["n_heldout"] > 0]
+    usable = usable.assign(region=usable["site_id"].map(region_of)).dropna(subset=["region"])
+    if usable["region"].nunique() < 2:
+        return {}
+    label = {r.id: r.label for r in project.regions}
+    return {
+        label.get(region, str(region)): {
+            "share_inside": float(g.mean()),
+            "n_site_folds": int(g.size),
+        }
+        for region, g in usable.groupby("region")["inside"]
+    }
+
+
 def holdout_real(
     project: ProjectConfig,
     out_root: Path,
@@ -165,11 +228,7 @@ def holdout_real(
                 "drop --include-unsearched or drop --run-id"
             )
         det, fit = _fit_passes(project, run_id)
-        if fit.get("covariates"):
-            raise ConfigNotReadyError(
-                f"{run_id} was fitted with site covariates; the hold-out check cannot refit "
-                "those yet"
-            )
+        sampler, cov = _fit_settings(project, cfg, fit, sorted(det["site_id"].unique()))
         used = sorted(det["instrument"].unique())
         selection = {
             "model_run": run_id,
@@ -190,6 +249,7 @@ def holdout_real(
         det, used = sel.detections, sel.used
         selection = sel.manifest()
         left_out, kept = sel.left_out, sel.included_unsearched
+        sampler, cov = cfg.sampler, None
     inst = {k: instruments.instruments[k] for k in used}
     results = holdout.run(
         det,
@@ -198,12 +258,14 @@ def holdout_real(
         release={k: v.release_prob.value for k, v in inst.items()},
         meas_sigma_log={k: v.meas_sigma_log.value for k, v in inst.items()},
         cfg=cfg,
-        sampler=cfg.sampler,
+        sampler=sampler,
         n_folds=n_folds,
-        rng=np.random.default_rng(cfg.sampler.seed),
+        rng=np.random.default_rng(sampler.seed),
         allow_unconfirmed=allow_unconfirmed,
+        covariates=cov,
     )
     res = holdout.evaluate(results)
+    by_region = _by_region(project, results) if cov is not None else {}
     report_id = new_id("holdout")
     note = "Real detections." + (
         " Unconfirmed detection curves: PROVISIONAL." if allow_unconfirmed else ""
@@ -212,6 +274,17 @@ def holdout_real(
         note += (
             f" The passes are those model run {run_id} was fitted to: "
             f"{len(det)} usable passes at {det['site_id'].nunique()} landfills."
+        )
+    if cov is not None:
+        note += f" Every fold is fitted with the run's site covariates: {', '.join(cov.names)}."
+    if by_region:
+        note += (
+            " By region: "
+            + "; ".join(
+                f"{region} {r['share_inside']:.1%} of {r['n_site_folds']} site-folds"
+                for region, r in by_region.items()
+            )
+            + "."
         )
     if left_out:
         note += (
@@ -237,7 +310,13 @@ def holdout_real(
         note,
         out_root,
         report_id,
-        {"kind": "real", "instruments": used, **selection},
+        {
+            "kind": "real",
+            "instruments": used,
+            "covariates": list(cov.names) if cov is not None else [],
+            "by_region": by_region,
+            **selection,
+        },
         rows_dir=rows_dir,
     )
     print(f"wrote {path}")
@@ -303,6 +382,10 @@ def _change(lo: float, hi: float) -> str:
     return f"x{lo:.2f} to x{hi:.2f}"
 
 
+def _factor(value: float | None) -> str:
+    return "none such" if value is None else f"x{value:.2f}"
+
+
 def sensitivity_report(
     project: ProjectConfig,
     out_root: Path,
@@ -313,20 +396,15 @@ def sensitivity_report(
 ) -> sensitivity.SensitivityResult:
     """Sensitivity runs for one model run (PLAN 6.5, ADR 0041): its own passes, refitted with
     the detection limits and then the release probability changed. No pass mark."""
-    from methanewatch.config import Sampler
     from methanewatch.model.run import ConfigNotReadyError
 
     cfg, instruments = load_model(), load_instruments()
     if cfg.grid.q_min_kg_hr is None:
         raise ConfigNotReadyError("set model.grid.q_min_kg_hr (the emission floor) first")
     det, fit = _fit_passes(project, run_id)
-    if fit.get("covariates"):
-        raise ConfigNotReadyError(
-            f"{run_id} was fitted with site covariates; the sensitivity runs cannot refit those yet"
-        )
+    sampler, cov = _fit_settings(project, cfg, fit, sorted(det["site_id"].unique()))
     used = sorted(det["instrument"].unique())
     inst = {k: instruments.instruments[k] for k in used}
-    sampler = Sampler(**fit["sampler"]) if fit.get("sampler") else cfg.sampler
     table = sensitivity.run(
         det,
         grid=LogRateGrid.build(cfg.grid.q_min_kg_hr, cfg.grid.q_max_kg_hr, cfg.grid.n_points),
@@ -337,6 +415,7 @@ def sensitivity_report(
         sampler=sampler,
         scenarios=scenarios,
         allow_unconfirmed=allow_unconfirmed,
+        covariates=cov,
     )
     res = sensitivity.evaluate(table)
 
@@ -364,10 +443,13 @@ def sensitivity_report(
                 "same order": "yes" if s.same_order else "no",
                 "same top landfill": "yes" if s.same_top else "no",
                 "medians inside the baseline range": f"{s.inside_baseline_range} of {s.n_sites}",
+                "estimate to or from insufficient data": str(s.status_changes),
                 **{
                     f"{name}, change": _change(s.ratio_min[q], s.ratio_max[q])
                     for q, name in sensitivity.QUANTITIES.items()
                 },
+                "largest change, with a detection": _factor(s.largest_change_detected),
+                "largest change, no detection": _factor(s.largest_change_undetected),
             }
             for s in res.scenarios
         ]
@@ -383,11 +465,23 @@ def sensitivity_report(
         f"The passes are those model run {run_id} was fitted to: {len(det)} usable passes at "
         f"{det['site_id'].nunique()} landfills. Each scenario refits them with one input changed "
         "and is compared with a refit that uses the settings as configured (the baseline)."
+        + (
+            f" Every refit carries the run's site covariates: {', '.join(cov.names)}."
+            if cov is not None
+            else ""
+        )
         + (" Unconfirmed detection curves: PROVISIONAL." if allow_unconfirmed else ""),
         "",
         f"**The order of the landfills by annual total stayed the same in {res.order_held} of "
-        f"{len(usable)} scenarios.** The largest change in any landfill's median annual total "
-        f"was a factor of {res.largest_change:.2f}."
+        f"{len(usable)} scenarios; the rank correlation with the baseline was at least "
+        f"{res.lowest_rank_correlation:.2f}.** The largest change in any landfill's median "
+        f"annual total was a factor of {res.largest_change:.2f}"
+        + (
+            f"; among landfills with at least one detection it was "
+            f"{res.largest_change_detected:.2f}."
+            if res.largest_change_detected is not None
+            else "."
+        )
         if usable
         else "**No scenario passed the sampler checks, so nothing is compared.**",
         "",
@@ -395,8 +489,11 @@ def sensitivity_report(
         "",
         "A change is the scenario's median divided by the baseline's, as the smallest and "
         "largest value over the landfills. The rank correlation is Spearman's, on the median "
-        "annual totals. A scenario whose fit failed the sampler checks is listed but not "
-        "counted.",
+        "annual totals. The two largest-change columns give the largest factor, up or down, in "
+        "a median annual total: over the landfills where at least one pass detected a plume, "
+        "and over those where none did. A landfill with no detection has an estimate that "
+        "rests on what the passes could have seen, so the detection limit moves it most. A "
+        "scenario whose fit failed the sampler checks is listed but not counted.",
         "",
         "Baseline fit: sampler checks "
         + ("ok" if res.baseline_ok else "FAILED")
@@ -422,6 +519,8 @@ def sensitivity_report(
             "model_run": run_id,
             "instruments": used,
             "n_passes": len(det),
+            "n_sites": int(det["site_id"].nunique()),
+            "covariates": list(cov.names) if cov is not None else [],
             "provisional": allow_unconfirmed,
             "baseline_refit_gap": refit_gap,
             "sensitivity": res.manifest(),

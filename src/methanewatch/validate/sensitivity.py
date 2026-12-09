@@ -21,6 +21,7 @@ import numpy as np
 import pandas as pd
 
 from methanewatch.config import ModelConfig, PodCurve, Sampler
+from methanewatch.features import Covariates
 from methanewatch.model import persistence
 from methanewatch.model.grid import LogRateGrid
 from methanewatch.model.summarize import summarize
@@ -70,9 +71,10 @@ def run(
     sampler: Sampler,
     scenarios: tuple[Scenario, ...] = SCENARIOS,
     allow_unconfirmed: bool = False,
+    covariates: Covariates | None = None,
 ) -> pd.DataFrame:
     """Fit every scenario to the same passes. One ``site_estimates`` row per scenario and
-    site, with ``scenario`` and ``diag_ok`` added."""
+    site, with ``scenario`` and ``diag_ok`` added. ``covariates`` are the checked fit's own."""
     out = []
     for s in scenarios:
         c, r = scenario_inputs(curves, release, s)
@@ -84,7 +86,10 @@ def run(
             meas_sigma_log=meas_sigma_log,
             allow_unconfirmed=allow_unconfirmed,
         )
-        idata = persistence.fit(persistence.build_model(data, cfg.priors), sampler)
+        model = persistence.build_model(
+            data, cfg.priors, covariates, beta_sd=cfg.covariates.beta_sd
+        )
+        idata = persistence.fit(model, sampler)
         diag = persistence.diagnostics(idata, cfg)
         est = summarize(idata, data, diag, cfg, run_id=s.name, provisional=allow_unconfirmed)
         out.append(est.assign(scenario=s.name, diag_ok=diag.ok))
@@ -96,6 +101,13 @@ def _spearman(a: pd.Series, b: pd.Series) -> float:
     if len(a) < 2:
         return float("nan")
     return float(np.corrcoef(a.rank().to_numpy(), b.rank().to_numpy())[0, 1])
+
+
+def _max(values: pd.Series, mask: pd.Series | None) -> float | None:
+    """The largest of ``values`` where ``mask`` holds; None with no mask or nothing in it."""
+    if mask is None or not mask.any():
+        return None
+    return float(values[mask].max())
 
 
 @dataclass(frozen=True)
@@ -112,6 +124,12 @@ class ScenarioResult:
     status_changes: int  # sites that move between an estimate and "insufficient data"
     ratio_min: dict[str, float]  # scenario median / baseline median, smallest over sites
     ratio_max: dict[str, float]
+    # The largest factor, up or down, by which a median annual total moved: over the sites
+    # with at least one detection, and over those with none (None when there is no such site).
+    # A site with no detection is where the detection limit matters most: its estimate rests
+    # on what the passes could have seen.
+    largest_change_detected: float | None = None
+    largest_change_undetected: float | None = None
 
 
 @dataclass(frozen=True)
@@ -129,6 +147,27 @@ class SensitivityResult:
         return sum(s.same_order for s in self.usable)
 
     @property
+    def lowest_rank_correlation(self) -> float:
+        return min((s.rank_correlation for s in self.usable), default=float("nan"))
+
+    @property
+    def status_changes(self) -> int:
+        """The most sites any one scenario moves between an estimate and insufficient data."""
+        return max((s.status_changes for s in self.usable), default=0)
+
+    def _largest(self, attr: str) -> float | None:
+        values = [getattr(s, attr) for s in self.usable if getattr(s, attr) is not None]
+        return max(values, default=None)
+
+    @property
+    def largest_change_detected(self) -> float | None:
+        return self._largest("largest_change_detected")
+
+    @property
+    def largest_change_undetected(self) -> float | None:
+        return self._largest("largest_change_undetected")
+
+    @property
     def largest_change(self) -> float:
         """The largest factor, up or down, by which any site's median annual total moved."""
         factors = [max(s.ratio_max["E_t_yr"], 1 / s.ratio_min["E_t_yr"]) for s in self.usable]
@@ -142,6 +181,10 @@ class SensitivityResult:
             "n_usable": len(self.usable),
             "order_held": self.order_held,
             "largest_change": self.largest_change,
+            "largest_change_detected": self.largest_change_detected,
+            "largest_change_undetected": self.largest_change_undetected,
+            "lowest_rank_correlation": self.lowest_rank_correlation,
+            "status_changes": self.status_changes,
             "scenarios": [asdict(s) for s in self.scenarios],
         }
 
@@ -157,6 +200,8 @@ def evaluate(table: pd.DataFrame) -> SensitivityResult:
         e, e0 = s["E_t_yr_med"], base["E_t_yr_med"]
         order, order0 = list(e.sort_values().index), list(e0.sort_values().index)
         ratios = {q: s[f"{q}_med"] / base[f"{q}_med"] for q in QUANTITIES}
+        factor = np.maximum(ratios["E_t_yr"], 1 / ratios["E_t_yr"])
+        detected = base["n_detections"] > 0 if "n_detections" in base else None
         results.append(
             ScenarioResult(
                 scenario=str(name),
@@ -176,6 +221,8 @@ def evaluate(table: pd.DataFrame) -> SensitivityResult:
                 ),
                 ratio_min={q: float(r.min()) for q, r in ratios.items()},
                 ratio_max={q: float(r.max()) for q, r in ratios.items()},
+                largest_change_detected=_max(factor, detected),
+                largest_change_undetected=_max(factor, None if detected is None else ~detected),
             )
         )
     return SensitivityResult(

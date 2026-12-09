@@ -114,7 +114,8 @@ def test_a_hold_out_check_of_a_run_refuses_what_it_cannot_reproduce(tmp_path, mo
     _fit(tmp_path, covariates={"names": ["north_valley"]})
     _stub_holdout(monkeypatch, {})
     project, out = _project(tmp_path), tmp_path / "reports" / "validation"
-    with pytest.raises(ConfigNotReadyError, match="site covariates"):
+    # a run with site covariates needs the site table to rebuild them (test_region_fit_checks)
+    with pytest.raises(FileNotFoundError, match="mw features build"):
         gate4.holdout_real(project, out, run_id=RUN, allow_unconfirmed=True)
     with pytest.raises(ConfigNotReadyError, match="--include-unsearched"):
         gate4.holdout_real(project, out, run_id=RUN, include_unsearched=("sentinel2",))
