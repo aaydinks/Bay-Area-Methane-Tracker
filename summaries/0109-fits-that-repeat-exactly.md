@@ -1,6 +1,6 @@
 # PR #109: A fit now gives the same answer every time it is run
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/109)
+**Status:** merged 2026-12-08 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/109)
 
 ## In one sentence
 
@@ -57,5 +57,5 @@ the cause was found and removed, so a fit can now be repeated exactly on any mac
   Naming a new official fit is the project owner's decision.
 - Look at the landfill that sits on the edge of the "insufficient data" rule, and at whether
   the rule should have a margin.
-- The long statistical tests on simulated data were not rerun; they do not depend on exact
-  draws.
+- The slow statistical tests pass with the change (6 of 6). The committed reports of the checks
+  on simulated data were not rerun; they do not depend on exact draws.
