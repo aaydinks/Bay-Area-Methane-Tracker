@@ -1,6 +1,6 @@
 # PR #107: How much the estimates depend on two assumed inputs
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/107)
+**Status:** merged 2026-12-08 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/107)
 
 ## In one sentence
 
