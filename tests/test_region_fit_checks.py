@@ -103,7 +103,7 @@ def test_the_hold_out_check_refits_with_the_runs_covariates_and_sampler(tmp_path
     assert manifest["covariates"] == ["north_valley"]
     assert manifest["by_region"]["North Valley"] == {"share_inside": 0.5, "n_site_folds": 2}
     (row,) = validation_rows(reports)
-    assert "Refitted with the run's site covariates (north_valley)." in row["note"]
+    assert "Refitted with the run's site covariates (region)." in row["note"]
     assert "By region: Bay Area 100% of 2 site-folds, North Valley 50% of 2." in row["note"]
 
 
@@ -141,7 +141,7 @@ def test_the_sensitivity_runs_refit_with_the_runs_covariates(tmp_path, monkeypat
     manifest = json.loads(text.split("```json\n")[1].split("\n```")[0])
     assert manifest["covariates"] == ["north_valley"] and manifest["n_sites"] == 3
     (row,) = validation_rows(reports)
-    assert "Refitted with the run's site covariates (north_valley)." in row["note"]
+    assert "Refitted with the run's site covariates (region)." in row["note"]
 
 
 def test_a_site_table_that_changed_since_the_fit_stops_the_check(tmp_path, monkeypatch):

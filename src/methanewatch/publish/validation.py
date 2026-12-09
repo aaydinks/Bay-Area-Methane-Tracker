@@ -68,9 +68,19 @@ _INSTRUMENT_LABEL = {
 }
 
 
+# Plain names for site covariates (methanewatch.features)
+_COVARIATE_LABEL = {
+    "north_valley": "region",
+    "closed": "open or closed",
+    "ghgrp_reporter": "reports to EPA",
+    "log_area": "area",
+    "log_dist_neighbor": "distance to the nearest neighbour",
+}
+
+
 def _covariates_note(manifest: dict) -> str:
     """A check that refitted a run with that run's site covariates (ADR 0042) says so."""
-    names = manifest.get("covariates") or []
+    names = [_COVARIATE_LABEL.get(n, n) for n in manifest.get("covariates") or []]
     return f" Refitted with the run's site covariates ({', '.join(names)})." if names else ""
 
 
