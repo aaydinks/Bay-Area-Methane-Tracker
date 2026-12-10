@@ -1,6 +1,6 @@
 # PR #111: The refitted fits become the official and screening fits
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/111)
+**Status:** merged 2026-12-09 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/111)
 
 ## In one sentence
 
