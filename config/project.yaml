@@ -122,11 +122,14 @@ publish:
   # The checked fit whose estimates `mw scheduled-run` carries into review copies (a run in
   # data/processed/runs). Change it only after a new fit has been checked; a scheduled run
   # leaves review alone while the refreshed detections differ from this fit's.
-  official_model_run: fit-20261122T211406Z
+  # fit-20261209T063654Z: the five studied landfills, refitted on the same 95 passes after
+  # model code was compiled with exact arithmetic (ADR 0043), so it can be rebuilt exactly.
+  official_model_run: fit-20261209T063654Z
   # Optional second fit for sites the official fit does not cover (for example the screening
   # tier). A site's estimate comes from the official fit when that fit has the site, otherwise
   # from this run, marked provisional; with neither, the site has no estimate. Unset: only the
   # official fit is carried.
-  # fit-20261125T045806Z: all 52 sites with the region term, after the coverage test at that
-  # size passed (ADR 0023). It supplies the 47 sites the official fit does not cover.
-  screening_model_run: fit-20261125T045806Z
+  # fit-20261209T063713Z: all 52 sites with the region term (ADR 0023), refitted on the same
+  # 909 passes with exact arithmetic (ADR 0043). It supplies the 47 sites the official fit
+  # does not cover.
+  screening_model_run: fit-20261209T063713Z

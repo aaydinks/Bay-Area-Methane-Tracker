@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Iterable
 from pathlib import Path
 
 GATE_BY_FOLDER = {"synthetic": "gate3", "holdout": "holdout"}
@@ -386,9 +387,42 @@ def _gate5_row(run_id: str, manifest: dict, created: str | None) -> dict:
     }
 
 
-def validation_rows(reports_root: Path) -> list[dict]:
+def _checked_run(manifest: dict) -> str | None:
+    """The model run a check on real passes was run on, when its manifest names one."""
+    return manifest.get("model_run") or manifest.get("sites_from_fit")
+
+
+def _mark_earlier_fits(rows: list[dict], checked: dict[str, str], current: set[str]) -> None:
+    """Mark the checks of a model run that no longer supplies the figures as superseded."""
+    for row in rows:
+        run = checked.get(row["report_id"])
+        if run and run not in current:
+            row["superseded"] = True
+            row["note"] = f"{row['note']} This is a check of an earlier fit, {run}."
+
+
+def validation_rows(reports_root: Path, current_runs: Iterable[str] = ()) -> list[dict]:
     """One row per method check (two for a repair dry run: placebo and power; two for the
-    Sentinel-2 cloud model: one per pre-registered claim)."""
+    Sentinel-2 cloud model: one per pre-registered claim).
+
+    ``current_runs`` are the model runs whose figures the publication carries. A check of any
+    other model run is marked superseded and says which fit it checked; with none given,
+    nothing is marked.
+    """
+    rows = _rows(reports_root)
+    current = {r for r in current_runs if r}
+    if current:
+        checked = {}
+        for md in sorted((reports_root / "validation").glob("*/*.md")):
+            text = md.read_text()
+            run = _checked_run(_manifest(text))
+            if run:
+                checked[_title_run_id(text) or md.stem] = run
+        _mark_earlier_fits(rows, checked, current)
+    return rows
+
+
+def _rows(reports_root: Path) -> list[dict]:
     rows = []
     for md in sorted((reports_root / "validation").glob("*/*.md")):
         text = md.read_text()

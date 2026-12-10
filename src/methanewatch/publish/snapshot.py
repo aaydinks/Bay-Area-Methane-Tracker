@@ -731,7 +731,8 @@ def build(
 
     # --- method checks -------------------------------------------------------------------
     tables["validation_results"] = pd.DataFrame(
-        validation_rows(reports_root), columns=list(pub.validation_results.columns)
+        validation_rows(reports_root, current_runs=(model_run_id, screening_run_id)),
+        columns=list(pub.validation_results.columns),
     )
     tables["update_log"] = pd.DataFrame(columns=list(pub.update_log.columns))
 
