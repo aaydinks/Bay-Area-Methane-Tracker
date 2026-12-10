@@ -486,6 +486,7 @@ Use ACS 5-year population by block group (Census API plus TIGER shapes). Interpo
 - **Index page:** a ranked table of sites with E_s median and 90% interval as a dot-and-whisker plot. Insufficient-data sites are listed separately, not ranked. Columns: usable overpasses by instrument, detections, ambiguous plumes nearby, GHGRP figure, data through (date). The header states: retrospective tracker, data lag ≈30 days, screening indications only, data credits.
 - **Site page:** map with the polygon, working face, plume origins (attributed and ambiguous), and neighbors. A timeline of every usable overpass (detections with rates and error bars; non-detections as ticks). Posterior densities for f, Q̄, and E. Repair markers with the effect and interval, or "inconclusive". The operator comparison. Sources and pull dates.
 - **Methods page:** an auto-generated summary of the validation results with links to `reports/validation/`.
+  A check of a model run that no longer supplies a publication's figures is shown as superseded, with the fit it checked. Earlier reports are kept as records.
 - **Build:** `mw report build` writes `reports/site/`, published to GitHub Pages **only after the review window** (outreach steps 2–3).
 - The technical note and the two-page briefing pull figures and tables from the same run (`run_id` in their captions).
 
