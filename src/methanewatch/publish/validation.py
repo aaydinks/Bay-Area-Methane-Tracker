@@ -167,6 +167,31 @@ def _sensitivity(manifest: dict) -> tuple[dict, str]:
     return metrics, note
 
 
+def _reproduce(manifest: dict) -> tuple[dict, str]:
+    """Overall figures and a plain note for the repeat check of one model run (ADR 0045)."""
+    res = manifest.get("reproduce") or {}
+    metrics = {
+        "landfills": res.get("n_sites"),
+        "figures_compared": res.get("n_figures"),
+        "figures_that_differ": res.get("n_different"),
+    }
+    note = "The passes"
+    if manifest.get("model_run"):
+        note += f" of model run {manifest['model_run']}"
+    note += (
+        " were fitted again with the same settings, and every stored figure was compared with "
+        "the refit's. A figure counts as the same only if it is equal to the last digit. The "
+        "check also confirms the fit's passes are still the ones in the pass table."
+    )
+    if res.get("passes_same") is False:
+        note += " The fit's passes have changed since it was made."
+    if res.get("versions_changed"):
+        note += " Library versions differ from the ones the fit recorded."
+    if manifest.get("provisional"):
+        note += " Provisional: detection curves not yet confirmed."
+    return metrics, note
+
+
 def _placebo(text: str) -> dict:
     out = {}
     m = re.search(r"False-positive rate \(drop or rise\): \*\*([0-9.]+)\*\*", text)
@@ -489,6 +514,8 @@ def _rows(reports_root: Path) -> list[dict]:
             metrics, note = _operator(manifest)
         elif gate == "sensitivity":
             metrics, note = _sensitivity(manifest)
+        elif gate == "reproduce":
+            metrics, note = _reproduce(manifest)
         else:
             note = text.splitlines()[0].lstrip("# ").strip()
         rows.append(

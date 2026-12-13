@@ -12,6 +12,7 @@ const GATES: Record<string, string> = {
   placebo: 'Placebo: false calls on dates with no repair stay at or below 10%',
   power: 'Power: the smallest drop the test can catch 80% of the time',
   sensitivity: 'Sensitivity: how far the estimates move when an assumed input changes',
+  reproduce: 'Repeat: fitting the same passes again gives every stored figure back exactly',
 };
 // Checks with no pass mark. The database stores their result as dry-run.
 const REPORT_ONLY = new Set(['sensitivity']);
