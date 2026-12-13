@@ -1012,6 +1012,33 @@ def validate_sensitivity(
         raise typer.Exit(code=1) from exc
 
 
+@validate_app.command("reproduce")
+def validate_reproduce(
+    run_id: Annotated[
+        str | None,
+        typer.Option(
+            help="Model run to check. Default: the official and the screening fit named in "
+            "config/project.yaml."
+        ),
+    ] = None,
+    allow_unconfirmed: Annotated[bool, typer.Option()] = False,
+) -> None:
+    """Fit a named model run again from its own passes and require its stored figures back,
+    equal to the last digit; also check its passes are still in the pass table.
+
+    One fit per model run checked (decision record 0045). Exit 1 when a run does not repeat,
+    2 when a run or the pass table is missing. The report gives overall figures only.
+    """
+    from methanewatch.model.run import ConfigNotReadyError
+    from methanewatch.validate import gates
+
+    try:
+        _gate(_run_or_exit(gates.reproduce, run_id, allow_unconfirmed=allow_unconfirmed))
+    except ConfigNotReadyError as exc:
+        typer.secho(str(exc), fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=1) from exc
+
+
 @validate_app.command("repair-synthetic")
 def validate_repair_synthetic(
     worlds: Annotated[int, typer.Option(help="Independent simulated worlds.")] = 40,

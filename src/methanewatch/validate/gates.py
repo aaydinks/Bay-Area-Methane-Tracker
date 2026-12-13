@@ -149,6 +149,28 @@ def sensitivity(run_id: str | None = None, *, allow_unconfirmed: bool = False) -
     return True
 
 
+def reproduce(run_id: str | None = None, *, allow_unconfirmed: bool = False) -> bool:
+    """The repeat check (ADR 0045) for one model run, else for the official and screening fits
+    named in ``config/project.yaml``. Writes a report per fit; True when every fit repeats."""
+    from methanewatch.validate import reproduce as check
+
+    project, out_root = _out_root()
+    if run_id:
+        runs = {"named": run_id}
+    else:
+        named = {
+            "official": project.publish.official_model_run,
+            "screening": project.publish.screening_model_run,
+        }
+        runs = {role: run for role, run in named.items() if run}
+        if not runs:
+            raise FileNotFoundError(
+                "no model run to check: config/project.yaml names no official or screening fit; "
+                "pass --run-id"
+            )
+    return check.report(project, out_root, runs, allow_unconfirmed=allow_unconfirmed).passed
+
+
 def placebo(**kwargs) -> str:
     """Gate 5 on the real pass schedules: "pass", "fail" or "not-judged" (ADR 0039).
 

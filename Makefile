@@ -27,11 +27,13 @@ refresh: ## pull every source again and rebuild data/interim (safe to repeat)
 validate-quick: ## 20-replicate synthetic coverage check
 	uv run mw validate synthetic --quick
 
-# End-to-end rebuild from cached raw pulls. Steps fill in as each phase lands.
+# Rebuild the site and pass tables from what is on disk, then fit each named model run again
+# and require its stored figures back exactly (decision record 0045). The Gate 1 report is not
+# part of this: its output lists counts that stay out of the repository.
 all:
 	uv run mw sites build
 	uv run mw coverage build
-	uv run mw validate gate1
+	uv run mw validate reproduce --allow-unconfirmed
 
 clean:
 	rm -rf .pytest_cache .ruff_cache .hypothesis htmlcov
