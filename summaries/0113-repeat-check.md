@@ -1,6 +1,6 @@
 # PR #113: A check that the published figures can be made again
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/113)
+**Status:** merged 2026-12-13 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/113)
 
 ## In one sentence
 
