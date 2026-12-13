@@ -379,10 +379,15 @@ The POD and release-probability checks are `mw validate sensitivity` (ADR 0041):
 
 A site is reported as `insufficient_data` instead of a number when any of these holds:
 - it has fewer than 8 usable overpasses in the period,
+- it has no usable overpass with a detected plume (ADR 0044),
 - the 90% interval for E_s spans more than 2 orders of magnitude,
 - it failed the diagnostics.
 
 Thresholds are tunable once the synthetic tests show what is achievable.
+
+The rule is applied when a fit writes its estimates and again when a stored fit is published or
+compared with operators' reports, so a site is always shown under the current rule (ADR 0044).
+Applied to a stored fit it only ever removes a number.
 
 ---
 

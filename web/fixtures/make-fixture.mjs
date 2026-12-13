@@ -230,7 +230,7 @@ RUNS.push({
 });
 site_estimates.push(
   { publish_id: REVIEW, model_run_id: SCREENING_RUN, site_id: 'altamont', period: 'all', n_usable_overpasses: 26, n_detections: 5, f_med: 0.17, f_lo: 0.08, f_hi: 0.31, qbar_kg_hr_med: 350, qbar_kg_hr_lo: 160, qbar_kg_hr_hi: 800, e_t_yr_med: 520, e_t_yr_lo: 140, e_t_yr_hi: 1700, status: 'provisional', insufficient_reason: null, rhat_max: 1.005, ess_bulk_min: 700, divergences: 0, provisional: true, restricted: true, public_scope: false },
-  { publish_id: REVIEW, model_run_id: SCREENING_RUN, site_id: 'keller-canyon', period: 'all', n_usable_overpasses: 12, n_detections: 0, f_med: 0.04, f_lo: 0.002, f_hi: 0.2, qbar_kg_hr_med: 280, qbar_kg_hr_lo: 50, qbar_kg_hr_hi: 1500, e_t_yr_med: 90, e_t_yr_lo: 2, e_t_yr_hi: 1300, status: 'insufficient_data', insufficient_reason: 'the 90% range is too wide (its top is more than 100 times its bottom)', rhat_max: 1.005, ess_bulk_min: 700, divergences: 0, provisional: true, restricted: true, public_scope: false },
+  { publish_id: REVIEW, model_run_id: SCREENING_RUN, site_id: 'keller-canyon', period: 'all', n_usable_overpasses: 12, n_detections: 0, f_med: 0.04, f_lo: 0.002, f_hi: 0.2, qbar_kg_hr_med: 280, qbar_kg_hr_lo: 50, qbar_kg_hr_hi: 1500, e_t_yr_med: 90, e_t_yr_lo: 2, e_t_yr_hi: 1300, status: 'insufficient_data', insufficient_reason: 'no plume was detected in 12 usable passes, so no estimate is given', rhat_max: 1.005, ess_bulk_min: 700, divergences: 0, provisional: true, restricted: true, public_scope: false },
 );
 
 const checks = PUBS.flatMap((pub) => [

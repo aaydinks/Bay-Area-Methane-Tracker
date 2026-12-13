@@ -168,7 +168,7 @@ def _write_inputs(tmp_path, *, bad_description=False, demo=False, cloud_detail=T
             "site_id": list(SITES),
             "period": "all",
             "run_id": "model-1",
-            "n_usable_overpasses": [2, 1],
+            "n_usable_overpasses": [12, 1],
             "n_detections": [2, 0],
             "f_med": [0.3, None],
             "f_lo": [0.2, None],
@@ -478,21 +478,24 @@ def test_cli_build_writes_a_snapshot(tmp_path, monkeypatch):
 
 
 def test_insufficient_reasons_name_the_part_of_the_rule_that_applies():
-    # The rule (PLAN 6.6): fewer than 8 usable passes, a 90% range over 2 orders of magnitude,
-    # or failed diagnostics. Each insufficient row says which; estimated rows say nothing.
+    # The rule (PLAN 6.6): fewer than 8 usable passes, no detected plume, a 90% range over
+    # 2 orders of magnitude, or failed diagnostics. Each insufficient row says which; estimated
+    # rows say nothing.
     from methanewatch.config import load_model
 
     cfg = load_model()
+    sites = ["ok", "few", "wide", "diverged", "few-and-wide", "old-rule", "unseen", "unseen-wide"]
     est = pd.DataFrame(
         {
-            "site_id": ["ok", "few", "wide", "diverged", "few-and-wide", "old-rule"],
-            "n_usable_overpasses": [28, 5, 18, 30, 6, 30],
-            "e_t_yr_lo": [11000.0, 900.0, 8.0, 300.0, 1.0, 300.0],
-            "e_t_yr_hi": [17000.0, 1800.0, 998.0, 1500.0, 900.0, 1500.0],
-            "status": ["provisional"] + ["insufficient_data"] * 5,
-            "rhat_max": [1.005, 1.005, 1.005, 1.005, 1.005, 1.005],
-            "ess_bulk_min": [700.0] * 6,
-            "divergences": [0, 0, 0, 2, 0, 0],
+            "site_id": sites,
+            "n_usable_overpasses": [28, 5, 18, 30, 6, 30, 18, 1],
+            "n_detections": [20, 2, 3, 9, 1, 9, 0, 0],
+            "e_t_yr_lo": [11000.0, 900.0, 8.0, 300.0, 1.0, 300.0, 10.0, 1.0],
+            "e_t_yr_hi": [17000.0, 1800.0, 998.0, 1500.0, 900.0, 1500.0, 900.0, 900.0],
+            "status": ["provisional"] + ["insufficient_data"] * 7,
+            "rhat_max": [1.005] * 8,
+            "ess_bulk_min": [700.0] * 8,
+            "divergences": [0, 0, 0, 2, 0, 0, 0, 0],
         }
     )
     r = snap.insufficient_reasons(est, cfg).set_axis(est["site_id"])
@@ -503,6 +506,53 @@ def test_insufficient_reasons_name_the_part_of_the_rule_that_applies():
     assert r["few-and-wide"].startswith("too few usable passes (6;")
     assert "; the 90% range is too wide" in r["few-and-wide"]
     assert r["old-rule"] == "marked insufficient by the model run"
+    # No detected plume is its own reason (ADR 0044), and it stands in for the wide range that
+    # always comes with it.
+    assert r["unseen"] == "no plume was detected in 18 usable passes, so no estimate is given"
+    assert r["unseen-wide"] == (
+        "too few usable passes (1; at least 8 needed); "
+        "no plume was detected in 1 usable pass, so no estimate is given"
+    )
+
+
+def test_a_stored_fit_is_published_under_todays_rule(tmp_path):
+    # A fit made before the no-detection rule stored an estimate for a site whose range sat just
+    # inside the line. Publishing shows that site as insufficient, with the reason, and leaves
+    # the fit's own file as it was (ADR 0044).
+    from methanewatch.config import load_model
+
+    cfg = load_model()
+    folder = tmp_path / "site_estimates"
+    folder.mkdir()
+    stored = pd.DataFrame(
+        {
+            "site_id": ["seen", "unseen", "failed"],
+            "period": "all",
+            "run_id": "fit-old",
+            "n_usable_overpasses": [28, 18, 30],
+            "n_detections": [24, 0, 9],
+            "E_t_yr_med": [14500.0, 160.0, 700.0],
+            "E_t_yr_lo": [11400.0, 10.1, 300.0],
+            "E_t_yr_hi": [18100.0, 1001.0, 1500.0],
+            "status": ["provisional", "provisional", "insufficient_data"],
+            "rhat_max": 1.004,
+            "ess_bulk_min": 700.0,
+            "divergences": 0,
+        }
+    )
+    stored.to_parquet(folder / "fit-old.parquet")
+    rows = snap._estimate_rows(tmp_path, "fit-old", cfg).set_index("site_id")
+    assert rows["status"].to_dict() == {
+        "seen": "provisional",
+        "unseen": "insufficient_data",
+        "failed": "insufficient_data",  # what the fit itself marked stays marked
+    }
+    assert rows.loc["unseen", "insufficient_reason"] == (
+        "no plume was detected in 18 usable passes, so no estimate is given"
+    )
+    assert pd.isna(rows.loc["seen", "insufficient_reason"])
+    kept = pd.read_parquet(folder / "fit-old.parquet")
+    assert list(kept["status"]) == ["provisional", "provisional", "insufficient_data"]
 
 
 def _set_model_manifest(tmp_path, **fields):

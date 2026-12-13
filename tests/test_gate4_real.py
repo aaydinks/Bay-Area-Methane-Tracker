@@ -155,6 +155,8 @@ def _operator_inputs(tmp_path, notes=None):
     pd.DataFrame(
         {
             "site_id": ["site-a", "site-b"],
+            "n_usable_overpasses": [20, 20],
+            "n_detections": [6, 2],
             "E_t_yr_med": [9876.5, 120.0],
             "E_t_yr_lo": [8765.4, 80.0],
             "E_t_yr_hi": [11234.5, 160.0],

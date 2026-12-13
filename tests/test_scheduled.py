@@ -95,7 +95,7 @@ def name_fit(
     if "estimates" not in missing:
         pd.DataFrame(
             {"site_id": list(sites), "period": "all", "run_id": run_id,
-             "n_usable_overpasses": 10, "n_detections": [1, 0, 0][: len(sites)],
+             "n_usable_overpasses": 10, "n_detections": [1, 0, 2][: len(sites)],
              "f_med": 0.2, "f_lo": 0.1, "f_hi": 0.4,
              "qbar_kg_hr_med": 500.0, "qbar_kg_hr_lo": 300.0, "qbar_kg_hr_hi": 800.0,
              "E_t_yr_med": 876.0, "E_t_yr_lo": 300.0, "E_t_yr_hi": 2000.0,

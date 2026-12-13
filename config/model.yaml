@@ -39,6 +39,10 @@ diagnostics:
 insufficient_data:
   min_usable_overpasses: 8
   max_interval_orders_of_magnitude: 2.0
+  # A site with no detected plume gets no number (ADR 0044): what the fit says about it is the
+  # prior and the detection limits, and its range sits on the line above, so its status would
+  # otherwise turn on sampling noise.
+  min_detections: 1
 
 interval_mass: 0.90
 

@@ -31,6 +31,7 @@ from methanewatch.config import (
 )
 from methanewatch.model import simulate
 from methanewatch.model.grid import LogRateGrid
+from methanewatch.model.sufficiency import under_current_rule
 from methanewatch.provenance import new_id, run_manifest
 from methanewatch.validate import holdout, matched_pairs, operator, sensitivity
 
@@ -331,6 +332,7 @@ _OPERATOR_PUBLIC = ["site_id", "year", "reported_ch4_t", "direction", "status"]
 def operator_report(project: ProjectConfig, out_root: Path, run_id: str) -> operator.OperatorResult:
     processed = project.resolve(project.paths.processed)
     est = pd.read_parquet(processed / "site_estimates" / f"{run_id}.parquet")
+    est = under_current_rule(est, load_model().insufficient_data)
     det = pd.read_parquet(processed / "runs" / f"{run_id}-detections.parquet")
     rep_path = project.resolve(project.paths.interim) / "operator_reports.parquet"
     if not rep_path.exists():

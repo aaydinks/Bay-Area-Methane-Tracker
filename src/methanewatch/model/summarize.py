@@ -9,6 +9,7 @@ import xarray as xr
 from methanewatch import schemas
 from methanewatch.config import ModelConfig
 from methanewatch.model.persistence import Diagnostics, ModelData, posterior_draws
+from methanewatch.model.sufficiency import too_little_data
 
 
 def quantiles(draws: np.ndarray, mass: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
@@ -42,13 +43,7 @@ def summarize(
         med, lo, hi = quantiles(posterior_draws(idata, name), mass)
         out[f"{col}_med"], out[f"{col}_lo"], out[f"{col}_hi"] = med, lo, hi
 
-    rule = cfg.insufficient_data
-    width = np.log10(out["E_t_yr_hi"] / out["E_t_yr_lo"].clip(lower=1e-12))
-    insufficient = (
-        (out["n_usable_overpasses"] < rule.min_usable_overpasses)
-        | (width > rule.max_interval_orders_of_magnitude)
-        | (not diag.ok)
-    )
+    insufficient = too_little_data(out, cfg.insufficient_data) | (not diag.ok)
     ok_status = "provisional" if provisional else "estimate"
     out["status"] = np.where(insufficient, "insufficient_data", ok_status)
     out["rhat_max"] = diag.rhat_max
