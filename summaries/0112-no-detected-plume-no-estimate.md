@@ -1,6 +1,6 @@
 # PR #112: A landfill with no detected plume gets no estimate
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/112)
+**Status:** merged 2026-12-13 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/112)
 
 ## In one sentence
 
