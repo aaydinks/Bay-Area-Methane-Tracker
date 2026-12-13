@@ -315,6 +315,8 @@ class Diagnostics(_Strict):
 class InsufficientData(_Strict):
     min_usable_overpasses: int
     max_interval_orders_of_magnitude: float
+    # Usable passes with a plume a site needs before it gets a number (ADR 0044). 0 = no such rule.
+    min_detections: int = Field(default=0, ge=0)
 
 
 class CovariateSettings(_Strict):

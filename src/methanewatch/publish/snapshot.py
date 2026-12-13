@@ -34,6 +34,7 @@ from methanewatch.config import (
     load_public_scope,
 )
 from methanewatch.ingest.airdistrict import regulator_problems
+from methanewatch.model.sufficiency import under_current_rule
 from methanewatch.provenance import git_dirty, git_sha, new_id, utcnow
 from methanewatch.publish import schemas as pub
 from methanewatch.publish.labels import label_result
@@ -349,6 +350,15 @@ def check_wording(tables: dict[str, pd.DataFrame]) -> list[str]:
     return problems
 
 
+def _no_plume_reason(n_passes: int, n_detections: int, rule) -> str:
+    """Why a site with too few passes showing a plume has no number, in plain words."""
+    passes = "1 usable pass" if n_passes == 1 else f"{n_passes} usable passes"
+    if n_detections == 0:
+        return f"no plume was detected in {passes}, so no estimate is given"
+    need = rule.min_detections
+    return f"a plume was detected in only {n_detections} of {passes} (at least {need} needed)"
+
+
 def insufficient_reasons(est: pd.DataFrame, model: ModelConfig) -> pd.Series:
     """Why each insufficient estimate is insufficient, from the rule in PLAN section 6.6.
 
@@ -362,6 +372,7 @@ def insufficient_reasons(est: pd.DataFrame, model: ModelConfig) -> pd.Series:
     hi = pd.to_numeric(est["e_t_yr_hi"], errors="coerce")
     too_wide = (hi / lo) > factor
     too_few = est["n_usable_overpasses"] < rule.min_usable_overpasses
+    undetected = est["n_detections"] < rule.min_detections
     failed = (
         (est["rhat_max"] > lim.rhat_max)
         | (est["ess_bulk_min"] < lim.ess_bulk_min)
@@ -376,7 +387,10 @@ def insufficient_reasons(est: pd.DataFrame, model: ModelConfig) -> pd.Series:
         if too_few.iloc[i]:
             n, need = int(est["n_usable_overpasses"].iloc[i]), rule.min_usable_overpasses
             parts.append(f"too few usable passes ({n}; at least {need} needed)")
-        if too_wide.iloc[i]:
+        if undetected.iloc[i]:
+            n = int(est["n_usable_overpasses"].iloc[i])
+            parts.append(_no_plume_reason(n, int(est["n_detections"].iloc[i]), rule))
+        if too_wide.iloc[i] and not undetected.iloc[i]:
             parts.append(
                 f"the 90% range is too wide (its top is more than {factor:,.0f} times its bottom)"
             )
@@ -389,6 +403,7 @@ def insufficient_reasons(est: pd.DataFrame, model: ModelConfig) -> pd.Series:
 def _estimate_rows(processed: Path, run_id: str, model: ModelConfig) -> pd.DataFrame:
     """One fit's estimates with the published column names, its run id and the reasons."""
     est = pd.read_parquet(processed / "site_estimates" / f"{run_id}.parquet")
+    est = under_current_rule(est, model.insufficient_data)
     est = est.rename(
         columns={"E_t_yr_med": "e_t_yr_med", "E_t_yr_lo": "e_t_yr_lo", "E_t_yr_hi": "e_t_yr_hi"}
     )
