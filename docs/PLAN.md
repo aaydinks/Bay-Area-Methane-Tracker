@@ -456,6 +456,21 @@ On the real pass schedules (ADR 0039, `mw validate placebo`): a fake date on the
 
 ---
 
+### 8.6 Repeat check (`validate reproduce`, ADR 0045)
+
+For each named model run (the official and the screening fit, or `--run-id`):
+- compare the passes the run stored with today's pass table, for its own sites and instruments;
+- fit the stored passes again with the run's recorded sampler settings and covariates;
+- compare every stored figure with the refit's: the median and both ends of the 90% interval for
+  f, Q̄ and E, the three sampler diagnostics, the pass and detection counts, and the status under
+  the current insufficient-data rule.
+
+**Pass:** the passes are unchanged and every figure is equal to the last digit. No tolerance.
+One report per run under `reports/validation/reproduce/`, overall figures only. Run it before a
+model run is named in `config/project.yaml` and before a release is tagged.
+
+---
+
 ## 9. Impact accounting (`impact.py`)
 
 ### 9.1 Functions
@@ -599,7 +614,10 @@ Total ≈ 109 hours. If behind schedule, cut in this order: S2 quantification be
 
 ## 15. Definition of done (week 12)
 
-- [ ] `make all` reproduces every published number from cached raw data on a clean checkout
+- [ ] `make all` reproduces every published number from cached raw data on a clean checkout.
+  Part done (ADR 0045): `make all` ends with `mw validate reproduce`, which fits each named model
+  run again from its stored passes and requires its figures back exactly. Still open: rebuilding
+  the pass table from the cached raw pulls with no network, for every source.
 - [ ] Gates 1–5 reports committed under `reports/validation/` with passing status (or documented fallback for Gate 2)
 - [ ] `site_estimates` for all screened sites, with intervals or "insufficient data"
 - [ ] Repair results for every documented repair at the 5 pilots: effect, interval, call, and minimum detectable effect
