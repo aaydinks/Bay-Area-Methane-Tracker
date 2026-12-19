@@ -102,13 +102,28 @@ def _read_band(url: str, bounds: tuple[float, float, float, float], size: int) -
         return src.read(1, window=w, out_shape=(size, size), resampling=Resampling.average)
 
 
-def crop(product_uri: str, lon: float, lat: float, half_m: float, out: Path, tags: dict) -> Path:
-    """Write a 20 m GeoTIFF of ``BANDS`` centred on (lon, lat); 10 m bands are averaged."""
+def crop(
+    product_uri: str,
+    lon: float,
+    lat: float,
+    half_m: float,
+    out: Path,
+    tags: dict,
+    *,
+    snap_m: float | None = None,
+) -> Path:
+    """Write a 20 m GeoTIFF of ``BANDS`` centred on (lon, lat); 10 m bands are averaged.
+
+    ``snap_m`` moves the centre to the nearest multiple of that many metres, so that crops of
+    different passes share one pixel grid.
+    """
     urls = band_urls(product_uri)
     consts = radiometric_constants(_get(urls["metadata"]).text)
     with rasterio.Env(**GDAL_ENV), rasterio.open(_vsi(urls["B11"])) as ref:
         crs = ref.crs
         x, y = Transformer.from_crs(4326, crs, always_xy=True).transform(lon, lat)
+        if snap_m:
+            x, y = round(x / snap_m) * snap_m, round(y / snap_m) * snap_m
         bounds = (x - half_m, y - half_m, x + half_m, y + half_m)
         left, bottom, right, top = ref.bounds
         if bounds[0] < left or bounds[1] < bottom or bounds[2] > right or bounds[3] > top:

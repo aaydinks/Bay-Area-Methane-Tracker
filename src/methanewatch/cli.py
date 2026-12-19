@@ -184,6 +184,11 @@ def config_check() -> None:
         pending.append("model.grid.q_min_kg_hr (unset)")
     elif not model.grid.q_min_confirmed:
         pending.append("model.grid.q_min_kg_hr")
+    s2 = config.load_sentinel2()
+    if s2.column is not None and not s2.column.confirmed:
+        pending.append("sentinel2.column")
+    if s2.crosscheck is not None and not s2.crosscheck.limit_kg_hr.confirmed:
+        pending.append("sentinel2.crosscheck.limit_kg_hr")
     if pending:
         typer.secho("unconfirmed (outputs will be provisional):", fg=typer.colors.YELLOW)
         for p in pending:
@@ -882,11 +887,31 @@ def validate_gate1() -> None:
 
 
 @validate_app.command("gate2")
-def validate_gate2() -> None:
-    """Sentinel-2 reproduces a plume Carbon Mapper also shows, with a rate in range."""
+def validate_gate2(
+    offline: Annotated[
+        bool, typer.Option(help="Use only the scenes, windows and winds already saved")
+    ] = False,
+    workers: Annotated[int, typer.Option(help="Parallel reads")] = 4,
+    skip_example: Annotated[
+        bool, typer.Option(help="Do not run the published example when no local plume matches")
+    ] = False,
+) -> None:
+    """Sentinel-2 reproduces a plume Carbon Mapper also shows, with a rate in range.
+
+    For each Carbon Mapper plume at a landfill: is there a Sentinel-2 scene within a day, is
+    it clear, is the plume large enough, does the plume test recover it, and do the rates
+    agree. With no local match it runs the plan's fallback on a published plume. Exits 0 on a
+    pass or a met fallback, 1 otherwise, and 2 when an input is missing. Writes
+    reports/validation/gate2/ (overall counts) and data/processed/validation/gate2/
+    (per-plume rows, never committed).
+    """
     from methanewatch.validate import gates
 
-    _gate(_run(gates.gate2_s2_reproduction))
+    _gate(
+        _run_or_exit(
+            gates.gate2_s2_reproduction, offline=offline, workers=workers, skip_example=skip_example
+        )
+    )
 
 
 @validate_app.command("matched-pairs")

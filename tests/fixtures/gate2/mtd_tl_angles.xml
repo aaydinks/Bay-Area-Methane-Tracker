@@ -1,0 +1,61 @@
+<!-- The mean angle blocks of the MTD_TL.xml of S2A_MSIL1C_20191120T101321_N0208_R022_T32SKA_20191120T104456.SAFE -->
+<Tile_Angles>
+<Mean_Sun_Angle>
+        <ZENITH_ANGLE unit="deg">53.5026850820105</ZENITH_ANGLE>
+        <AZIMUTH_ANGLE unit="deg">163.011098552767</AZIMUTH_ANGLE>
+      </Mean_Sun_Angle>
+<Mean_Viewing_Incidence_Angle_List>
+        <Mean_Viewing_Incidence_Angle bandId="0">
+          <ZENITH_ANGLE unit="deg">7.38609564916455</ZENITH_ANGLE>
+          <AZIMUTH_ANGLE unit="deg">104.534451311498</AZIMUTH_ANGLE>
+        </Mean_Viewing_Incidence_Angle>
+        <Mean_Viewing_Incidence_Angle bandId="9">
+          <ZENITH_ANGLE unit="deg">7.42755510349074</ZENITH_ANGLE>
+          <AZIMUTH_ANGLE unit="deg">104.604459678439</AZIMUTH_ANGLE>
+        </Mean_Viewing_Incidence_Angle>
+        <Mean_Viewing_Incidence_Angle bandId="10">
+          <ZENITH_ANGLE unit="deg">7.21552801910569</ZENITH_ANGLE>
+          <AZIMUTH_ANGLE unit="deg">103.945803047749</AZIMUTH_ANGLE>
+        </Mean_Viewing_Incidence_Angle>
+        <Mean_Viewing_Incidence_Angle bandId="1">
+          <ZENITH_ANGLE unit="deg">7.14844833104767</ZENITH_ANGLE>
+          <AZIMUTH_ANGLE unit="deg">103.573549447986</AZIMUTH_ANGLE>
+        </Mean_Viewing_Incidence_Angle>
+        <Mean_Viewing_Incidence_Angle bandId="2">
+          <ZENITH_ANGLE unit="deg">7.18003804713499</ZENITH_ANGLE>
+          <AZIMUTH_ANGLE unit="deg">103.814231490179</AZIMUTH_ANGLE>
+        </Mean_Viewing_Incidence_Angle>
+        <Mean_Viewing_Incidence_Angle bandId="3">
+          <ZENITH_ANGLE unit="deg">7.21886018660639</ZENITH_ANGLE>
+          <AZIMUTH_ANGLE unit="deg">103.997597977757</AZIMUTH_ANGLE>
+        </Mean_Viewing_Incidence_Angle>
+        <Mean_Viewing_Incidence_Angle bandId="4">
+          <ZENITH_ANGLE unit="deg">7.24395992084094</ZENITH_ANGLE>
+          <AZIMUTH_ANGLE unit="deg">104.125764815624</AZIMUTH_ANGLE>
+        </Mean_Viewing_Incidence_Angle>
+        <Mean_Viewing_Incidence_Angle bandId="5">
+          <ZENITH_ANGLE unit="deg">7.27318592027868</ZENITH_ANGLE>
+          <AZIMUTH_ANGLE unit="deg">104.212698328791</AZIMUTH_ANGLE>
+        </Mean_Viewing_Incidence_Angle>
+        <Mean_Viewing_Incidence_Angle bandId="6">
+          <ZENITH_ANGLE unit="deg">7.31118626143298</ZENITH_ANGLE>
+          <AZIMUTH_ANGLE unit="deg">104.346507722301</AZIMUTH_ANGLE>
+        </Mean_Viewing_Incidence_Angle>
+        <Mean_Viewing_Incidence_Angle bandId="7">
+          <ZENITH_ANGLE unit="deg">7.16263754788114</ZENITH_ANGLE>
+          <AZIMUTH_ANGLE unit="deg">103.696079791253</AZIMUTH_ANGLE>
+        </Mean_Viewing_Incidence_Angle>
+        <Mean_Viewing_Incidence_Angle bandId="8">
+          <ZENITH_ANGLE unit="deg">7.34883851838622</ZENITH_ANGLE>
+          <AZIMUTH_ANGLE unit="deg">104.373910016867</AZIMUTH_ANGLE>
+        </Mean_Viewing_Incidence_Angle>
+        <Mean_Viewing_Incidence_Angle bandId="11">
+          <ZENITH_ANGLE unit="deg">7.28471391603218</ZENITH_ANGLE>
+          <AZIMUTH_ANGLE unit="deg">104.124865525251</AZIMUTH_ANGLE>
+        </Mean_Viewing_Incidence_Angle>
+        <Mean_Viewing_Incidence_Angle bandId="12">
+          <ZENITH_ANGLE unit="deg">7.35535091091207</ZENITH_ANGLE>
+          <AZIMUTH_ANGLE unit="deg">104.316551496295</AZIMUTH_ANGLE>
+        </Mean_Viewing_Incidence_Angle>
+      </Mean_Viewing_Incidence_Angle_List>
+</Tile_Angles>

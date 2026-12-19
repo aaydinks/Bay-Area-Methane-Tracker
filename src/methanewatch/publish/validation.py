@@ -192,6 +192,43 @@ def _reproduce(manifest: dict) -> tuple[dict, str]:
     return metrics, note
 
 
+def _gate2(manifest: dict) -> tuple[dict, str]:
+    """Overall counts and a plain note for Gate 2, the Sentinel-2 cross-check (ADR 0048)."""
+    g = manifest.get("gate2") or {}
+    keys = {
+        "plumes": "plumes",
+        "with_scene": "scene_within_a_day",
+        "with_clear_scene": "clear_scene",
+        "above_limit_with_clear_scene": "large_enough_with_a_clear_scene",
+        "tested": "tested",
+        "recovered": "recovered",
+        "above_limit_intervals_overlap": "rates_that_agree",
+    }
+    metrics = {label: g.get(key) for key, label in keys.items()}
+    note = (
+        "Gate 2: does Sentinel-2 show a plume that Carbon Mapper also shows, with a rate whose "
+        "range overlaps Carbon Mapper's? Counts are of Carbon Mapper plumes at all landfills."
+    )
+    status = g.get("status")
+    example = g.get("example") or {}
+    if status == "fallback":
+        note += (
+            " No local plume was reproduced. Under the plan's fallback, the method reproduced "
+            "a published plume elsewhere with a rate inside the published range."
+        )
+    elif status == "fail":
+        note += " No local plume was reproduced"
+        note += (
+            f", and the plan's fallback was not met: {example['reason']}."
+            if example.get("reason")
+            else "."
+        )
+    if manifest.get("provisional"):
+        note += " Provisional: the signal-to-methane conversion and the wind calibration are "
+        note += "not yet confirmed."
+    return metrics, note
+
+
 def _placebo(text: str) -> dict:
     out = {}
     m = re.search(r"False-positive rate \(drop or rise\): \*\*([0-9.]+)\*\*", text)
@@ -516,6 +553,8 @@ def _rows(reports_root: Path) -> list[dict]:
             metrics, note = _sensitivity(manifest)
         elif gate == "reproduce":
             metrics, note = _reproduce(manifest)
+        elif gate == "gate2":
+            metrics, note = _gate2(manifest)
         else:
             note = text.splitlines()[0].lstrip("# ").strip()
         rows.append(

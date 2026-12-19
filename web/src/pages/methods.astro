@@ -13,6 +13,7 @@ const GATES: Record<string, string> = {
   power: 'Power: the smallest drop the test can catch 80% of the time',
   sensitivity: 'Sensitivity: how far the estimates move when an assumed input changes',
   reproduce: 'Repeat: fitting the same passes again gives every stored figure back exactly',
+  gate2: 'Sentinel-2 cross-check: Sentinel-2 shows a plume Carbon Mapper also shows, with a rate in range',
 };
 // Checks with no pass mark. The database stores their result as dry-run.
 const REPORT_ONLY = new Set(['sensitivity']);
@@ -85,7 +86,7 @@ function metricText(m: unknown): string {
               <tr>
                 <th scope="row">{GATES[r.gate] ?? r.gate}</th>
                 <td><span class="mono">{r.run_id}</span><br /><span class="muted">{date(r.created_at)}</span></td>
-                <td>{REPORT_ONLY.has(r.gate) ? 'report only' : r.result}{r.superseded ? ' (superseded)' : ''}</td>
+                <td>{REPORT_ONLY.has(r.gate) ? 'report only' : r.gate === 'gate2' && r.result === 'dry-run' ? 'fallback (see note)' : r.result}{r.superseded ? ' (superseded)' : ''}</td>
                 <td>{metricText(r.metrics)}</td>
                 <td>{r.note}</td>
               </tr>
