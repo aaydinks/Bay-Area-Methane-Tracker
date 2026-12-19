@@ -1,6 +1,6 @@
 # PR #116: The assumed detection limits beside Carbon Mapper's own
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/116)
+**Status:** merged 2026-12-18 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/116)
 
 ## In one sentence
 
