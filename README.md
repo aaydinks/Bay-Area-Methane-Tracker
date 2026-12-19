@@ -56,7 +56,7 @@ docs/               plan, decision records, technical note, briefing
 | Phase | Command | Gate |
 |---|---|---|
 | Site registry | `mw sites build` | — |
-| Ingest | `mw ingest carbonmapper / carbonmapper-co2 / carbonmapper-history / emit / ghgrp / ghgrp-detail / lmop / calenviroscreen / aqs / aqi / webfire / notices / pollutants / plume-notices` | — |
+| Ingest | `mw ingest carbonmapper / carbonmapper-co2 / carbonmapper-history / emit / ghgrp / ghgrp-detail / lmop / calenviroscreen / aqs / aqi / climate-trace / webfire / notices / pollutants / plume-notices` | — |
 | Map layer about the air (context) | `mw context pm25-layer` (writes `web/public/context/`, committed) | — |
 | County and air district lines on the map | `mw publish boundaries` (dry run; `--apply` writes the database's `boundaries` table) | public scope and confirmed terms only |
 | Overpasses | `mw coverage build`; `mw rebuild` builds the same table from the downloads saved under `data/raw` with the network forbidden (`--through YYYY-MM-DD` reads only downloads started by then; ADR 0046) | `mw validate gate1` |

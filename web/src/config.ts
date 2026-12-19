@@ -116,3 +116,12 @@ export const YEAR_LIST: Record<string, string> = {
   'carb-toxics':
     'The same facility record, for eight substances that nearly every landfill record lists, as the air district reported them to CARB. CARB notes that many facilities update their toxic figures only every few years, so a figure may date from an earlier inventory year, and that the figures are best read as upper values that may since have gone down.',
 };
+
+// Sources that are another group's model of the landfill itself (ADR 0053). Their rows are
+// stored as context, but they get their own section on a landfill's page, never the section
+// about the area around it and never beside the project's estimate or the operator's figures.
+// The text beside each is printed at the top of its section.
+export const MODELLED: Record<string, string> = {
+  'climate-trace':
+    "Climate TRACE, a coalition of research groups, publishes its own model of each landfill's emissions. These are its figures, not measurements and not this project's estimate. They are shown here as outside context only: they are not part of this project's estimate above, not compared with it and not used to rank landfills.",
+};

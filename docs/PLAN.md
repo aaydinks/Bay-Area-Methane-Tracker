@@ -799,3 +799,18 @@ Each is its own pull request from `main`. Sources were checked live on 2026-12-0
 - A count of readings over a limit is never ranked, coloured or compared between landfills: operators differ in how much they monitor and how fully they report.
 - A record enters `data/registry/checks.csv` only after a person has checked it against its source document (ADR 0010). Machine reading proposes rows; it does not enter them.
 - A report covers its own six months only. A period with no report on file has no row, and a kind of record the report lists nothing for reads "none listed", never zero.
+
+## 18. More pollutants and landfill records (December 2026)
+
+The owner asked for more data and more pollutants for each landfill. This section adds sources that do so. Each is its own pull request from `main`, with its own decision record. It changes no rule of sections 1 to 17: no figure added here enters the methane model, the before/after test or the operator comparison.
+
+### 18.1 Climate TRACE's modelled landfill emissions
+
+- **Source:** Climate TRACE's public API, version 7 (`https://api.climatetrace.org/v7`), no account. It was checked live on 2026-12-19: release v5.13.0, covering months up to 2026-09.
+- **What it adds:** another group's modelled figures for each landfill, for the release's newest full year:
+  - methane, non-methane volatile organic compounds and fine particles, in t/yr;
+  - Climate TRACE's own confidence label for the methane figure.
+- **Status:** built (ADR 0053).
+  - `mw ingest climate-trace` writes the figures for the landfills confirmed in `data/registry/climate_trace_crosswalk.csv`. A match is confirmed when Climate TRACE's point lies inside the outline and the names agree; anything weaker awaits a hand check.
+  - The figures are shown in their own section of a landfill's page, apart from the project's estimate and from the area around the landfill.
+  - The licence is CC BY 4.0. The source is still held to review copies, because Climate TRACE scales some estimates to plume detections, including Carbon Mapper's, and does not say which landfills.

@@ -1,0 +1,197 @@
+{
+ "assetType": "Sanitary Landfill",
+ "centroid": {
+  "latitude": 37.43325,
+  "longitude": -121.95713,
+  "srid": 4326
+ },
+ "confidence": [
+  {
+   "activity": "low",
+   "asset_type": "high",
+   "capacity": "low",
+   "capacity_factor": "low",
+   "ch4_emissions": "high",
+   "ch4_emissions_factor": "low",
+   "co2_emissions": "medium",
+   "co2_emissions_factor": "medium",
+   "n2o_emissions": "medium",
+   "n2o_emissions_factor": "medium",
+   "other_gas_emissions": "very low",
+   "other_gas_emissions_factor": "very low",
+   "total_co2e_100yrgwp": "high",
+   "total_co2e_20yrgwp": "high",
+   "year": 2021
+  },
+  {
+   "activity": "low",
+   "asset_type": "high",
+   "capacity": "low",
+   "capacity_factor": "low",
+   "ch4_emissions": "high",
+   "ch4_emissions_factor": "low",
+   "co2_emissions": "medium",
+   "co2_emissions_factor": "medium",
+   "n2o_emissions": "medium",
+   "n2o_emissions_factor": "medium",
+   "other_gas_emissions": "very low",
+   "other_gas_emissions_factor": "very low",
+   "total_co2e_100yrgwp": "high",
+   "total_co2e_20yrgwp": "high",
+   "year": 2022
+  },
+  {
+   "activity": "low",
+   "asset_type": "high",
+   "capacity": "low",
+   "capacity_factor": "low",
+   "ch4_emissions": "high",
+   "ch4_emissions_factor": "low",
+   "co2_emissions": "medium",
+   "co2_emissions_factor": "medium",
+   "n2o_emissions": "medium",
+   "n2o_emissions_factor": "medium",
+   "other_gas_emissions": "very low",
+   "other_gas_emissions_factor": "very low",
+   "total_co2e_100yrgwp": "high",
+   "total_co2e_20yrgwp": "high",
+   "year": 2023
+  },
+  {
+   "activity": "low",
+   "asset_type": "high",
+   "capacity": "low",
+   "capacity_factor": "low",
+   "ch4_emissions": "high",
+   "ch4_emissions_factor": "low",
+   "co2_emissions": "medium",
+   "co2_emissions_factor": "medium",
+   "n2o_emissions": "medium",
+   "n2o_emissions_factor": "medium",
+   "other_gas_emissions": "very low",
+   "other_gas_emissions_factor": "very low",
+   "total_co2e_100yrgwp": "high",
+   "total_co2e_20yrgwp": "high",
+   "year": 2024
+  },
+  {
+   "activity": "low",
+   "asset_type": "high",
+   "capacity": "low",
+   "capacity_factor": "low",
+   "ch4_emissions": "high",
+   "ch4_emissions_factor": "low",
+   "co2_emissions": "medium",
+   "co2_emissions_factor": "medium",
+   "n2o_emissions": "medium",
+   "n2o_emissions_factor": "medium",
+   "other_gas_emissions": "very low",
+   "other_gas_emissions_factor": "very low",
+   "total_co2e_100yrgwp": "high",
+   "total_co2e_20yrgwp": "high",
+   "year": 2025
+  }
+ ],
+ "country": "USA",
+ "emissions": [
+  {
+   "activity": 1224503.2265878597,
+   "activityUnits": "t of waste",
+   "capacity": 186000,
+   "capacityFactor": 6.5833506805798905,
+   "capacityUnits": "m2",
+   "emissionsFactor": 0.00040495780940650347,
+   "emissionsFactorUnits": "t of CH4 per t of waste",
+   "emissionsQuantity": 495.872144250215,
+   "gas": "ch4",
+   "year": 2021
+  },
+  {
+   "activity": 1242156.2379149892,
+   "activityUnits": "t of waste",
+   "capacity": 186000,
+   "capacityFactor": 6.678259343628975,
+   "capacityUnits": "m2",
+   "emissionsFactor": 0.0004049573216351989,
+   "emissionsFactorUnits": "t of CH4 per t of waste",
+   "emissionsQuantity": 503.02026315850895,
+   "gas": "ch4",
+   "year": 2022
+  },
+  {
+   "activity": 1259150.3478170894,
+   "activityUnits": "t of waste",
+   "capacity": 186000,
+   "capacityFactor": 6.76962552589833,
+   "capacityUnits": "m2",
+   "emissionsFactor": 0.0004049567870276178,
+   "emissionsFactorUnits": "t of CH4 per t of waste",
+   "emissionsQuantity": 509.901479236716,
+   "gas": "ch4",
+   "year": 2023
+  },
+  {
+   "activity": 1276787.909693788,
+   "activityUnits": "t of waste",
+   "capacity": 186000,
+   "capacityFactor": 6.864451127385958,
+   "capacityUnits": "m2",
+   "emissionsFactor": 0.00040494725877149063,
+   "emissionsFactorUnits": "t of CH4 per t of waste",
+   "emissionsQuantity": 517.031764063081,
+   "gas": "ch4",
+   "year": 2024
+  },
+  {
+   "activity": 1291261.9977805128,
+   "activityUnits": "t of waste",
+   "capacity": 186000,
+   "capacityFactor": 6.942268805271574,
+   "capacityUnits": "m2",
+   "emissionsFactor": 0.0004049557514257634,
+   "emissionsFactorUnits": "t of CH4 per t of waste",
+   "emissionsQuantity": 522.90397259874,
+   "gas": "ch4",
+   "year": 2025
+  }
+ ],
+ "id": 46008399,
+ "name": "Zanker Road (Nine Par) Slf",
+ "owners": null,
+ "sector": "waste",
+ "sourceType": "point-source",
+ "subsector": "solid-waste-disposal",
+ "subsectorRanks": [
+  {
+   "rank": 3770,
+   "year": 2021
+  },
+  {
+   "rank": 3772,
+   "year": 2022
+  },
+  {
+   "rank": 3772,
+   "year": 2023
+  },
+  {
+   "rank": 3744,
+   "year": 2024
+  },
+  {
+   "rank": 3745,
+   "year": 2025
+  }
+ ],
+ "totals": {
+  "activity": 6293859.719794239,
+  "activityUnits": "t of waste",
+  "capacity": 930000,
+  "capacityFactor": 6.767591096552945,
+  "capacityUnits": "m2",
+  "emissionsFactor": 0.00040495494605503933,
+  "emissionsFactorUnits": "t of CH4 per t of waste",
+  "emissionsQuantity": 2548.729623307261,
+  "gas": "ch4"
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "changelogUrl": "https://github.com/climatetracecoalition/methodology-documents/tree/main/2026/CHANGELOG",
+ "dataVersion": "v5.13.0",
+ "lastUpdated": "2026-11-23T16:48:32.777353Z",
+ "releaseDate": "2026-11-23",
+ "temporalCoverage": {
+  "end": "2026-09",
+  "frequency": "monthly",
+  "start": "2015-01"
+ }
+}
