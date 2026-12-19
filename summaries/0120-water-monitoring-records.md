@@ -1,6 +1,6 @@
 # PR #120: Each landfill's water-monitoring records, counted
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/120)
+**Status:** merged 2026-12-19 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/120)
 
 ## In one sentence
 
