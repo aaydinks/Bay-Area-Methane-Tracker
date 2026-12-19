@@ -101,8 +101,9 @@ on disk (62 EMIT, 29 Sentinel-2, 30 Carbon Mapper) and 2,049 saved Sen2Cor windo
 
 - **A refresh that half-fails can be told apart from the table it left.** The rebuild either
   gives the table for a stated set of downloads or says why not.
-- **A new platform code, a changed file or a missing download stops `make all`** instead of
-  leaving an older table in place.
+- **A new platform code, a changed file or a missing download stops `make all`** before the
+  repeat check. A pass table already on disk is left as it was, and the run's manifest says
+  it was not rebuilt.
 - **A Sen2Cor window left behind by an interrupted download has no manifest.** A refresh
   reuses it; the rebuild refuses it and names the file.
 - **A download with only a `no_l2a.json` is now possible**: a refresh that reads no new window
