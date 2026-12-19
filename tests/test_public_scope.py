@@ -44,13 +44,17 @@ def _sonoma_under_review(tmp_path):
 
 
 def test_committed_allowlist_is_exactly_what_is_public_today():
+    # Both regions and both tiers since 2026-12-19 (ADR 0055).
     scope = config.load_public_scope()
-    assert scope.regions == ("bay-area",) and scope.tiers == ("pilot",)
+    assert scope.regions == ("bay-area", "north-valley")
+    assert scope.tiers == ("pilot", "screen")
     assert scope.unknown_regions(config.load_project()) == []
-    assert scope.allows("bay-area", "pilot")
-    assert not scope.allows("bay-area", "screen")
-    assert not scope.allows("north-valley", "pilot")
+    for region in scope.regions:
+        for tier in scope.tiers:
+            assert scope.allows(region, tier)
     assert not scope.allows(None, "pilot") and not scope.allows("bay-area", None)
+    assert not PILOTS_ONLY.allows("bay-area", "screen")
+    assert not PILOTS_ONLY.allows("north-valley", "pilot")
 
 
 def test_allowlist_refuses_an_unknown_tier_and_reports_an_unknown_region():

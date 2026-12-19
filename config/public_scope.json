@@ -1,6 +1,6 @@
 {
-  "about": "Which regions and site tiers the public website may show (ADR 0021). Everything else stays on the review copy. `mw publish build` stamps each row from this file, the database enforces the stamp, and the public-output check reads this file again by itself. Only the project owner widens it, after a review window.",
+  "about": "Which regions and site tiers the public website may show (ADR 0021). Anything left out stays on the review copy. `mw publish build` stamps each row from this file, the database enforces the stamp, and the public-output check reads this file again by itself. Only the project owner widens it. On 2026-12-19 the owner opened both regions and both tiers (ADR 0055).",
   "version": 1,
-  "regions": ["bay-area"],
-  "tiers": ["pilot"]
+  "regions": ["bay-area", "north-valley"],
+  "tiers": ["pilot", "screen"]
 }

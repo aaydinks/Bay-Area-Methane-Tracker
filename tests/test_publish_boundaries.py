@@ -32,7 +32,7 @@ def _confirmed(key: str):
 
 
 def test_default_loads_the_nine_bay_area_counties_and_no_district():
-    plan = bnd.plan(PROJECT, config.load_public_scope(), TERMS, FOLDER)
+    plan = bnd.plan(PROJECT, _scope("bay-area"), TERMS, FOLDER)
     assert plan.regions == ("bay-area",)
     assert [o.boundary_id for o in plan.outlines] == [f"county-06{f}" for f in BAY_FIPS]
     assert {o.kind for o in plan.outlines} == {"county"}
@@ -155,8 +155,17 @@ def test_feature_matches_what_the_view_and_build_write():
 
 def test_cli_dry_run_lists_and_writes_nothing(monkeypatch):
     monkeypatch.delenv("SUPABASE_DB_URL", raising=False)
+    monkeypatch.setattr(config, "load_public_scope", lambda: _scope("bay-area"))
     result = CliRunner().invoke(app, ["publish", "boundaries"])
     assert result.exit_code == 0, result.output
     assert "county-06085" in result.output and "Santa Clara County" in result.output
     assert "carb-air-districts" in result.output
     assert "dry run: nothing was written" in result.output
+
+
+def test_cli_stops_while_a_region_in_the_scope_has_no_outline(monkeypatch):
+    # The committed scope holds the North Valley (ADR 0055); its counties are not in the file yet.
+    monkeypatch.delenv("SUPABASE_DB_URL", raising=False)
+    result = CliRunner().invoke(app, ["publish", "boundaries"])
+    assert result.exit_code == 2, result.output
+    assert "047" in result.output and "dry run" not in result.output
