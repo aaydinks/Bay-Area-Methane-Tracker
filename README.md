@@ -59,14 +59,29 @@ docs/               plan, decision records, technical note, briefing
 | Ingest | `mw ingest carbonmapper / carbonmapper-co2 / carbonmapper-history / emit / ghgrp / ghgrp-detail / lmop / calenviroscreen / aqs / aqi / webfire / notices / pollutants / plume-notices` | — |
 | Map layer about the air (context) | `mw context pm25-layer` (writes `web/public/context/`, committed) | — |
 | County and air district lines on the map | `mw publish boundaries` (dry run; `--apply` writes the database's `boundaries` table) | public scope and confirmed terms only |
-| Overpasses | `mw coverage build` | `mw validate gate1` |
+| Overpasses | `mw coverage build`; `mw rebuild` builds the same table from the downloads saved under `data/raw` with the network forbidden (`--through YYYY-MM-DD` reads only downloads started by then; ADR 0046) | `mw validate gate1` |
 | Sentinel-2 | `mw s2 search …`, `mw s2 site-clear` | `mw validate gate2` |
-| Persistence model | `mw model fit` | `mw validate synthetic` (85–95% coverage), `mw validate holdout` (checks the official fit; `--run-id` for another), `mw validate operator --run-id <fit>`, `mw validate sensitivity` (refits with the detection limits halved and doubled and with fewer plumes released; no pass mark), `mw validate reproduce` (fits each named run again and requires its stored figures back exactly; `make all` ends with it) |
+| Persistence model | `mw model fit` | `mw validate synthetic` (85–95% coverage), `mw validate holdout` (checks the official fit; `--run-id` for another), `mw validate operator --run-id <fit>`, `mw validate sensitivity` (refits with the detection limits halved and doubled and with fewer plumes released; no pass mark), `mw validate reproduce` (fits each named run again and requires its stored figures back exactly; `make all` runs `mw rebuild` and then this) |
 | Dashboard preview | `mw model demo`, then `mw report build --run-id demo-…` | — (SYNTHETIC, labelled) |
 | Repair verification | `mw repair propose` (proposals to check by hand), `mw repair count …` | `mw validate placebo` (Gate 5 on the real passes: false calls at fake dates ≤ 10%, judged only with enough passes; ADR 0039), `mw validate repair-synthetic` (dry run) |
 | Report | `mw report build --run-id …` | every page passes the wording check |
 
 Unbuilt steps exit with code 2 and say which week of the plan they belong to.
+
+### Rebuild from saved downloads
+
+`make all` makes the published estimates again from what is on disk, with no downloads:
+
+1. `mw rebuild` builds the site table, the scene tables of NASA EMIT, Sentinel-2 and Carbon Mapper, Sen2Cor's
+   clear shares, the pass table and the detections from `data/registry` and the finished downloads under
+   `data/raw`. The network is forbidden while it runs: a step that tries to connect fails and is named. Each
+   download is checked against the hashes in its manifest. If a source's downloads are not on disk, the pass
+   table is not written and the command exits 2 with what is missing; any other failure exits 1.
+2. `mw validate reproduce` then fits each named model run again and requires its stored figures back exactly.
+
+`make all THROUGH=2026-12-17` reads only the downloads started by the end of that UTC day, which gives the pass
+table as it stood then. It needs `data/raw` and the named fits under `data/processed` (`runs` and `site_estimates`), which are not in the
+repository. Decision records 0045 and 0046 say what the two steps do and do not cover.
 
 ### Scheduled run
 

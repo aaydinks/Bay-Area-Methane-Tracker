@@ -27,12 +27,14 @@ refresh: ## pull every source again and rebuild data/interim (safe to repeat)
 validate-quick: ## 20-replicate synthetic coverage check
 	uv run mw validate synthetic --quick
 
-# Rebuild the site and pass tables from what is on disk, then fit each named model run again
-# and require its stored figures back exactly (decision record 0045). The Gate 1 report is not
-# part of this: its output lists counts that stay out of the repository.
+# Rebuild the site and pass tables from the downloads saved under data/raw, with the network
+# forbidden (decision record 0046), then fit each named model run again and require its stored
+# figures back exactly (decision record 0045). Nothing is downloaded: a source whose downloads
+# are not on disk stops the run. THROUGH=YYYY-MM-DD reads only downloads started by the end of
+# that UTC day. The Gate 1 report is not part of this: its output lists counts that stay out
+# of the repository.
 all:
-	uv run mw sites build
-	uv run mw coverage build
+	uv run mw rebuild $(if $(THROUGH),--through $(THROUGH))
 	uv run mw validate reproduce --allow-unconfirmed
 
 clean:
