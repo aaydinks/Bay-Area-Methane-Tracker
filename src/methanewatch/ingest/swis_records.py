@@ -72,7 +72,7 @@ PAGE_SIZE = 100  # the page size SWIS's own inspection table asks for
 LOOKUP_BATCH = 20  # SWIS numbers asked for in one site lookup
 PACIFIC = ZoneInfo("America/Los_Angeles")
 SITES_DIR = "sites"  # one JSON file per landfill in a pull
-PAGES_DIR = "activity"  # one saved activity page per landfill in a pull
+PAGES_DIR = "activity"  # one stored activity page per landfill in a pull
 
 # The two kinds of item an inspector can note, under this project's names. SWIS heads the
 # first with a word the pages never print; pages say a state standard was noted as not met.
@@ -246,7 +246,7 @@ def _pull_site(
     years: list[int],
     pause_s: float,
 ) -> dict:
-    """Everything SWIS lists for one landfill, saved to the pull as it is read."""
+    """Everything SWIS lists for one landfill, written to the pull as it is read."""
     got: dict = {"swis_number": number, "matches": matches}
     if len(matches) != 1:
         return got
@@ -328,9 +328,9 @@ def pull(
 
     ``sites`` maps each registry ``site_id`` to its SWIS number. A number SWIS does not list
     exactly once is recorded with what SWIS answered and read no further. One call at a time,
-    with ``pause_s`` between calls. Each landfill is saved as soon as it is read, so a pull
-    that stops part way (SWIS is slow) is picked up where it stopped by the next run; only a
-    pull with a manifest is ever read.
+    with ``pause_s`` between calls. Each landfill is written to disk as soon as it is read, so
+    a pull that stops part way (SWIS can be slow) is picked up where it stopped by the next
+    run; only a pull with a manifest is ever read.
     """
     say = log or (lambda _msg: None)
     resume = unfinished_pulls(raw_root)

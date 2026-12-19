@@ -385,7 +385,7 @@ const NOTICES_CATALOGUE = [
 // records list none, and every detail; Sonoma Central has details only, some left blank;
 // Shoreline has nothing on file.
 const SWIS_INSPECTIONS_CATALOGUE = [
-  { metric_id: "swis_inspections", unit: "count", label: "Inspections of the landfill listed", caveat: "Inspections by the landfill's local enforcement agency, a county or city office that inspects it under the state's solid waste standards, as listed in CalRecycle's records. Inspections of other operations on the same site, such as a transfer station, are not counted. Agencies post inspections weeks or months after the visit." },
+  { metric_id: "swis_inspections", unit: "count", label: "Inspections of the landfill listed", caveat: "Inspections by the landfill's local enforcement agency, a county or city office that inspects it under the state's solid waste standards, as listed in CalRecycle's records. Inspections of other operations on the same site, such as a transfer station, are not counted. Agencies post most inspections within a month of the visit; a few take months." },
   { metric_id: "swis_inspections_not_met", unit: "count", label: "Of these, inspections where the inspector noted a state standard as not met", caveat: "The inspector's note on the day of the inspection. The operator can correct what was noted, and a note is not a finding by this project. One inspection is counted once, however many items were noted at it." },
   { metric_id: "swis_inspections_concern", unit: "count", label: "Of these, inspections where the inspector noted an area of concern", caveat: "CalRecycle's records list areas of concern apart from standards noted as not met." },
   { metric_id: "swis_inspections_gas_item", unit: "count", label: "Of these, inspections with a noted item under a landfill gas standard", caveat: "An item of either kind whose standard is about landfill gas. The state's gas standards (Title 27, sections 20917 to 20939) set limits for methane at the edge of the landfill, read at probes, and inside buildings on the site, and cover the gas control system. They are not a survey of methane at the landfill's surface, which other rules cover." },
@@ -406,7 +406,7 @@ const SWIS_DETAILS_CATALOGUE = [
 const SWIS_ON_FILE_CATALOGUE = [
   { metric_id: "swis_inspections_on_file", unit: "count", label: "Inspections of the landfill on file", caveat: "Published inspections of the landfill activity, in every year SWIS lists." },
   { metric_id: "swis_first_inspection", unit: "date", label: "Oldest inspection on file", caveat: null },
-  { metric_id: "swis_newest_inspection", unit: "date", label: "Newest inspection on file", caveat: "Agencies post inspections weeks or months after the visit." },
+  { metric_id: "swis_newest_inspection", unit: "date", label: "Newest inspection on file", caveat: "Agencies post most inspections within a month of the visit, so the newest may be a few weeks old." },
 ];
 const SWIS_YEARS = [
   ['newby-island', '2025', [12, 2, 3, 1]],

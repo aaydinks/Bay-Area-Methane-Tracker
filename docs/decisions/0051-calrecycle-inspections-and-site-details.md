@@ -91,7 +91,7 @@ Facts that shape the choice:
      newest, and the items of each inspection in the years counted. One call at a time, a pause
      of a second between calls, a plain client name, and up to eight tries with a growing wait
      when SWIS answers with an error.
-   - Each landfill is saved under `data/raw/calrecycle-inspections/<pull>/sites/` as soon as it
+   - Each landfill is written to `data/raw/calrecycle-inspections/<pull>/sites/` as soon as it
      is read. A pull that stops is picked up where it stopped by the next run; only a pull with
      a manifest is ever read.
    - `--offline` rebuilds the tables from the newest finished pull.
@@ -140,13 +140,45 @@ Facts that shape the choice:
 
 ## What the first run gave (pull of 2026-12-19 UTC)
 
-FIRST_RUN
+| | |
+|---|---|
+| Landfills asked for | 52; SWIS lists every SWIS number exactly once, and every site has exactly one "Solid Waste Landfill" activity |
+| Calls and time | about 1,000 calls in 22 minutes, at under 5 seconds a call that morning; at 20 seconds a call the same read takes about 6 hours |
+| Published inspections of the landfills on file | 18,473, from 1991-08-19 to 2026-12-09; every landfill has some |
+| Years counted for pages | 2021 to 2025 (1,040 rows: 52 landfills, 5 years, 4 counts; 516 of them read "none listed") |
+| Inspections in those years | 2,127, at all 52 landfills |
+| of which a state standard noted as not met | 304, at 34 landfills |
+| of which an area of concern noted | 420 |
+| of which an item under a gas standard | 202, at 26 landfills |
+| Items read | 1,000 (386 standards noted as not met, 614 areas of concern), 206 of them under a gas standard |
+| Landfill details | 52 landfills, 663 rows with the facts on file; permitted capacity is blank for 19 landfills and remaining capacity for 21 |
+| Time from inspection to posting | median 21 days; 90% within 32 days, 99% within 137 days, longest 511 days |
+
+Every standard an item fell under, and how it was read:
+
+- **Gas standards (206 items):** 27 CCR 20921 "Gas Monitoring and Control" (167), 20925
+  "Perimeter Monitoring Network" (20), 20934 "Reporting" (8), 20923 "Gas Monitoring" (5),
+  20937 "Reporting and Control of Excessive Gas Concentrations" (4), 20931 "Structure
+  Monitoring" (2). Two of them ("Perimeter Monitoring Network", "Reporting") are found only by
+  their section, not their title.
+- **Not gas (794 items):** sections 20510 to 20890 of Title 27 (site records, signs, security,
+  cover, grading, maintenance, nuisance, leachate, dust, vectors, drainage, litter, traffic,
+  hazardous waste), its closure and postclosure sections 21110 to 21890 and 22103, 14 CCR
+  17370.2, and Public Resources Code 44004(a) and 44014(b). Every citation was written as
+  "27 CCR", "14 CCR" or "PRC" and a number; none named Article 6 another way.
+
+The 90-day margin keeps a year out until nearly every inspection of it is posted: in this pull,
+10 inspections of 2025 were posted more than 90 days after the visit. Figures per landfill are
+not given here while the inspection records' terms are unconfirmed.
+
+The pull's manifest lists SWIS's own addresses, one of which contains SWIS's heading for the
+first kind of item. Manifests are never shown on a page.
 
 ## Consequences
 
 - No new dependency and no database migration.
-- A full pull takes hours, because SWIS is slow. Rerun it a few times a year: agencies post
-  inspections late, and the window of five years rolls each spring.
+- A full pull took 22 minutes, but can take about 6 hours when SWIS is slow. Rerun it a few
+  times a year: agencies post inspections late, and the window of five years rolls each spring.
 - A count can move from one pull to the next as late inspections are posted.
 - Still to check:
   - whether CalRecycle allows counts made from the inspection records to be shown (until then,
@@ -154,4 +186,4 @@ FIRST_RUN
   - whether the existing `calrecycle` entry should cite the same Conditions of Use (it is
     marked confirmed with no terms address);
   - whether any landfill's inspections are posted under an activity other than "Solid Waste
-    Landfill".
+    Landfill" (none of the 52 lists a second landfill activity today).

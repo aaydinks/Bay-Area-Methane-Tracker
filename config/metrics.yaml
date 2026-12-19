@@ -308,7 +308,7 @@ measures:
       Inspections by the landfill's local enforcement agency, a county or city office that
       inspects it under the state's solid waste standards, as listed in CalRecycle's records.
       Inspections of other operations on the same site, such as a transfer station, are not
-      counted. Agencies post inspections weeks or months after the visit.
+      counted. Agencies post most inspections within a month of the visit; a few take months.
   swis_inspections_not_met:
     label: "Of these, inspections where the inspector noted a state standard as not met"
     unit: "count"
@@ -414,7 +414,7 @@ measures:
     unit: "date"
     kind: reported
     source: calrecycle-inspections-on-file
-    caveat: "Agencies post inspections weeks or months after the visit."
+    caveat: "Agencies post most inspections within a month of the visit, so the newest may be a few weeks old."
   # CARB's emission inventory (CEIDARS), as the Facility Search Tool gives one facility record's
   # detail for its newest database year (ADR 0033). Written by `mw ingest pollutants` for the
   # record each landfill is matched to in data/registry/carb_facility_crosswalk.csv, in CARB's
