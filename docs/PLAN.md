@@ -717,8 +717,8 @@ Everything that is not a methane estimate goes in one table, `site_metrics`, des
 
 ### 16.4 What the public site may show
 
-- An allowlist of regions and tiers (`config/public_scope.json`), starting as the Bay Area pilot tier. It is enforced in the database, in the web build and in the public-output check.
-- New sites and new regions go to the review copy first. The owner widens the allowlist after a review window.
+- An allowlist of regions and tiers (`config/public_scope.json`). It started as the Bay Area pilot tier; since 2026-12-19 it holds both regions and both tiers (ADR 0055). It is enforced in the database, in the web build and in the public-output check.
+- A site or region outside the allowlist goes to the review copy first. Only the owner widens the allowlist.
 - `official_model_run` supplies the figures for the sites it covers. An optional `screening_model_run` supplies estimates for the rest, marked provisional.
 - A pooled fit becomes official only after Gate 3 passes at the real site count, with a region term and each region's own pass rates. ADR 0023 says how: `mw validate synthetic --at-scale`, and `mw model fit --covariate north_valley` for the fit itself, which stops if its sites span regions without the term.
 

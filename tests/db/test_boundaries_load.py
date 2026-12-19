@@ -42,7 +42,10 @@ def _table(conn):
 
 def test_load_is_repeatable_and_replaces_what_it_loaded(clean):
     default = bnd.plan(
-        PROJECT, config.load_public_scope(), config.load_data_terms(), FOLDER
+        PROJECT,
+        config.PublicScope(regions=("bay-area",), tiers=("pilot",)),
+        config.load_data_terms(),
+        FOLDER,
     ).outlines
     with_district = _plan("bay-area").outlines
     assert bnd.apply(clean, with_district) == {"removed": 0, "loaded": 10}
