@@ -115,4 +115,8 @@ export const YEAR_LIST: Record<string, string> = {
     "The figures the landfill's air district reported to the California Air Resources Board (CARB) for the facility record matched to this landfill. The operator and the district work them out, by calculation or by measurement, from what the facility does. They are not measurements by CARB or by this project.",
   'carb-toxics':
     'The same facility record, for eight substances that nearly every landfill record lists, as the air district reported them to CARB. CARB notes that many facilities update their toxic figures only every few years, so a figure may date from an earlier inventory year, and that the figures are best read as upper values that may since have gone down.',
+  'epa-nei-criteria':
+    "The figures in EPA's National Emissions Inventory for the facility record matched to this landfill, as the California Air Resources Board submitted them to EPA. The operator and the air district work them out, by calculation or by measurement; they are not measurements by EPA or by this project. Where EPA filled a gap with its own estimate, the figure is left out here and reads \"not listed\".",
+  'epa-nei-toxics':
+    "The same record in EPA's inventory, for seven substances that most landfill records list, as the state submitted them. Figures EPA estimated itself, such as its landfill estimates made from reported methane, are left out and read \"not listed\".",
 };

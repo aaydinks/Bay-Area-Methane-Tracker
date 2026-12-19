@@ -827,3 +827,23 @@ Water Board lists the records in GeoTracker under its land disposal program (ADR
 - **Shown.** Per landfill, as the files were read in one month: the record, its case status, the
   wells and sampling points listed, and for PFAS the newest year with a test, the samples that
   year and the substances tested. No result, no limit, no trend. The source is open for counts.
+
+### 18.2 EPA's National Emissions Inventory (ADR 0050)
+
+- **Source.** EPA's 2023 National Emissions Inventory, the "Facility-level by Pollutant" file on
+  the 2023 NEI "Supporting Data and Summaries" page (checked live 2026-12-19; no login). Units
+  as EPA gives them: short tons a year for criteria pollutants, pounds a year for the others.
+- **Step.** `mw ingest nei` saves the file with a manifest, reads California's rows, and writes
+  `data/interim/nei/` and two measure files, `epa-nei-criteria` and `epa-nei-toxics`, into
+  `site_metrics` (no migration).
+- **Match.** `data/registry/nei_facility_crosswalk.csv`. The NEI's California point records are
+  CARB's, under CARB's facility key, so a match is confirmed only where the record is a CARB
+  record matched to the landfill by address (ADR 0033, or ECHO's crosswalk for a Bay Area
+  site). Other matches wait on a hand check and are not shown.
+- **What a page shows.** For the newest inventory year, as one list per source: the record,
+  six criteria pollutants and seven other substances, only where California's own submission is
+  the figure's only data set. Figures EPA estimated, such as its landfill estimates from
+  reported methane, read "not listed". The sources are open on EPA's terms.
+- **TRI.** Checked and not built: one landfill (Forward) files TRI reports, and they list no
+  release to air for 2023 to 2025.
+

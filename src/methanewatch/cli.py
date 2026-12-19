@@ -688,6 +688,24 @@ def ingest_pollutants(
     typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
 
 
+@ingest_app.command("nei")
+def ingest_nei(
+    offline: Annotated[
+        bool, typer.Option(help="Rebuild from the newest pull on disk, no download")
+    ] = False,
+) -> None:
+    """The air pollutants in EPA's National Emissions Inventory, newest year, for each
+    crosswalked landfill's record, as the state submitted them; figures EPA estimated are left
+    out (-> data/interim/nei/, data/interim/site_metrics/epa-nei-criteria.parquet and
+    epa-nei-toxics.parquet)."""
+    from methanewatch.ingest import pipeline
+
+    project = config.load_project()
+    step = pipeline.write_nei if offline else pipeline.ingest_nei
+    counts = _run_or_exit(step, project)
+    typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
+
+
 @coverage_app.command("build")
 def coverage_build() -> None:
     """Build overpasses, attributed plumes and detections from interim footprints and plumes."""

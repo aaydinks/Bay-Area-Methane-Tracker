@@ -560,6 +560,36 @@ test("a landfill's reported air pollutants are one inventory year, listed as mea
   await expect(page.locator(toxics)).toContainText('No figures from this source are on file for this landfill');
 });
 
+test("a landfill's figures in EPA's emissions inventory are one year, listed, and open", async ({ page }) => {
+  // In the fixture, Newby Island's confirmed record lists every criteria pollutant and five of
+  // the seven substances, one very small and one a listed 0; perc and ethylene dichloride read
+  // "not listed". No other landfill has a confirmed record.
+  const criteria = '#reported [data-source="epa-nei-criteria"]';
+  const toxics = '#reported [data-source="epa-nei-toxics"]';
+  const row = (group: string, name: string) => page.locator(`${group} tbody tr`).filter({ has: page.getByRole('rowheader', { name, exact: true }) });
+  await page.goto('/sites/newby-island/');
+  await page.locator('#reported summary').click();
+  await expect(page.locator(`${criteria} h3`)).toHaveText('US EPA National Emissions Inventory: common air pollutants');
+  await expect(page.locator(`${criteria} thead th`)).toHaveText(['Measure', 'As listed']);
+  await expect(page.locator(`${criteria} tbody tr`)).toHaveCount(7);
+  await expect(page.locator(`${criteria} caption`)).toContainText('As listed for the 2023 inventory');
+  await expect(page.locator(criteria)).toContainText('they are not measurements by EPA or by this project');
+  await expect(row(criteria, 'Facility record')).toContainText('EIS facility 9000011');
+  await expect(row(criteria, 'Sulfur dioxide (SO2)')).toContainText('0 short tons/yr'); // a listed 0 stays 0
+  await expect(page.locator(criteria)).toContainText("so this is not the landfill's methane");
+  await expect(page.locator(`${toxics} tbody tr`)).toHaveCount(7);
+  await expect(row(toxics, 'Vinyl chloride (chloroethene)')).toContainText('0.000046 lb/yr');
+  await expect(row(toxics, 'Perc (tetrachloroethylene)').locator('td')).toHaveText('not listed');
+  await expect(page.locator(`${criteria} [data-testid="match-unchecked"]`)).toHaveCount(0);
+  await expect(page.locator(`${criteria} a`)).toHaveAttribute('href', /epa\.gov\/air-emissions-inventories/);
+  const results = await new AxeBuilder({ page }).include('#reported').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id)).toEqual([]);
+
+  await page.goto('/sites/sonoma-central/');
+  await page.locator('#reported summary').click();
+  await expect(page.locator(criteria)).toContainText('No figures from this source are on file for this landfill');
+});
+
 test('a plain year keeps the yearly table for every source that does not ask for a list', async ({ page }) => {
   // Sonoma Central has one year of the subpart HH detail: still a row a year, never a list.
   await page.goto('/sites/sonoma-central/');
