@@ -35,8 +35,17 @@ def gate1_plume_table() -> bool:
     return result.passed
 
 
-def gate2_s2_reproduction() -> bool:
-    raise NotImplementedError("Gate 2: week 4")
+def gate2_s2_reproduction(
+    *, offline: bool = False, workers: int = 4, skip_example: bool = False
+) -> bool:
+    """Gate 2 (decision record 0048). True when Sentinel-2 reproduces a Carbon Mapper plume,
+    or, with no local match, when the plan's fallback on a published plume is met."""
+    from methanewatch.validate import gate2
+
+    project, out_root = _out_root()
+    return gate2.run(
+        project, out_root, offline=offline, workers=workers, skip_example=skip_example
+    ).passed
 
 
 def synthetic_recovery(

@@ -16,3 +16,73 @@ detection:
 # transfer used by the chosen pipeline. Path relative to the repo root. Unset until
 # ADR 0004 picks the pipeline; retrieval stops at fractional absorption until then.
 ppb_lookup_table: null
+
+# Fractional signal to methane column. The paper inverts the signal with a radiative transfer
+# model whose code is available only on request, so there is no published table. It does
+# publish one point of that model: the single-pass signal for a doubled methane column, for
+# each of the two satellites it covers. A straight line through that point is what the open
+# pipeline named in the project plan uses, and what is used here (decision record 0048).
+# The line is exact only at a doubling; for weaker plumes it overstates the column, by an
+# amount the paper does not give. No value is published for Sentinel-2C, so its scenes get
+# no column and no rate.
+column:
+  m_at_doubling: # fractional signal for a doubled column, Sun 40 degrees from overhead, nadir view
+    sentinel-2a: -0.029
+    sentinel-2b: -0.022
+  background_mol_m2: 0.65 # the column that is doubled (1875 ppb at sea level)
+  reference_sza_deg: 40
+  reference_vza_deg: 0
+  source: >-
+    Varon et al. 2021, Atmos. Meas. Tech. 14:2771-2785, doi:10.5194/amt-14-2771-2021, Sect. 3
+    and 3.2 (read on the journal page 2026-12-18): "a doubling of the methane column yields
+    m_MBSP = -0.029 for Sentinel-2A and -0.022 for Sentinel-2B"; background "0.65 mol m-2 in
+    the column". Linearised as in github.com/mdolmen/methane-detection (MIT), retrieval.py.
+  confirmed: false
+
+# The cross-check against Carbon Mapper plumes (Gate 2; decision record 0048).
+crosscheck:
+  max_days: 1 # a scene counts when its UTC date is within this many days of the plume's
+  limit_kg_hr:
+    value: 2000
+    source: >-
+      The project plan's working figure ("roughly 2 tonnes per hour or more"). Varon et al.
+      2021 give about 3 t/h for the two-pass method over uniform desert; the detection curve
+      in instruments.yaml (Gorrono et al. 2023) puts half of plumes missed at 7 t/h over
+      mixed ground. A screen, not a detection curve.
+    confirmed: false
+  match_radius_m: 500 # a candidate must touch this distance of the plume's origin
+  reference_min_clear: 0.95 # Sen2Cor clear share over the site needed of a reference scene
+  reference_max_age_days: 120
+  reference_max_tile_cloud_pct: 20
+  quiet_days: 3 # a reference scene has no known plume at the site this close in time
+  null_quantile: 0.95 # a plume is recovered when it beats this share of the control maps
+  # The plume mask the wind calibration was made for (Varon et al. 2021, Sect. 4.1): columns
+  # above this percentile of a scene of this size, smoothed with a median filter.
+  mask_percentile: 95
+  mask_median_px: 3
+  mask_scene_m: 4000
+
+# The published plume the plan's fallback reproduces: Varon et al. 2021, Sect. 3.4 and Fig. 2.
+# The paper names the place, the day, the satellite and the no-plume reference days; the
+# product names were found for those days in the Earth Search catalogue on 2026-12-18.
+example:
+  name: Hassi Messaoud oil field, Algeria
+  lon: 5.9053
+  lat: 31.6585
+  target: S2A_MSIL1C_20191120T101321_N0208_R022_T32SKA_20191120T104456.SAFE
+  # No-plume days the paper names for Sentinel-2A: before the emissions began, and after
+  # they ceased. The first is the reference; the second is the repeat and, with the first,
+  # the pair in which no plume should be found.
+  reference: S2A_MSIL1C_20191004T102031_N0208_R065_T32SKA_20191004T123615.SAFE
+  second_reference: S2A_MSIL1C_20200918T102031_N0209_R065_T32SKA_20200918T123515.SAFE
+  published_rate_t_hr: 8.5
+  published_rate_sigma_t_hr: 5.7
+  published_precision_mol_m2: 0.13
+  wind_product: geos-fp # the paper's own wind source
+  source: >-
+    Varon et al. 2021, doi:10.5194/amt-14-2771-2021, Sect. 3.4: "a strong methane point
+    source detected by Sentinel-2A at a well pad in the Algerian Hassi Messaoud oil field on
+    20 November 2019"; "We estimate for this plume a source rate of 8.5 +/- 5.7 t h-1";
+    two-pass precision "0.13 mol m-2". Sect. 3.5 and 4.2: reference observations 4 October
+    2019 (Sentinel-2A) and 18 September 2020 (Sentinel-2A). Read on the journal page
+    2026-12-18.

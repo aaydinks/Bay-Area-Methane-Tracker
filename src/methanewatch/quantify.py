@@ -32,6 +32,12 @@ def ppb_to_kg_m2(ppb: np.ndarray | float, surface_pressure_pa: float) -> np.ndar
     return np.asarray(ppb) * 1e-9 * dry_air_mol_m2 * M_CH4
 
 
+def mol_m2_to_ppb(column_mol_m2, surface_pressure_pa: float):
+    """A methane column in mol/m2 as a column-averaged dry-air mole fraction in ppb."""
+    dry_air_mol_m2 = surface_pressure_pa / (G * M_AIR)
+    return column_mol_m2 / dry_air_mol_m2 * 1e9
+
+
 def pixel_area_m2(da: xr.DataArray) -> float:
     """Area of one pixel; ``da`` needs regular ``x`` and ``y`` coordinates in metres."""
     dx = float(np.abs(np.diff(da["x"].values[:2]))[0])

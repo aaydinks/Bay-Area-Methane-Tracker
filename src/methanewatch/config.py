@@ -439,10 +439,55 @@ class S2Detection(_Strict):
     min_pixels: int = Field(ge=1)
 
 
+class S2Column(_Strict):
+    """One published point of the paper's radiative transfer: the single-pass fractional signal
+    for a doubled methane column, per satellite, at one Sun and view geometry."""
+
+    m_at_doubling: dict[str, float]
+    background_mol_m2: float = Field(gt=0)
+    reference_sza_deg: float = Field(ge=0, lt=90)
+    reference_vza_deg: float = Field(ge=0, lt=90)
+    source: str
+    confirmed: bool = False
+
+
+class S2CrossCheck(_Strict):
+    max_days: int = Field(ge=0)
+    limit_kg_hr: Sourced
+    match_radius_m: float = Field(gt=0)
+    reference_min_clear: float = Field(ge=0, le=1)
+    reference_max_age_days: int = Field(ge=1)
+    reference_max_tile_cloud_pct: float = Field(ge=0, le=100)
+    quiet_days: int = Field(ge=0)
+    null_quantile: float = Field(gt=0, lt=1)
+    mask_percentile: float = Field(gt=0, lt=100)
+    mask_median_px: int = Field(ge=1)
+    mask_scene_m: float = Field(gt=0)
+
+
+class S2Example(_Strict):
+    """A published plume with a published rate, for the plan's Gate 2 fallback."""
+
+    name: str
+    lon: float
+    lat: float
+    target: str
+    reference: str
+    second_reference: str
+    published_rate_t_hr: float = Field(gt=0)
+    published_rate_sigma_t_hr: float = Field(gt=0)
+    published_precision_mol_m2: float = Field(gt=0)
+    wind_product: str
+    source: str
+
+
 class Sentinel2Config(_Strict):
     masks: S2Masks
     detection: S2Detection
     ppb_lookup_table: Path | None = None
+    column: S2Column | None = None
+    crosscheck: S2CrossCheck | None = None
+    example: S2Example | None = None
 
 
 # --- data_terms.yaml --------------------------------------------------------
