@@ -1,6 +1,6 @@
 # PR #127: A plainer typeface and shorter pages
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/127)
+**Status:** merged 2026-12-19 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/127)
 
 ## In one sentence
 
