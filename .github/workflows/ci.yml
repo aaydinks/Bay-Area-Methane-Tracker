@@ -103,6 +103,13 @@ jobs:
           if grep -q 'data-source="carb-criteria"' dist/sites/newby-island/index.html; then
             echo "a source whose terms are not settled has a section on a public page"; exit 1
           fi
+          if grep -q 'data-source="climate-trace"' dist/sites/newby-island/index.html; then
+            echo "Climate TRACE's figures, not yet cleared for the public site, have a section on a public page"; exit 1
+          fi
+          # An open source keeps its section (ADR 0050).
+          if ! grep -q 'data-source="epa-nei-criteria"' dist/sites/newby-island/index.html; then
+            echo "an open source has no section on a public page"; exit 1
+          fi
         env:
           DATA_SOURCE: fixture
           SITE_MODE: public

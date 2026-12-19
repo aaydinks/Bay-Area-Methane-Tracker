@@ -1,0 +1,98 @@
+[
+ {
+  "activity": 473545670.24301267,
+  "activityUnits": "t of waste",
+  "assetType": "Sanitary Landfill",
+  "capacity": 1738490.2478571427,
+  "capacityFactor": 272.389028829298,
+  "capacityUnits": "m2",
+  "centroid": {
+   "latitude": 34.32352,
+   "longitude": -118.50294,
+   "srid": 4326
+  },
+  "country": "USA",
+  "emissionsFactor": 4.6109572925415795e-11,
+  "emissionsFactorUnits": "t of PM2_5 per t of waste",
+  "emissionsQuantity": 0.021834988615585093,
+  "gas": "pm2_5",
+  "id": 46005635,
+  "name": "Sunshine Canyon Landfill",
+  "sector": "waste",
+  "sourceType": "point-source",
+  "subsector": "solid-waste-disposal",
+  "year": 2025
+ },
+ {
+  "activity": 232666863.76085976,
+  "activityUnits": "t of waste",
+  "assetType": "Sanitary Landfill",
+  "capacity": 1127639.8535714285,
+  "capacityFactor": 206.33082719093687,
+  "capacityUnits": "m2",
+  "centroid": {
+   "latitude": 37.45897,
+   "longitude": -121.94108,
+   "srid": 4326
+  },
+  "country": "USA",
+  "emissionsFactor": 9.295099207077592e-11,
+  "emissionsFactorUnits": "t of PM2_5 per t of waste",
+  "emissionsQuantity": 0.021626615808567975,
+  "gas": "pm2_5",
+  "id": 46005943,
+  "name": "Newby Island Landfill",
+  "sector": "waste",
+  "sourceType": "point-source",
+  "subsector": "solid-waste-disposal",
+  "year": 2025
+ },
+ {
+  "activity": 107920319.67338759,
+  "activityUnits": "t of waste",
+  "assetType": "Sanitary Landfill",
+  "capacity": 548812.4071428572,
+  "capacityFactor": 196.6433671483955,
+  "capacityUnits": "m2",
+  "centroid": {
+   "latitude": 38.29694,
+   "longitude": -122.74222,
+   "srid": 4326
+  },
+  "country": "USA",
+  "emissionsFactor": 5.88620583048121e-11,
+  "emissionsFactorUnits": "t of PM2_5 per t of waste",
+  "emissionsQuantity": 0.0063524121488889,
+  "gas": "pm2_5",
+  "id": 46006534,
+  "name": "Sonoma County Central Disposal Site",
+  "sector": "waste",
+  "sourceType": "point-source",
+  "subsector": "solid-waste-disposal",
+  "year": 2025
+ },
+ {
+  "activity": 1291261.997780513,
+  "activityUnits": "t of waste",
+  "assetType": "Sanitary Landfill",
+  "capacity": 186000,
+  "capacityFactor": 6.942268805271575,
+  "capacityUnits": "m2",
+  "centroid": {
+   "latitude": 37.43325,
+   "longitude": -121.95713,
+   "srid": 4326
+  },
+  "country": "USA",
+  "emissionsFactor": 5.98575914315038e-10,
+  "emissionsFactorUnits": "t of PM2_5 per t of waste",
+  "emissionsQuantity": 0.0007729183309417332,
+  "gas": "pm2_5",
+  "id": 46008399,
+  "name": "Zanker Road (Nine Par) Slf",
+  "sector": "waste",
+  "sourceType": "point-source",
+  "subsector": "solid-waste-disposal",
+  "year": 2025
+ }
+]

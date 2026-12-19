@@ -82,11 +82,14 @@ const DATA_TERMS = [
   { source: 'epa-lmop', display_name: 'US EPA Landfill Methane Outreach Program database', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-11-27', terms_url: 'https://www.epa.gov/web-policies-and-procedures/epa-disclaimers', credit_line: 'US EPA Landfill Methane Outreach Program, Landfill and Project Database' },
   { source: 'calenviroscreen', display_name: 'CalEnviroScreen 5.0 (California OEHHA)', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-11-28', terms_url: 'https://oehha.ca.gov/public-information/conditions-use', credit_line: 'California Office of Environmental Health Hazard Assessment, CalEnviroScreen 5.0' },
   { source: 'epa-aqs', display_name: 'US EPA Air Quality System, annual monitor summaries', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-11-28', terms_url: 'https://www.epa.gov/web-policies-and-procedures/epa-disclaimers', credit_line: 'US EPA Air Quality System (AirData), readings reported by state and local air agencies' },
+  { source: 'climate-trace', display_name: 'Climate TRACE, modelled landfill emissions', raw_publishable: true, derived_publishable: true, confirmed: false, checked_on: '2026-12-19', terms_url: 'https://climatetrace.org/terms', credit_line: 'Climate TRACE Emissions Inventory (climatetrace.org), CC BY 4.0. This project shows one year per landfill and rounds the figures.' },
   { source: 'epa-aqi', display_name: 'US EPA AirData, yearly Air Quality Index by county', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-12-04', terms_url: 'https://www.epa.gov/web-policies-and-procedures/epa-disclaimers', credit_line: 'US EPA AirData, Air Quality Index by county, from readings reported by state and local air agencies' },
   { source: 'epa-webfire', display_name: "US EPA WebFIRE, landfill operators' twice-yearly reports", raw_publishable: false, derived_publishable: true, confirmed: true, checked_on: '2026-12-02', terms_url: 'https://www.epa.gov/electronic-reporting-air-emissions/cedri', credit_line: 'US EPA WebFIRE, reports filed by landfill operators under 40 CFR part 63 subpart AAAA' },
   { source: 'baaqmd-notices', display_name: 'Bay Area Air District, table of notices it has issued', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: 'https://www.baaqmd.gov/en/online-services/terms-of-use', credit_line: 'Bay Area Air Quality Management District, public table of notices issued' },
   { source: 'carb-criteria', display_name: 'California Air Resources Board emission inventory: common air pollutants', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: 'https://ww2.arb.ca.gov/privacy-conditions-use', credit_line: 'California Air Resources Board, CEIDARS facility emission inventory, as reported by air districts' },
   { source: 'carb-toxics', display_name: 'California Air Resources Board emission inventory: toxic air contaminants', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: 'https://ww2.arb.ca.gov/privacy-conditions-use', credit_line: 'California Air Resources Board, CEIDARS facility emission inventory, as reported by air districts' },
+  { source: 'epa-nei-criteria', display_name: 'US EPA National Emissions Inventory: common air pollutants', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-12-19', terms_url: 'https://www.epa.gov/web-policies-and-procedures/epa-disclaimers', credit_line: 'US EPA 2023 National Emissions Inventory, facility-level file; figures submitted by the California Air Resources Board' },
+  { source: 'epa-nei-toxics', display_name: 'US EPA National Emissions Inventory: hazardous air pollutants and hydrogen sulfide', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-12-19', terms_url: 'https://www.epa.gov/web-policies-and-procedures/epa-disclaimers', credit_line: 'US EPA 2023 National Emissions Inventory, facility-level file; figures submitted by the California Air Resources Board' },
   { source: 'baaqmd-tac', display_name: 'Bay Area Air District toxic air contaminant inventory', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: 'https://www.baaqmd.gov/en/online-services/terms-of-use', credit_line: 'Bay Area Air Quality Management District, Toxic Air Contaminant Inventory for 2024' },
   { source: 'carb-calsmp', display_name: "CARB satellite methane programme, plume notices and operators' answers", raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: 'https://ww2.arb.ca.gov/privacy-conditions-use', credit_line: 'California Air Resources Board, California Satellite Methane Project dashboard; detections by Carbon Mapper' },
   { source: 'geotracker', display_name: 'Water-monitoring records filed with the State Water Board (GeoTracker)', raw_publishable: false, derived_publishable: true, confirmed: true, checked_on: '2026-12-19', terms_url: 'https://www.waterboards.ca.gov/conditions_of_use.html', credit_line: 'California State Water Resources Control Board, GeoTracker and GAMA open data on data.ca.gov' },
@@ -346,6 +349,17 @@ const AQI_CATALOGUE = [
   { metric_id: 'aqi_main_pm10', unit: 'days', label: 'Days coarser particles (PM10) set the index', caveat: null },
   { metric_id: 'aqi_main_co', unit: 'days', label: 'Days carbon monoxide (CO) set the index', caveat: null },
 ];
+// Climate TRACE's modelled figures for a landfill (ADR 0053), worded as config/metrics.yaml
+// words them. Stored as context, shown in their own section. The source is not confirmed (its
+// estimates may draw on Carbon Mapper plumes), so every row is restricted: review build only.
+const CT_CATALOGUE = [
+  { metric_id: 'ct_source_name', unit: 'name', label: "Climate TRACE's name for the landfill", caveat: "This landfill was matched to Climate TRACE's record because the record's point lies inside the landfill's outline and the two names agree, or because a person checked the match against the record." },
+  { metric_id: 'ct_release', unit: 'release', label: 'Climate TRACE data release', caveat: null },
+  { metric_id: 'ct_ch4', unit: 't/yr', label: 'Methane, modelled by Climate TRACE', caveat: "Climate TRACE's estimate, not a measurement. For a landfill that reports to EPA, Climate TRACE starts from the methane the operator reported and repeats the last reported year in later years, so the figure for a recent year may be the operator's figure from an earlier year. Where plumes were seen from aircraft or satellites in at least five months, Climate TRACE scales its estimate to fit them. It covers a different quantity from this project's estimate and is not compared with it." },
+  { metric_id: 'ct_ch4_confidence', unit: 'label', label: "Climate TRACE's confidence in its methane figure", caveat: "Climate TRACE's own label. Its method sets it from the figure's relative uncertainty: high below 0.5, medium from 0.5 to 1, low at 1 or more." },
+  { metric_id: 'ct_nmvoc', unit: 't/yr', label: 'Non-methane volatile organic compounds (NMVOC), modelled by Climate TRACE', caveat: 'Climate TRACE works this out as a fixed share of its methane figure, the same share at every California landfill. It is not a separate estimate or a measurement.' },
+  { metric_id: 'ct_pm25', unit: 't/yr', label: 'Fine particles (PM2.5), modelled by Climate TRACE', caveat: 'Climate TRACE works this out as a fixed share of its methane figure, the same share at every California landfill. It is not a separate estimate or a measurement.' },
+];
 // Counts from the reports landfills file with EPA twice a year (ADR 0029), worded as
 // config/metrics.yaml words them. A report covers a span of dates, so its rows carry that span
 // as their period.
@@ -384,6 +398,27 @@ const CARB_CATALOGUE = [
     ['carb_perc', 'Perc (tetrachloroethylene)'],
     ['carb_hexane', 'Hexane'],
   ].map(([metric_id, label]) => ({ metric_id, unit: 'lb/yr', source: 'carb-toxics', label, caveat: null })),
+];
+// EPA's National Emissions Inventory for the same kind of record (ADR 0050), worded as
+// config/metrics.yaml words them. One inventory year, shown as a list; the source is open.
+const NEI_TONS = 'short tons/yr';
+const NEI_CATALOGUE = [
+  { metric_id: 'nei_facility_record', unit: 'text', source: 'epa-nei-criteria', label: 'Facility record', caveat: "The record's name, address and EPA facility number as the inventory lists them, with the state's own facility key. Separate records at the same address, such as an energy plant, are not added in." },
+  { metric_id: 'nei_voc', unit: NEI_TONS, source: 'epa-nei-criteria', label: 'Volatile organic compounds (VOC)', caveat: "Organic gases that take part in forming smog. EPA's definition (40 CFR 51.100(s)) leaves out methane, ethane and some other slow-reacting gases, so this is not the landfill's methane." },
+  { metric_id: 'nei_co', unit: NEI_TONS, source: 'epa-nei-criteria', label: 'Carbon monoxide (CO)', caveat: null },
+  { metric_id: 'nei_nox', unit: NEI_TONS, source: 'epa-nei-criteria', label: 'Nitrogen oxides (NOx)', caveat: null },
+  { metric_id: 'nei_so2', unit: NEI_TONS, source: 'epa-nei-criteria', label: 'Sulfur dioxide (SO2)', caveat: null },
+  { metric_id: 'nei_pm10', unit: NEI_TONS, source: 'epa-nei-criteria', label: 'Particles 10 micrometres across or smaller (PM10)', caveat: "EPA's primary figure: particles emitted as particles, plus those that form from the exhaust as it cools." },
+  { metric_id: 'nei_pm25', unit: NEI_TONS, source: 'epa-nei-criteria', label: 'Fine particles, 2.5 micrometres across or smaller (PM2.5)', caveat: "EPA's primary figure: particles emitted as particles, plus those that form from the exhaust as it cools." },
+  ...[
+    ['nei_vinyl_chloride', 'Vinyl chloride (chloroethene)', null],
+    ['nei_h2s', 'Hydrogen sulfide', "Not on EPA's list of hazardous air pollutants; the inventory carries it as another pollutant."],
+    ['nei_hexane', 'Hexane', null],
+    ['nei_perc', 'Perc (tetrachloroethylene)', null],
+    ['nei_ethylbenzene', 'Ethylbenzene', null],
+    ['nei_tce', 'Trichloroethylene', null],
+    ['nei_edc', 'Ethylene dichloride (1,2-dichloroethane)', null],
+  ].map(([metric_id, label, caveat]) => ({ metric_id, unit: 'lb/yr', source: 'epa-nei-toxics', label, caveat })),
 ];
 // Yearly counts from CARB's satellite methane dashboard (ADR 0034), worded as
 // config/metrics.yaml words them. The source's terms are not settled, so every count is
@@ -432,8 +467,11 @@ const metric_catalogue = PUBS.flatMap((pub) => [
   ...CARB_CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, kind: 'reported', sort_order: CATALOGUE.length + GHGRP_DETAIL_CATALOGUE.length + CO2_CATALOGUE.length + LMOP_CATALOGUE.length + CES_CATALOGUE.length + AQS_CATALOGUE.length + WEBFIRE_CATALOGUE.length + NOTICES_CATALOGUE.length + i + 1,
   })),
+  ...NEI_CATALOGUE.map((m, i) => ({
+    publish_id: pub.publish_id, ...m, kind: 'reported', sort_order: CATALOGUE.length + GHGRP_DETAIL_CATALOGUE.length + CO2_CATALOGUE.length + LMOP_CATALOGUE.length + CES_CATALOGUE.length + AQS_CATALOGUE.length + WEBFIRE_CATALOGUE.length + NOTICES_CATALOGUE.length + CARB_CATALOGUE.length + i + 1,
+  })),
   ...CALSMP_CATALOGUE.map((m, i) => ({
-    publish_id: pub.publish_id, ...m, unit: 'count', kind: 'reported', source: 'carb-calsmp', sort_order: CATALOGUE.length + GHGRP_DETAIL_CATALOGUE.length + CO2_CATALOGUE.length + LMOP_CATALOGUE.length + CES_CATALOGUE.length + AQS_CATALOGUE.length + WEBFIRE_CATALOGUE.length + NOTICES_CATALOGUE.length + CARB_CATALOGUE.length + i + 1,
+    publish_id: pub.publish_id, ...m, unit: 'count', kind: 'reported', source: 'carb-calsmp', sort_order: CATALOGUE.length + GHGRP_DETAIL_CATALOGUE.length + CO2_CATALOGUE.length + LMOP_CATALOGUE.length + CES_CATALOGUE.length + AQS_CATALOGUE.length + WEBFIRE_CATALOGUE.length + NOTICES_CATALOGUE.length + CARB_CATALOGUE.length + NEI_CATALOGUE.length + i + 1,
   })),
   ...HISTORY_CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, unit: 'count', kind: 'observed', source: 'carbonmapper-history', sort_order: 1000 + i + 1,
@@ -443,6 +481,9 @@ const metric_catalogue = PUBS.flatMap((pub) => [
   })),
   ...WATER_CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, kind: 'reported', source: 'geotracker', sort_order: 1000 + HISTORY_CATALOGUE.length + AQI_CATALOGUE.length + i + 1,
+  })),
+  ...CT_CATALOGUE.map((m, i) => ({
+    publish_id: pub.publish_id, ...m, kind: 'context', source: 'climate-trace', sort_order: 1000 + HISTORY_CATALOGUE.length + AQI_CATALOGUE.length + WATER_CATALOGUE.length + i + 1,
   })),
 ]);
 // Made-up counts from made-up reports. Newby Island has two reports, one with a kind the
@@ -629,6 +670,29 @@ const CARB_ROWS = [
   ['shoreline', 'BA-0002', false, 'carb_tog', 543.2, null],
   ['shoreline', 'BA-0002', false, 'carb_co', 0, null],
 ];
+// Made-up inventory figures (ADR 0050). EPA's terms allow showing them, so the rows are open
+// and appear in the public build too. Newby Island's record lists every criteria pollutant and
+// five of the seven substances (perc and ethylene dichloride read "not listed"), one of them
+// too small to round to zero, and a 0 that stays 0. Other landfills have no confirmed match.
+const NEI_URL = 'https://www.epa.gov/air-emissions-inventories/2023-nei-supporting-data-and-summaries';
+const NEI_ROWS = [
+  ['newby-island', 'nei_facility_record', null, 'MADE-UP DISPOSAL CO, 1 EXAMPLE RD, MILPITAS (EIS facility 9000011; CARB facility key 4313039001)'],
+  ...[['nei_voc', 87.6], ['nei_co', 45.6], ['nei_nox', 23.4], ['nei_so2', 0], ['nei_pm10', 8.9], ['nei_pm25', 2.1]]
+    .map(([metric_id, value]) => ['newby-island', metric_id, value, null]),
+  ...[['nei_vinyl_chloride', 0.0000463], ['nei_h2s', 23456.7], ['nei_hexane', 345.6], ['nei_ethylbenzene', 98.7], ['nei_tce', 12.3]]
+    .map(([metric_id, value]) => ['newby-island', metric_id, value, null]),
+];
+const neiSource = new Map(NEI_CATALOGUE.map((m) => [m.metric_id, m.source]));
+const neiUnit = new Map(NEI_CATALOGUE.map((m) => [m.metric_id, m.unit]));
+// Made-up modelled figures (ADR 0053). Newby Island has every figure, one of them too small to
+// round to zero; Kiefer (a screened landfill, review copy only) has a provisional outline and no
+// confidence label; the other landfills have no confirmed match.
+const CT_URL = 'https://climatetrace.org/explore/#admin=&gas=co2e&year=2025&timeframe=100&sector=&asset=';
+const CT_ROWS = [
+  ['newby-island', '90000001', true, [['ct_source_name', null, 'Made-Up Island Landfill'], ['ct_release', null, 'v9.9.9'], ['ct_ch4', 12345.6, null], ['ct_ch4_confidence', null, 'high'], ['ct_nmvoc', 89.1, null], ['ct_pm25', 0.0183, null]]],
+  ['kiefer', '90000002', false, [['ct_source_name', null, 'Made-Up County Landfill'], ['ct_release', null, 'v9.9.9'], ['ct_ch4', 2345.6, null], ['ct_nmvoc', 16.9, null], ['ct_pm25', 0.00347, null]]],
+].flatMap(([site_id, sourceId, confirmed, cells]) => cells.map(([metric_id, value, value_text]) => [site_id, sourceId, confirmed, metric_id, value, value_text]));
+const ctUnit = new Map(CT_CATALOGUE.map((m) => [m.metric_id, m.unit]));
 const carbSource = new Map(CARB_CATALOGUE.map((m) => [m.metric_id, m.source]));
 // Made-up water-monitoring counts. Newby Island has every figure; Sonoma Central lists wells but
 // no PFAS test, so those rows read "none listed"; the other landfills have no confirmed match.
@@ -684,6 +748,13 @@ const site_metrics = PUBS.flatMap((pub) => MEASURES.map(([site_id, facility, met
 }))).concat(CARB_ROWS.map(([site_id, record, confirmed, metric_id, value, value_text]) => ({
   publish_id: pub.publish_id, site_id, metric_id, period: '2024', source: carbSource.get(metric_id), value, value_text, unit: carbUnit.get(metric_id), kind: 'reported',
   confirmed, source_id: record, url: CARB_URL, restricted: true, display_only: false, public_scope: true,
+}))).concat(NEI_ROWS.map(([site_id, metric_id, value, value_text]) => ({
+  publish_id: pub.publish_id, site_id, metric_id, period: '2023', source: neiSource.get(metric_id), value, value_text, unit: neiUnit.get(metric_id), kind: 'reported',
+  confirmed: true, source_id: '9000011', url: NEI_URL, restricted: false, display_only: false, public_scope: true,
+}))).concat(CT_ROWS.filter(([site_id]) => pub.publish_id === REVIEW || !SCREEN_SITES.some((s) => s.site_id === site_id)).map(([site_id, sourceId, confirmed, metric_id, value, value_text]) => ({
+  publish_id: pub.publish_id, site_id, metric_id, period: '2025', source: 'climate-trace', value, value_text, unit: ctUnit.get(metric_id), kind: 'context',
+  confirmed, source_id: sourceId, url: `${CT_URL}${sourceId}`, restricted: true, display_only: false,
+  public_scope: !SCREEN_SITES.some((s) => s.site_id === site_id),
 }))).concat(CALSMP_ROWS.filter(([site_id]) => pub.publish_id === REVIEW || !SCREEN_SITES.some((s) => s.site_id === site_id)).map(([site_id, period, metric_id, value]) => ({
   publish_id: pub.publish_id, site_id, metric_id, period, source: 'carb-calsmp', value, value_text: null, unit: 'count', kind: 'reported',
   confirmed: true, source_id: null, url: 'https://ww2.arb.ca.gov/our-work/programs/california-satellite-methane-project/calsmp-dashboard', restricted: true, display_only: false,

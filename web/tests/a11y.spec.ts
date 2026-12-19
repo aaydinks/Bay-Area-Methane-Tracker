@@ -579,6 +579,36 @@ test("a landfill's reported air pollutants are one inventory year, listed as mea
   await expect(page.locator(toxics)).toContainText('No figures from this source are on file for this landfill');
 });
 
+test("a landfill's figures in EPA's emissions inventory are one year, listed, and open", async ({ page }) => {
+  // In the fixture, Newby Island's confirmed record lists every criteria pollutant and five of
+  // the seven substances, one very small and one a listed 0; perc and ethylene dichloride read
+  // "not listed". No other landfill has a confirmed record.
+  const criteria = '#reported [data-source="epa-nei-criteria"]';
+  const toxics = '#reported [data-source="epa-nei-toxics"]';
+  const row = (group: string, name: string) => page.locator(`${group} tbody tr`).filter({ has: page.getByRole('rowheader', { name, exact: true }) });
+  await page.goto('/sites/newby-island/');
+  await page.locator('#reported summary').click();
+  await expect(page.locator(`${criteria} h3`)).toHaveText('US EPA National Emissions Inventory: common air pollutants');
+  await expect(page.locator(`${criteria} thead th`)).toHaveText(['Measure', 'As listed']);
+  await expect(page.locator(`${criteria} tbody tr`)).toHaveCount(7);
+  await expect(page.locator(`${criteria} caption`)).toContainText('As listed for the 2023 inventory');
+  await expect(page.locator(criteria)).toContainText('they are not measurements by EPA or by this project');
+  await expect(row(criteria, 'Facility record')).toContainText('EIS facility 9000011');
+  await expect(row(criteria, 'Sulfur dioxide (SO2)')).toContainText('0 short tons/yr'); // a listed 0 stays 0
+  await expect(page.locator(criteria)).toContainText("so this is not the landfill's methane");
+  await expect(page.locator(`${toxics} tbody tr`)).toHaveCount(7);
+  await expect(row(toxics, 'Vinyl chloride (chloroethene)')).toContainText('0.000046 lb/yr');
+  await expect(row(toxics, 'Perc (tetrachloroethylene)').locator('td')).toHaveText('not listed');
+  await expect(page.locator(`${criteria} [data-testid="match-unchecked"]`)).toHaveCount(0);
+  await expect(page.locator(`${criteria} a`)).toHaveAttribute('href', /epa\.gov\/air-emissions-inventories/);
+  const results = await new AxeBuilder({ page }).include('#reported').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id)).toEqual([]);
+
+  await page.goto('/sites/sonoma-central/');
+  await page.locator('#reported summary').click();
+  await expect(page.locator(criteria)).toContainText('No figures from this source are on file for this landfill');
+});
+
 test('a plain year keeps the yearly table for every source that does not ask for a list', async ({ page }) => {
   // Sonoma Central has one year of the subpart HH detail: still a row a year, never a list.
   await page.goto('/sites/sonoma-central/');
@@ -789,4 +819,43 @@ test("EPA's index for the landfill's county is shown as the whole county's air, 
   await page.locator('#context summary').click();
   await expect(page.locator(`${aqi} table`)).toHaveCount(0);
   await expect(page.locator(`${aqi} [data-testid="context-none"]`)).toContainText("No figures from EPA's county file");
+});
+
+test("Climate TRACE's model of a landfill has its own section, apart from the estimate and the area around it", async ({ page }) => {
+  // In the fixture, Newby Island is matched to a made-up Climate TRACE record with every figure;
+  // Kiefer's outline is provisional and its record gives no confidence label; Shoreline has no
+  // match. The rows are restricted, so this section appears in the review build only.
+  const ct = '#modelled [data-source="climate-trace"]';
+  const row = (name: string) => page.locator(`${ct} tbody tr`).filter({ has: page.getByRole('rowheader', { name, exact: true }) });
+  await page.goto('/sites/newby-island/');
+  await page.locator('#modelled summary').click();
+  await expect(page.locator('#modelled summary')).toHaveText("Another group's model of this landfill");
+  await expect(page.locator(`${ct} [data-testid="modelled-note"]`)).toContainText('not measurements and not this project');
+  await expect(page.locator(`${ct} caption`)).toContainText('2025');
+  await expect(page.locator(`${ct} caption`)).toContainText('v9.9.9');
+  await expect(row('Methane, modelled by Climate TRACE')).toHaveText(/12,346 t\/yr$/);
+  await expect(row("Climate TRACE's confidence in its methane figure")).toHaveText(/high$/);
+  await expect(row('Fine particles (PM2.5), modelled by Climate TRACE')).toHaveText(/0\.0183 t\/yr$/); // never rounded to 0
+  await expect(page.locator(`${ct} [data-testid="modelled-credit"]`)).toContainText('CC BY 4.0');
+  // the licence asks for a link to itself beside the credit
+  await expect(page.locator(`${ct} [data-testid="modelled-credit"]`).getByRole('link', { name: 'Creative Commons Attribution 4.0' }))
+    .toHaveAttribute('href', 'https://creativecommons.org/licenses/by/4.0/');
+  await expect(page.locator(ct).getByRole('link', { name: "The landfill's page at Climate TRACE" }))
+    .toHaveAttribute('href', /climatetrace\.org\/explore\/.*asset=90000001/);
+  await expect(page.locator(`${ct} [data-testid="outline-provisional"]`)).toHaveCount(0);
+  // the model's figures sit in no other section and in no table of the landfill's own figures
+  await expect(page.locator('#context [data-source="climate-trace"]')).toHaveCount(0);
+  await expect(page.locator('#reported, #observed, #estimate').locator('text=Climate TRACE')).toHaveCount(0);
+  const results = await new AxeBuilder({ page }).include('#modelled').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id)).toEqual([]);
+
+  await page.goto('/sites/kiefer/');
+  await page.locator('#modelled summary').click();
+  await expect(row("Climate TRACE's confidence in its methane figure")).toContainText('not listed');
+  await expect(page.locator(`${ct} [data-testid="outline-provisional"]`)).toContainText('provisional');
+
+  await page.goto('/sites/shoreline/');
+  await page.locator('#modelled summary').click();
+  await expect(page.locator(`${ct} table`)).toHaveCount(0);
+  await expect(page.locator(`${ct} [data-testid="modelled-none"]`)).toContainText('No Climate TRACE record has been matched');
 });
