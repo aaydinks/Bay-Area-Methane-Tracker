@@ -62,6 +62,12 @@ new pull and then calls it. ``mw rebuild`` calls only the ``write_*`` steps (ADR
   operator's answer to each as CARB notes it -> every event placed against the registry
   outlines in ``interim/calsmp/``, and yearly counts per landfill in
   ``interim/site_metrics/carb-calsmp.parquet``. The provider's rates are never read.
+- Climate TRACE (ADR 0053): the release's California landfill lists for methane, NMVOC and fine
+  particles, and the record of each source near a landfill -> every source in
+  ``interim/climate_trace/sources.parquet``, the sources near each landfill in
+  ``interim/climate_trace/match_candidates.csv``, and the figures of each landfill confirmed in
+  ``data/registry/climate_trace_crosswalk.csv`` in ``interim/site_metrics/climate-trace.parquet``.
+  Another group's model, shown as context only.
 - CalRecycle SWIS records (ADR 0051): each landfill's inspection list, the items inspectors
   noted, and its landfill activity's page -> ``interim/swis_records/``, yearly counts of
   inspections in ``interim/site_metrics/calrecycle-inspections.parquet``, the landfill's
@@ -91,6 +97,7 @@ from methanewatch.ingest import (
     carbonmapper,
     carbonmapper_co2,
     carbonmapper_history,
+    climate_trace,
     emit,
     geotracker,
     ghgrp,
@@ -862,6 +869,76 @@ def write_aqi(project: ProjectConfig) -> dict:
         ),
         "sites_with_figures": int(sites["county"].isin(listed).sum()),
         "sites_with_county_not_listed": int((~sites["county"].isin(listed)).sum()),
+        "rows": len(rows),
+    }
+
+
+def _sites(project: ProjectConfig) -> gpd.GeoDataFrame:
+    path = project.resolve(project.paths.interim) / "sites.parquet"
+    if not path.exists():
+        raise FileNotFoundError("no site table yet; run `mw sites build`")
+    return gpd.read_parquet(path)
+
+
+def ingest_climate_trace(project: ProjectConfig) -> dict:
+    sites = _sites(project)
+    crosswalk_path = project.resolve(project.paths.registry) / "climate_trace_crosswalk.csv"
+    by_hand: tuple[str, ...] = ()
+    if crosswalk_path.exists():
+        xw = climate_trace.read_crosswalk(crosswalk_path)
+        by_hand = tuple(xw.loc[xw["status"] == climate_trace.BY_HAND, "ct_source_id"])
+    climate_trace.pull(project.resolve(project.paths.raw), sites, also=by_hand)
+    return write_climate_trace(project)
+
+
+def write_climate_trace(project: ProjectConfig) -> dict:
+    """Climate TRACE's figures for each confirmed landfill, from the newest pull (ADR 0053).
+
+    Only a change to the registry or its crosswalk needs a rerun; no download is needed.
+    """
+    pulls = climate_trace.pulls(project.resolve(project.paths.raw))
+    if not pulls:
+        raise FileNotFoundError("no Climate TRACE pull yet; run `mw ingest climate-trace`")
+    crosswalk_path = project.resolve(project.paths.registry) / "climate_trace_crosswalk.csv"
+    if not crosswalk_path.exists():
+        raise FileNotFoundError(f"no crosswalk at {crosswalk_path}")
+    sites = _sites(project)
+    newest = pulls[-1]
+    sources = climate_trace.read_pull(newest)
+    cands = climate_trace.candidates(sources, sites)
+    crosswalk = climate_trace.read_crosswalk(crosswalk_path)
+    rows, left_out = climate_trace.measures(sources, crosswalk, cands, sites, pull_id=newest.name)
+    interim = project.resolve(project.paths.interim)
+    out_dir = interim / "climate_trace"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    sources.to_parquet(out_dir / "sources.parquet")
+    cands.to_csv(out_dir / "match_candidates.csv", index=False)
+    suggested = climate_trace.suggest(cands, sites)
+    suggested.to_csv(out_dir / "suggested_crosswalk.csv", index=False)
+    left_out.to_csv(out_dir / "left_out.csv", index=False)
+    (interim / "site_metrics").mkdir(parents=True, exist_ok=True)
+    rows.to_parquet(interim / "site_metrics" / f"{climate_trace.SOURCE}.parquet")
+    params = climate_trace.pull_params(newest)
+    status = crosswalk["status"].value_counts()
+    # A match a person confirmed is theirs to keep; the rule is compared with the rest.
+    differs = suggested.merge(crosswalk, on="site_id", suffixes=("_rule", ""))
+    differs = differs[
+        (differs["status_rule"] != differs["status"]) & (differs["status"] != climate_trace.BY_HAND)
+    ]
+    return {
+        "newest_pull": newest.name,
+        "release": params["release"],
+        "year": params["year"],
+        "california_landfills": len(sources),
+        "sources_near_a_site": int(cands["source_id"].nunique()),
+        "crosswalk_confirmed": int(status.get("confirmed", 0)),
+        "crosswalk_confirmed_by_hand": int(status.get(climate_trace.BY_HAND, 0)),
+        "crosswalk_awaiting_check": int(status.get("check", 0)),
+        "crosswalk_no_source_near": int(status.get("none", 0)),
+        "sites_with_figures": int(rows["site_id"].nunique()) if len(rows) else 0,
+        "confirmed_left_out": len(left_out),
+        # Where the rule would now say something else than the crosswalk: check by hand.
+        "rule_differs_from_crosswalk": ", ".join(sorted(differs["site_id"])) or "none",
         "rows": len(rows),
     }
 

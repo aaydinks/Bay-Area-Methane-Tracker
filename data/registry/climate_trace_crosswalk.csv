@@ -1,0 +1,53 @@
+site_id,ct_source_id,ct_name,status,notes
+newby-island,46005943,Newby Island Landfill,confirmed,Point inside the outline; names agree.
+acme-fill,46007795,Acme Lf,check,"Awaiting a hand check. 46007795 'Acme Lf', 594 m outside the outline, names agree."
+sonoma-central,46006534,Sonoma County Central Disposal Site,confirmed,Point inside the outline; names agree.
+shoreline,46005590,Palo Alto Landfill And Recycling Center,check,"Awaiting a hand check. 46005590 'Palo Alto Landfill And Recycling Center', 2,519 m outside the outline, names differ."
+potrero-hills,46006474,Potrero Hills Landfill,check,"Awaiting a hand check. 46006474 'Potrero Hills Landfill', 528 m outside the outline, names agree."
+all-purpose,46006348,All Purpose Landfill,confirmed,Point inside the outline; names agree. The outline is a provisional buffer.
+altamont,46006181,Altamont Landfill & Resource Recovery Facility,confirmed,Point inside the outline; names agree.
+american-canyon,46006125,American Canyon Landfill,confirmed,Point inside the outline; names agree. The outline is a provisional buffer.
+annapolis,46007809,Annapolis Lf,check,"Awaiting a hand check. 46007809 'Annapolis Lf', 1,865 m outside the outline, names agree."
+berryessa,,,none,"No Climate TRACE landfill within 3,000 m of the outline."
+burlingame,,,none,"No Climate TRACE landfill within 3,000 m of the outline."
+casa-grande,,,none,"No Climate TRACE landfill within 3,000 m of the outline."
+clover-flat,46005939,Clover Flat Landfill,confirmed,Point inside the outline; names agree.
+contra-costa-sanitary,,,none,"No Climate TRACE landfill within 3,000 m of the outline."
+guadalupe,46006253,Guadalupe Rubbish Disposal Facility,confirmed,Point inside the outline; names agree.
+hay-road,46006186,Recology Hay Road,confirmed,Point inside the outline; names agree.
+healdsburg,,,none,"No Climate TRACE landfill within 3,000 m of the outline."
+hillside,46008040,Hillside Solid Waste Disposal Site,confirmed,Point inside the outline; names agree. The outline is a provisional buffer.
+keller-canyon,46005630,Keller Canyon Landfill,confirmed,Point inside the outline; names agree.
+kirby-canyon,46005695,Kirby Canyon Recycling & Disposal Facility,confirmed,Point inside the outline; names agree.
+ox-mountain,46005558,Ox Mountain Sanitary Landfill,confirmed,Point inside the outline; names agree.
+pacheco-pass,46007718,Recology Pacheco Pass Lf,confirmed,Point inside the outline; names agree.
+palo-alto,46005590,Palo Alto Landfill And Recycling Center,confirmed,Point inside the outline; names agree.
+redwood,46006116,Redwood Landfill,check,"Awaiting a hand check. 46006116 'Redwood Landfill', 916 m outside the outline, names agree."
+rio-vista,,,none,"No Climate TRACE landfill within 3,000 m of the outline."
+sunnyvale,,,none,"No Climate TRACE landfill within 3,000 m of the outline."
+third-avenue,,,none,"No Climate TRACE landfill within 3,000 m of the outline."
+tri-cities,46005547,Tri-Cities Recycling,confirmed,Point inside the outline; names agree.
+vasco-road,46005966,Vasco Road Landfill,confirmed,Point inside the outline; names agree.
+west-contra-costa,46007689,West Contra Costa Slf,confirmed,Point inside the outline; names agree. The outline is a provisional buffer.
+west-marin,46008374,"West Marin Sanitary Landfill, Inc.",check,"Awaiting a hand check. 46008374 'West Marin Sanitary Landfill, Inc.', 3,497 m outside the outline (a provisional buffer), names agree. Found by name, beyond the 3,000 m search."
+zanker-material,46008399,Zanker Road (Nine Par) Slf,check,"Awaiting a hand check. 46008399 'Zanker Road (Nine Par) Slf', inside the outline, names differ; 46006348 'All Purpose Landfill', 2,040 m outside the outline, names differ; 46005943 'Newby Island Landfill', 2,803 m outside the outline, names differ."
+zanker-road,46008399,Zanker Road (Nine Par) Slf,check,"Awaiting a hand check. 46008399 'Zanker Road (Nine Par) Slf', 632 m outside the outline, names agree; 46005943 'Newby Island Landfill', 1,778 m outside the outline, names differ; 46006348 'All Purpose Landfill', 2,807 m outside the outline, names differ."
+aerojet,,,none,"No Climate TRACE landfill within 3,000 m of the outline."
+billy-wright,46005565,Billy Wright Landfill,confirmed,Point inside the outline; names agree.
+bonzi,46007855,Bonzi Slf,confirmed,Point inside the outline; names agree.
+corral-hollow,46007945,Corral Hollow Lf,confirmed,Point inside the outline; names agree. The outline is a provisional buffer.
+dixon-pit,46007961,Dixon Pit Lf,check,"Awaiting a hand check. 46007961 'Dixon Pit Lf', 1,111 m outside the outline, names agree."
+echowater,,,none,"No Climate TRACE landfill within 3,000 m of the outline."
+fink-road,46006331,Fink Road Landfill,confirmed,Point inside the outline; names agree.
+foothill,46007155,"Foothill Sanitary Landfill, Inc.",check,"Awaiting a hand check. 46007155 'Foothill Sanitary Landfill, Inc.', 9 m outside the outline, names agree."
+forward,46006382,Forward Landfill,confirmed,Point inside the outline; names agree.
+french-camp,46007995,French Camp Landfill,confirmed,Point inside the outline; names agree. The outline is a provisional buffer.
+geer-road,,,none,"No Climate TRACE landfill within 3,000 m of the outline."
+harney-lane,46007192,North County Slf,check,"Awaiting a hand check. 46007192 'North County Slf', 2,285 m outside the outline, names differ."
+highway-59,46006426,Highway 59 Landfill,confirmed,Point inside the outline; names agree.
+kiefer,46005652,Kiefer Landfill,confirmed,Point inside the outline; names agree.
+l-and-d,46008091,L & D Landfill Company,confirmed,Point inside the outline; names agree.
+north-county,46007192,North County Slf,confirmed,Point inside the outline; names agree.
+sacramento-city,46007711,City Of Sacramento Landfill,confirmed,Point inside the outline; names agree. The outline is a provisional buffer.
+uc-davis,46008343,University Of California At Davis Slf,check,"Awaiting a hand check. 46008343 'University Of California At Davis Slf', inside the outline, names differ."
+yolo-central,46006111,Yolo County Central Landfill,check,"Awaiting a hand check. 46006111 'Yolo County Central Landfill', 39 m outside the outline, names agree."

@@ -1,7 +1,7 @@
 // The published snapshot the whole site is built from. Written by scripts/fetch-data.mjs at
 // build time; pages import this module and never query anything at run time.
 
-import { AIR_DISTRICT, CHECK_TYPE, REGION, YEAR_LIST } from '../config';
+import { AIR_DISTRICT, CHECK_TYPE, MODELLED, REGION, YEAR_LIST } from '../config';
 import type { Database } from './database.types';
 import { countWord, listText } from './format';
 import snapshotJson from '../data/snapshot.json';
@@ -319,14 +319,31 @@ export function observedMeasuresFor(siteId: string): MeasureGroup[] {
 // Figures that describe the area around a landfill and are never attributed to it (ADR 0020).
 // As with counts, a source is listed only when this copy holds a figure from it for some
 // landfill, so a source whose terms are not settled gives no section in a public build.
+// Another group's model of the landfill (MODELLED in config.ts, ADR 0053) is stored as context
+// but never shown under the sentence that context is not attributed to the landfill.
 const contextSources = new Set(
-  (snapshot.site_metrics ?? []).filter((r) => r.kind === 'context').map((r) => r.source),
+  (snapshot.site_metrics ?? [])
+    .filter((r) => r.kind === 'context' && !(r.source in MODELLED))
+    .map((r) => r.source),
 );
 export const hasContext = contextSources.size > 0;
 
 /** Context figures for a site, one group per source that this copy holds figures from. */
 export function contextMeasuresFor(siteId: string): MeasureGroup[] {
   return measureGroups(siteId, 'context').filter((g) => contextSources.has(g.source));
+}
+
+// Another group's modelled figures for the landfill itself (ADR 0053). As with context, a source
+// is listed only when this copy holds a figure from it for some landfill, so a source whose
+// terms are not settled gives no section in a public build.
+const modelledSources = new Set(
+  (snapshot.site_metrics ?? []).filter((r) => r.source in MODELLED).map((r) => r.source),
+);
+export const hasModelled = modelledSources.size > 0;
+
+/** Another group's figures for a site, one group per source that this copy holds figures from. */
+export function modelledMeasuresFor(siteId: string): MeasureGroup[] {
+  return measureGroups(siteId, 'context').filter((g) => modelledSources.has(g.source));
 }
 
 export function populationFor(siteId: string): Population[] {

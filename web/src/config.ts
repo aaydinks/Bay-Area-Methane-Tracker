@@ -120,3 +120,12 @@ export const YEAR_LIST: Record<string, string> = {
   'epa-nei-toxics':
     "The same record in EPA's inventory, for seven substances that most landfill records list, as the state submitted them. Figures EPA estimated itself, such as its landfill estimates made from reported methane, are left out and read \"not listed\".",
 };
+
+// Sources that are another group's model of the landfill itself (ADR 0053). Their rows are
+// stored as context, but they get their own section on a landfill's page, never the section
+// about the area around it and never beside the project's estimate or the operator's figures.
+// The text beside each is printed at the top of its section.
+export const MODELLED: Record<string, string> = {
+  'climate-trace':
+    "Climate TRACE, a coalition of research groups, publishes its own model of each landfill's emissions. These are its figures, not measurements and not this project's estimate. They are shown here as outside context only: they are not part of this project's estimate above, not compared with it and not used to rank landfills.",
+};

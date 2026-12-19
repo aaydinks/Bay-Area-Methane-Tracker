@@ -847,7 +847,18 @@ Water Board lists the records in GeoTracker under its land disposal program (ADR
 - **TRI.** Checked and not built: one landfill (Forward) files TRI reports, and they list no
   release to air for 2023 to 2025.
 
-### 18.3 CalRecycle's inspection records and landfill details (ADR 0051)
+### 18.3 Climate TRACE's modelled landfill emissions
+
+- **Source:** Climate TRACE's public API, version 7 (`https://api.climatetrace.org/v7`), no account. It was checked live on 2026-12-19: release v5.13.0, covering months up to 2026-09.
+- **What it adds:** another group's modelled figures for each landfill, for the release's newest full year:
+  - methane, non-methane volatile organic compounds and fine particles, in t/yr;
+  - Climate TRACE's own confidence label for the methane figure.
+- **Status:** built (ADR 0053).
+  - `mw ingest climate-trace` writes the figures for the landfills confirmed in `data/registry/climate_trace_crosswalk.csv`. A match is confirmed when Climate TRACE's point lies inside the outline and the names agree; anything weaker awaits a hand check.
+  - The figures are shown in their own section of a landfill's page, apart from the project's estimate and from the area around the landfill.
+  - The licence is CC BY 4.0. The source is still held to review copies, because Climate TRACE scales some estimates to plume detections, including Carbon Mapper's, and does not say which landfills.
+
+### 18.4 CalRecycle's inspection records and landfill details (ADR 0051)
 
 CalRecycle's Solid Waste Information System (SWIS) is already the source of the site list. It also lists, for each landfill, every inspection its local enforcement agency (a county or city office) has filed, the items the inspector noted, and the landfill's own record: statuses, permitted throughput and capacity, remaining capacity, acreage and closure date.
 

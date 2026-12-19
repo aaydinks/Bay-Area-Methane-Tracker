@@ -7,7 +7,9 @@
 #   label    what the page calls the measure
 #   unit     the unit the source publishes it in; nothing is converted
 #   kind     reported (an operator or agency says so), observed (the project counted it in
-#            public data) or context (describes the surroundings, never the landfill)
+#            public data) or context (describes the surroundings, never the landfill; or, for
+#            Climate TRACE, another group's model of the landfill, shown in its own section,
+#            ADR 0053)
 #   source   a key of config/data_terms.yaml, which decides whether rows may be shown
 #   caveat   the sentence shown beside the measure
 #
@@ -930,3 +932,58 @@ measures:
     caveat: >-
       The board's files list only substances its database has standardised, so the laboratory
       may have tested for more.
+  # Climate TRACE (ADR 0053): another group's modelled emissions for the landfill, for the newest
+  # full year of the release a pull read, in tonnes a year as Climate TRACE publishes them. Kind
+  # context, but the page shows them in their own section, never under "The area around this
+  # landfill" and never beside the project's estimate. Read from Climate TRACE's API and its
+  # solid-waste and air-pollutant method documents (v5.12.0) on 2026-12-19.
+  ct_source_name:
+    label: "Climate TRACE's name for the landfill"
+    unit: "name"
+    kind: context
+    source: climate-trace
+    caveat: >-
+      This landfill was matched to Climate TRACE's record because the record's point lies inside
+      the landfill's outline and the two names agree, or because a person checked the match
+      against the record.
+  ct_release:
+    label: "Climate TRACE data release"
+    unit: "release"
+    kind: context
+    source: climate-trace
+  ct_ch4:
+    label: "Methane, modelled by Climate TRACE"
+    unit: "t/yr"
+    kind: context
+    source: climate-trace
+    caveat: >-
+      Climate TRACE's estimate, not a measurement. For a landfill that reports to EPA, Climate
+      TRACE starts from the methane the operator reported and repeats the last reported year in
+      later years, so the figure for a recent year may be the operator's figure from an earlier
+      year. Where plumes were seen from aircraft or satellites in at least five months, Climate
+      TRACE scales its estimate to fit them. It covers a different quantity from this project's
+      estimate and is not compared with it.
+  ct_ch4_confidence:
+    label: "Climate TRACE's confidence in its methane figure"
+    unit: "label"
+    kind: context
+    source: climate-trace
+    caveat: >-
+      Climate TRACE's own label. Its method sets it from the figure's relative uncertainty:
+      high below 0.5, medium from 0.5 to 1, low at 1 or more.
+  ct_nmvoc:
+    label: "Non-methane volatile organic compounds (NMVOC), modelled by Climate TRACE"
+    unit: "t/yr"
+    kind: context
+    source: climate-trace
+    caveat: >-
+      Climate TRACE works this out as a fixed share of its methane figure, the same share at every
+      California landfill. It is not a separate estimate or a measurement.
+  ct_pm25:
+    label: "Fine particles (PM2.5), modelled by Climate TRACE"
+    unit: "t/yr"
+    kind: context
+    source: climate-trace
+    caveat: >-
+      Climate TRACE works this out as a fixed share of its methane figure, the same share at every
+      California landfill. It is not a separate estimate or a measurement.
