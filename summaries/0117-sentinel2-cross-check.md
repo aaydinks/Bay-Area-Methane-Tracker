@@ -1,6 +1,6 @@
 # PR #117: Does Sentinel-2 see the plumes Carbon Mapper sees?
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/117)
+**Status:** merged 2026-12-18 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/117)
 
 ## In one sentence
 
@@ -45,8 +45,9 @@ method does work on a much larger published plume elsewhere.
   - 339 had a Sentinel-2 image within a day, and 312 could be tested.
   - 14 were at least 2 tonnes an hour with a clear image. None came back with a rate that
     agrees.
-- **This is a finding, not a fault.** Landfill plumes here are too small for Sentinel-2. The
-  detection limit already in the settings predicted the same: about none of them.
+- **This is a finding, not a fault.** It fits what the plan expected: landfill plumes here are
+  too small for Sentinel-2. The detection limit already in the settings predicted the same:
+  about none of them.
 - **The simple plume finder is no use alone at a landfill.** It fired on 277 of 312 images
   with a plume and on 827 of 932 control images. Two plumes did beat their controls, but
   Sentinel-2's rate for them was at least 30 times Carbon Mapper's, which is what a change in
