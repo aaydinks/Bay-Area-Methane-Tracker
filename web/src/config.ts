@@ -3,9 +3,9 @@
 
 export const SITE_NAME = 'Bay Area Landfill Methane Watch';
 export const SHORT_NAME = 'Methane Watch';
-export const TAGLINE = 'A retrospective tracker of landfill methane, built from public satellite and aircraft data.';
+export const TAGLINE = 'A retrospective tracker of landfill methane from public satellite and aircraft data.';
 export const FRAMING =
-  'Every result is a screening indication for investigation. Nothing here is a compliance finding, live monitoring or a health claim.';
+  'Screening indications only: not compliance findings, live monitoring or health claims.';
 
 // The public repository: code, method, decision records and the change summaries.
 export const REPO_URL = 'https://github.com/aaydinks/Bay-Area-Methane-Tracker';

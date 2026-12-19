@@ -7,7 +7,7 @@
 /* Play is the one control that moves the map on its own, and only after it is pressed. */
 .timeline .play {
   display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; padding: 0.5rem 1.1rem; border-radius: var(--radius-button); cursor: pointer;
-  border: 1.5px solid var(--blue); background: var(--blue); color: var(--white); font: inherit; text-transform: uppercase; letter-spacing: 0.03em; font-size: 0.88rem;
+  border: 1.5px solid var(--blue); background: var(--blue); color: var(--white); font: inherit; font-size: 0.88rem;
 }
 .timeline .play:hover { background: var(--blue-deep); border-color: var(--blue-deep); }
 .timeline .play[aria-pressed="true"] { background: var(--white); color: var(--blue-deep); }
@@ -104,7 +104,7 @@
 .map-placeholder button {
   display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.5rem 1.2rem; border-radius: var(--radius-button);
   border: 1.5px solid var(--blue); background: var(--blue); color: var(--white); font: inherit; font-size: 0.88rem;
-  text-transform: uppercase; letter-spacing: 0.03em; cursor: pointer;
+  cursor: pointer;
 }
 .map-placeholder button:hover { background: var(--blue-deep); border-color: var(--blue-deep); }
 .map-placeholder p { margin: 0; color: var(--muted); }
@@ -119,4 +119,4 @@
 .air-scale { position: relative; max-width: 22rem; padding-bottom: 1.3rem; margin: 0.15rem 0.6rem 0; }
 .air-scale-bar { display: block; height: 14px; border-radius: 3px; border: 1px solid var(--border); }
 .air-scale-ticks span { position: absolute; top: 16px; transform: translateX(-50%); font-size: 0.85rem; color: var(--text); }
-.map-more > summary { text-transform: uppercase; letter-spacing: 0.02em; }
+.map-more > summary { }

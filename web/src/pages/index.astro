@@ -15,9 +15,9 @@ const photoFor = (id: string) => photos[`../assets/imagery/${id}.jpg`]?.default;
 // Three steps in everyday words. The terms the other pages use (passes, the detection floor,
 // 90% ranges) are explained on How to read and Methods, not here.
 const STEPS = [
-  { art: 'pass', title: 'Satellites take pictures', text: 'Satellites and aircraft photograph the landfills from above, each on its own schedule.' },
-  { art: 'plume', title: 'We look for methane', text: 'Each picture of a landfill is checked for a cloud of methane. Pictures that show none count too.' },
-  { art: 'range', title: 'We estimate, with a range', text: 'From all the pictures together, we estimate how often each landfill gave off methane, roughly how much, and how sure we can be.' },
+  { art: 'pass', title: 'Satellites take pictures', text: 'Satellites and aircraft photograph the landfills from above.' },
+  { art: 'plume', title: 'We look for methane', text: 'Each picture is checked for methane. Pictures that show none count too.' },
+  { art: 'range', title: 'We estimate, with a range', text: 'How often each landfill gave off methane, roughly how much, and how sure we can be.' },
 ];
 
 // The home cards are the landfills studied in depth; every landfill is on the Landfills page.
@@ -38,42 +38,33 @@ const from = sites.length ? landfillsText(sites.length) : 'landfills';
 // No figure here is built from a rate; the estimate count uses usableEstimate (in totals).
 const stats = hasPublication
   ? [
-      { value: num(sites.length), label: sites.length === 1 ? 'landfill followed' : 'landfills followed', more: 'The landfills', href: '/sites/' },
-      { value: num(totals.usablePasses), label: 'usable passes: clear looks at a landfill', more: 'What a pass is', href: '/how-to-read/' },
-      { value: num(totals.plumes), label: totals.plumes === 1 ? 'plume seen on the map, all dates' : 'plumes seen on the map, all dates', more: 'The map', href: '/map/' },
-      { value: num(totals.estimates), label: totals.estimates === 1 ? 'landfill with an estimate' : 'landfills with an estimate', more: 'The estimates', href: '/sites/' },
-      ...(publication?.data_through ? [{ value: date(publication.data_through), label: 'the date the data runs through', more: 'The latest update', href: '/updates/', isDate: true }] : []),
+      { value: num(sites.length), label: sites.length === 1 ? 'landfill' : 'landfills', href: '/sites/' },
+      { value: num(totals.usablePasses), label: 'clear satellite passes', href: '/how-to-read/' },
+      { value: num(totals.plumes), label: totals.plumes === 1 ? 'plume on the map' : 'plumes on the map', href: '/map/' },
+      { value: num(totals.estimates), label: totals.estimates === 1 ? 'landfill with an estimate' : 'landfills with an estimate', href: '/sites/' },
+      ...(publication?.data_through ? [{ value: date(publication.data_through), label: 'data through', href: '/updates/', isDate: true }] : []),
     ]
   : [];
-const KEY_PHRASES = ['A look back', 'Public satellite and aircraft data', 'Every estimate with a 90% range', 'Screening indications', 'Open code'];
 ---
 <Base title={SITE_NAME} kind="home" bands>
   <section class="band set-white" aria-labelledby="mission">
     <div class="wrap hero">
       <div class="hero-text">
         <h1 id="mission">Bay Area Methane Watch</h1>
-        <p class="lede">A look back at what satellites have seen of methane coming from {from}.</p>
+        <p class="lede">What satellites have seen of methane from {from}.</p>
         <p class="hero-actions">
           <a class="button primary" href="/sites/">See the landfills</a>
           <a class="button" href="/map/">Explore the map</a>
-          <a class="button" href="/how-to-read/">How to read the figures</a>
         </p>
-        <ul class="phrases" aria-label="In short">
-          {KEY_PHRASES.map((p) => <li>{p}</li>)}
-        </ul>
         <div class="notice" data-testid="home-notice">
           <p>
             {publication?.provisional
-              ? <><strong>Early results.</strong> Every figure is a provisional screening indication: a reason to look closer, not a conclusion. It may change in a later update.</>
-              : <>Every figure is a screening indication: a reason to look closer, not a conclusion.</>}
+              ? <><strong>Early results.</strong> Every figure is provisional: a reason to look closer, not a conclusion.</>
+              : <>Every figure is a reason to look closer, not a conclusion.</>}
+            {carbonMapperHeld && ' Carbon Mapper data is held back until its terms are confirmed.'}
+            {carbonMapperDisplayOnly && ' Carbon Mapper figures cannot be downloaded.'}
+            {' '}<a href="/how-to-read/">What this means</a>
           </p>
-          {(carbonMapperHeld || carbonMapperDisplayOnly) && (
-            <p>
-              {carbonMapperHeld && 'Carbon Mapper data is held back until its terms are confirmed. '}
-              {carbonMapperDisplayOnly && 'Carbon Mapper figures are shown with its permission and are not available to download.'}
-            </p>
-          )}
-          <p><a href="/how-to-read/">What this means</a></p>
         </div>
       </div>
       <BayHero sites={studiedSites} />
@@ -90,7 +81,6 @@ const KEY_PHRASES = ['A look back', 'Public satellite and aircraft data', 'Every
               <a class:list={['stat', { 'is-measured': i === 0 }]} href={s.href}>
                 <span class:list={['stat-value', { 'is-date': s.isDate }]}>{s.value}</span>
                 <span class="stat-label">{s.label}</span>
-                <span class="stat-more">{s.more}</span>
               </a>
             </li>
           ))}
@@ -104,19 +94,16 @@ const KEY_PHRASES = ['A look back', 'Public satellite and aircraft data', 'Every
       <h2 id="adds">What the tracker adds</h2>
       <ul class="points">
         <li>
-          <h3>How often, and how much</h3>
-          <p>For each landfill, an estimate of how often it gave off methane and roughly how much, with a 90% range.</p>
-          <p><a href="/sites/">The landfills</a></p>
+          <h3><a href="/sites/">How often, and how much</a></h3>
+          <p>An estimate for each landfill, with a 90% range.</p>
         </li>
         <li>
-          <h3>What followed a dated record</h3>
-          <p>After each dated inspection, notice or repair, what the satellite record showed, compared with control sites.</p>
-          <p><a href="/checks/">Past checks</a></p>
+          <h3><a href="/checks/">What followed a dated record</a></h3>
+          <p>What satellites showed after each inspection, notice or repair.</p>
         </li>
         <li>
-          <h3>Beside the reported figures</h3>
-          <p>The satellite estimate set beside the annual methane the operator reported to the EPA.</p>
-          <p><a href="/methods/">The method</a></p>
+          <h3><a href="/methods/">Beside the reported figures</a></h3>
+          <p>Each estimate next to what the operator reported to the EPA.</p>
         </li>
       </ul>
     </div>
@@ -143,7 +130,7 @@ const KEY_PHRASES = ['A look back', 'Public satellite and aircraft data', 'Every
           </ul>
           {others > 0 && (
             <p class="more" data-testid="screened-note">
-              {sentence(countWord(others))} more {others === 1 ? 'landfill is' : 'landfills are'} screened with the same public data.
+              {sentence(countWord(others))} more {others === 1 ? 'is' : 'are'} screened with the same data.
               {' '}<a href="/sites/">See all {countWord(sites.length)} landfills</a>
             </p>
           )}
@@ -163,7 +150,7 @@ const KEY_PHRASES = ['A look back', 'Public satellite and aircraft data', 'Every
   <section class="band set-dark" aria-labelledby="purpose">
     <div class="wrap">
       <h2 id="purpose">What the tracker is for</h2>
-      <p class="statement">Every figure here is a screening indication: <em>a reason to look closer</em>, not a conclusion.</p>
+      <p class="statement">A screening indication: <em>a reason to look closer</em>, not a conclusion.</p>
 
       <h2 id="method">How it works</h2>
       <ol class="steps">
@@ -202,19 +189,7 @@ const KEY_PHRASES = ['A look back', 'Public satellite and aircraft data', 'Every
         ))}
       </ol>
 
-      <h2 id="checks-say">What the checks say</h2>
-      <div class="dark-split">
-        <div>
-          <h3>Checks of the method</h3>
-          <p>The model is tested: its ranges against simulated data, against passes held out of the fit, on dates with no repair, and by fitting the same passes again. Each check and its latest result is listed on the methods page.</p>
-          <p><a href="/methods/">Methods and checks of the method</a></p>
-        </div>
-        <div>
-          <h3>Past checks at the landfills</h3>
-          <p>Every dated inspection, notice or repair on record at the landfills, and what the satellite record showed after it.</p>
-          <p><a href="/checks/">Past checks</a></p>
-        </div>
-      </div>
+      <p class="steps-more">The method is tested four ways. <a href="/methods/">See the checks of the method</a></p>
     </div>
   </section>
 
@@ -222,13 +197,11 @@ const KEY_PHRASES = ['A look back', 'Public satellite and aircraft data', 'Every
     <div class="wrap">
       <h2 id="sources">Data and sources</h2>
       <p class="band-lede">
-        Every figure comes from one published snapshot of public satellite, aircraft and agency data, named at the foot of each page.
-        {snapshot.data_terms.length > 0 && ` The data page lists all ${countWord(snapshot.data_terms.length)} sources with their credit and terms.`}
+        Every figure comes from one snapshot of public data{snapshot.data_terms.length > 0 ? `, drawn from ${countWord(snapshot.data_terms.length)} sources.` : '.'}
       </p>
       <ul class="band-links">
         <li><a class="button" href="/data/">Data and credits</a></li>
         <li><a class="button" href="/updates/">Update log</a></li>
-        <li><a class="button" href="/how-to-read/">How to read this site</a></li>
       </ul>
     </div>
   </section>
@@ -236,13 +209,11 @@ const KEY_PHRASES = ['A look back', 'Public satellite and aircraft data', 'Every
   <section class="band set-white" aria-labelledby="open">
     <div class="wrap">
       <h2 id="open">Open source</h2>
-      <p class="band-lede">The code, the method and the record of every decision behind this site are public. The code is under the MIT licence.</p>
+      <p class="band-lede">The code, the method and every decision are public, under the MIT licence.</p>
       <ul class="band-links">
         <li><a class="button" href={REPO_URL}>Repository on GitHub</a></li>
         <li><a href={`${REPO_URL}/tree/main/docs/decisions`}>Decision records</a></li>
-        <li><a href={`${REPO_URL}/blob/main/docs/PLAN.md`}>Project plan</a></li>
         <li><a href={`${REPO_URL}/tree/main/summaries`}>Change summaries</a></li>
-        <li><a href={`${REPO_URL}/blob/main/LICENSE`}>Licence</a></li>
       </ul>
     </div>
   </section>

@@ -1,6 +1,6 @@
 /* The site's look (decision record 0054): a white page, blue as the main colour, green for what is
-   measured or done, two pale bands and one black stretch on the home page, one typewriter-style
-   typeface, thin grey lines and square boxes. Only buttons and small pop-up boxes are rounded.
+   measured or done, two pale bands and one black stretch on the home page, one plain sans-serif
+   typeface (decision record 0056), thin grey lines and square boxes. Only buttons and small pop-up boxes are rounded.
    Almost nothing moves: links and buttons change colour when pointed at, and that is all. */
 
 /* ---- The palette. Each colour is named once here and reused through the variables below. ---- */
@@ -43,8 +43,9 @@
   --radius: 0;
   --wrap: 72rem;
   --header-h: 3.5rem;
-  --font: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  --mono: var(--font);
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Identifiers (copy and run names) keep a fixed-width face, the reader's own. */
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
   color-scheme: light;
   accent-color: var(--blue);
 }
@@ -101,14 +102,14 @@ body {
 }
 /* Bold is kept for titles only: headings carry it, and nothing else does unless a page marks a
    paragraph's title. Browser defaults that bold other things (table headers) are reset.
-   Headings are set in capitals by style only, so the words themselves stay as written. */
+   Headings read as written, in sentence case, set a little tight. */
 h1, h2, h3, h4 {
   line-height: 1.2; margin: 0 0 0.5em; font-weight: 700; color: var(--heading);
-  text-transform: uppercase; letter-spacing: 0.02em; overflow-wrap: anywhere;
+  letter-spacing: -0.015em; overflow-wrap: anywhere;
 }
 th, b, strong, summary, legend, dt { font-weight: 400; }
 li > strong:first-child, p > strong:first-child { font-weight: 700; color: var(--heading); }
-h1 { font-size: clamp(1.6rem, 1.1rem + 2.2vw, 2.4rem); letter-spacing: 0.01em; }
+h1 { font-size: clamp(1.8rem, 1.2rem + 2.6vw, 2.8rem); letter-spacing: -0.025em; }
 h2 { font-size: clamp(1.2rem, 1rem + 0.9vw, 1.5rem); margin-top: 1.5em; }
 h3 { font-size: 1.02rem; margin-top: 1.25em; }
 h4 { font-size: 0.95rem; }
@@ -135,7 +136,7 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
 .header-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.25rem; padding: 0.6rem 0; }
 .brand {
   display: inline-flex; align-items: center; gap: 0.6rem; margin-right: auto; min-height: 2.75rem;
-  text-decoration: none; color: var(--ink); font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; font-size: 0.95rem;
+  text-decoration: none; color: var(--ink); font-weight: 700; font-size: 0.95rem;
 }
 .brand::before { content: ""; width: 0.75rem; height: 0.75rem; background: var(--blue); flex: none; }
 .brand:hover { color: var(--blue); }
@@ -182,7 +183,7 @@ section + section { margin-top: 2.5rem; }
   display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; min-height: 2.75rem;
   padding: 0.5rem 1.2rem; border-radius: var(--radius-button); border: 1.5px solid var(--link);
   color: var(--link); background: transparent; text-decoration: none; font: inherit; font-size: 0.9rem;
-  text-transform: uppercase; letter-spacing: 0.03em; cursor: pointer;
+  cursor: pointer;
 }
 .button:hover { border-color: var(--link-hover); color: var(--link-hover); }
 .button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
@@ -225,7 +226,7 @@ details summary:hover { color: var(--link); }
 details[open] summary { margin-bottom: 0.5rem; }
 /* "Details" sections that hold the technical figures under a page's main view. */
 details.more { margin-top: 1rem; }
-details.more > summary { font-size: 1rem; text-transform: uppercase; letter-spacing: 0.02em; }
+details.more > summary { font-size: 1rem; }
 details.more > :last-child { margin-bottom: 0.25rem; }
 
 /* A page's main figure, set large with its range under it. A measured figure: green. */
@@ -242,6 +243,8 @@ dl.facts dd { margin: 0; }
 /* ---- Footer ---- */
 .site-footer { border-top: 1px solid var(--border); background: var(--white); padding: 1.75rem 0 2.5rem; font-size: 0.82rem; color: var(--muted); }
 .site-footer p { margin: 0 0 0.5rem; }
+.site-footer details.credits { margin: 0 0 0.5rem; }
+.site-footer details.credits > summary { cursor: pointer; color: var(--link); }
 .site-footer a { color: var(--link); }
 
 @media (max-width: 40rem) {
@@ -278,8 +281,6 @@ dl.facts dd { margin: 0; }
 .hero .lede { margin-bottom: 1.5rem; }
 @media (min-width: 56rem) { .hero { grid-template-columns: 1.15fr 1fr; gap: 3rem; } }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 0 0 1.5rem; }
-.phrases { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.5rem; padding: 0; }
-.phrases li { border: 1px solid var(--border); padding: 0.2rem 0.6rem; font-size: 0.8rem; color: var(--heading); text-transform: uppercase; letter-spacing: 0.03em; }
 .notice { border: 1px solid var(--border); border-left: 4px solid var(--blue); padding: 0.75rem 1rem; font-size: 0.88rem; margin: 0; max-width: 62ch; background: var(--white); }
 .notice p { margin: 0; }
 .notice p + p { margin-top: 0.35rem; }
@@ -307,10 +308,8 @@ dl.facts dd { margin: 0; }
 .stat-value { font-size: clamp(1.9rem, 1.4rem + 1.6vw, 2.6rem); font-weight: 700; line-height: 1; color: var(--blue); font-variant-numeric: tabular-nums; }
 .stat-value.is-date { font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.7rem); line-height: 1.15; }
 .stat-label { font-size: 0.88rem; }
-.stat-more { margin-top: auto; font-size: 0.8rem; color: var(--link); text-decoration: underline; text-underline-offset: 0.2em; }
 .stat.is-measured { background: var(--green-main); border-color: var(--green-main); color: var(--white); }
-.stat.is-measured .stat-value, .stat.is-measured .stat-more { color: var(--white); }
-.stat.is-measured:hover { background: var(--green-deep); border-color: var(--green-deep); color: var(--white); }
+.stat.is-measured .stat-value, .stat.is-measured .stat.is-measured:hover { background: var(--green-deep); border-color: var(--green-deep); color: var(--white); }
 
 /* What the tracker adds: three plain boxes. */
 .points { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: 1fr; }
@@ -339,7 +338,7 @@ dl.facts dd { margin: 0; }
 .more { margin-top: 1rem; }
 
 /* The dark stretch: what the tracker is for, how it works, what the checks say. */
-.statement { font-size: clamp(1.3rem, 1rem + 1.4vw, 2rem); line-height: 1.3; color: var(--white); max-width: 32ch; margin: 0 0 2.5rem; text-transform: uppercase; font-weight: 700; letter-spacing: 0.01em; }
+.statement { font-size: clamp(1.3rem, 1rem + 1.4vw, 2rem); line-height: 1.3; color: var(--white); max-width: 32ch; margin: 0 0 2.5rem; font-weight: 700; letter-spacing: 0.01em; }
 .statement em { font-style: normal; color: var(--signal); }
 .steps { list-style: none; padding: 0; margin: 1rem 0 0; display: grid; gap: 1rem; grid-template-columns: 1fr; }
 @media (min-width: 48rem) { .steps { grid-template-columns: repeat(3, 1fr); gap: 1.25rem; } }
@@ -352,10 +351,7 @@ dl.facts dd { margin: 0; }
   .step { display: grid; grid-template-columns: 4.5rem 1fr; column-gap: 0.9rem; align-items: start; }
   .step svg { grid-row: 1 / span 2; margin: 0.2rem 0 0; }
 }
-.dark-split { display: grid; gap: 1rem; grid-template-columns: 1fr; margin-top: 2.5rem; }
-@media (min-width: 48rem) { .dark-split { grid-template-columns: repeat(2, 1fr); gap: 1.25rem; } }
-.dark-split > div { border-top: 2px solid var(--signal); padding-top: 1rem; }
-.dark-split h3 { margin-top: 0; }
+.steps-more { margin: 2rem 0 0; }
 
 /* ==== Print: everything on white, with the top bar left out and link targets written out. ==== */
 @media print {
@@ -365,14 +361,12 @@ dl.facts dd { margin: 0; }
   }
   .statement, .statement em { color: var(--ink); }
   .set-dark a { text-decoration-color: currentColor; }
-  .dark-split > div { border-top-color: var(--ink); }
   .step svg { display: none; }
   .site-header { position: static; }
   .site-nav, .skip, .header-row .button, .hero-actions, .map-canvas, .timeline .play { display: none !important; }
   .band { padding: 1.25rem 0; break-inside: auto; }
   .stat.is-measured { background: var(--white); color: var(--ink); border: 2px solid var(--green-main); }
-  .stat.is-measured .stat-value, .stat.is-measured .stat-more { color: var(--green-main); }
-  main a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8em; overflow-wrap: anywhere; }
+  .stat.is-measured .stat-value, .stat.is-measured   main a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.8em; overflow-wrap: anywhere; }
   details::details-content { content-visibility: visible; display: contents; }
   details > summary { list-style: none; }
 }

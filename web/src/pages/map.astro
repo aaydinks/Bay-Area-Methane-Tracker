@@ -52,7 +52,7 @@ const availableSources = [...new Set(snapshot.plumes.map((p) => p.source).filter
 ---
 <Base title="Map" description={`Where satellites and aircraft saw methane plumes near landfills${regionsText ? ` in ${regionsText}` : ''}, month by month.`} kind="map">
   <h1>Map</h1>
-  <p class="lede">Each red dot is a methane plume a satellite or aircraft saw, and the number on each landfill counts the plumes traced to it. Press play to step through them month by month.</p>
+  <p class="lede">Each red dot is a methane plume. The number on a landfill counts the plumes traced to it. Press play to step through the months.</p>
   {hasPublication ? (
     <>
       <MapLoader client:only="react" sites={summaries} availableSources={availableSources} regions={regions} />

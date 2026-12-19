@@ -61,8 +61,8 @@ Rebuild after a publication changes: trigger a deploy from the dashboard, or cal
   banners (sample data, simulated, no data yet, provisional, Carbon Mapper held back; the home
   page shows the last two as one notice in its opening screen), footer with credits and run
   ids. The look is decision record 0054: white, blue `#1554e8` as the main colour, green
-  `#087443` for what is measured or done, IBM Plex Mono (self-hosted from
-  `@fontsource/ibm-plex-mono`), thin grey lines and square boxes. Each colour is named once at
+  `#087443` for what is measured or done, Inter (self-hosted from `@fontsource/inter`; decision
+  record 0056), headings in sentence case, thin grey lines and square boxes. Each colour is named once at
   the top of `src/styles/global.css`; a section picks one of four colour sets (`set-white`,
   `set-blue`, `set-green`, `set-dark`), and components read only the set's variables (`--bg`,
   `--heading`, `--text`, `--muted`, `--link`, `--border`, `--focus`, `--accent`). Data colours

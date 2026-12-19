@@ -88,11 +88,11 @@ test('the landfills table filters by region and by how closely a landfill is fol
 
 test('the home page counts its landfills from the data and shows cards for those studied in depth', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.hero .lede')).toHaveText('A look back at what satellites have seen of methane coming from nine landfills in the Bay Area and the North Valley.');
+  await expect(page.locator('.hero .lede')).toHaveText('What satellites have seen of methane from nine landfills in the Bay Area and the North Valley.');
   await expect(page.locator('#landfills')).toHaveText('The five landfills studied in depth');
   await expect(page.locator('.site-card')).toHaveCount(5);
   await expect(page.locator('.site-card', { hasText: 'Kiefer' })).toHaveCount(0);
-  await expect(page.locator('[data-testid="screened-note"]')).toContainText('Four more landfills are screened with the same public data.');
+  await expect(page.locator('[data-testid="screened-note"]')).toContainText('Four more are screened with the same data.');
 });
 
 test('a screened landfill says it has no estimate yet, and why', async ({ page }) => {
@@ -172,7 +172,7 @@ test('the home page has one dark stretch, nothing that moves, and no font from a
   // No decorative step numbers, no animation running anywhere on the page.
   await expect(page.locator('.step-number')).toHaveCount(0);
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
-  expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain('IBM Plex Mono');
+  expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain('Inter');
   expect([...hosts].every((h) => h === '127.0.0.1:4321')).toBe(true);
 });
 
@@ -319,7 +319,7 @@ test('counts of CO2 plumes say when a landfill or a year was not searched', asyn
   await expect(section.locator('caption')).toContainText('CO2 is not estimated here');
   await expect(section).toContainText('does not mean no CO2');
   // the CO2 source shares Carbon Mapper's credit line, which the footer names once
-  expect((await page.locator('footer').innerText()).match(/Carbon Mapper, non-commercial use/g)).toHaveLength(1);
+  expect(((await page.locator('footer').textContent()) ?? '').match(/Carbon Mapper, non-commercial use/g)).toHaveLength(1);
   const results = await new AxeBuilder({ page }).include('#observed').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id)).toEqual([]);
 

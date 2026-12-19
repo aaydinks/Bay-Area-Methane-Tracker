@@ -100,7 +100,7 @@ const ref1 = usable?.m.reference?.rates;
 <Base title="Telling clouds from methane plumes" description="How the Sentinel-2 cloud model separates clouds from methane plumes, how it was tested on images it never saw, and how well it did." kind="methods">
   <p class="muted"><a href="/methods/">Methods and validation</a> › Cloud model</p>
   <h1>Telling clouds from methane plumes in Sentinel-2</h1>
-  <p class="lede">Clouds and their shadows can look like methane plumes to the Sentinel-2 method, and they decide which satellite passes count. This page explains the small model built to recognise them and shows, on images it never saw, whether it does better than what the project used before. It is a method check; every site result remains a screening indication for investigation.</p>
+  <p class="lede">Clouds and their shadows can look like methane plumes to Sentinel-2, and they decide which passes count. This page tests the small model built to recognise them, on images it never saw.</p>
 
   <section aria-labelledby="why">
     <h2 id="why">Why clouds matter</h2>
@@ -111,8 +111,8 @@ const ref1 = usable?.m.reference?.rates;
     </ul>
   </section>
 
-  <section aria-labelledby="how">
-    <h2 id="how">How the model tells them apart</h2>
+  <details class="more" id="how">
+    <summary>How the model tells them apart</summary>
     <p>Methane absorbs sunlight in band 12 and very little anywhere else Sentinel-2 measures. Clouds brighten every band, most of all the cirrus band (band 10); shadows darken every band except band 10, which sees only high in the atmosphere. The model reads all 13 bands of each 20 m pixel, a few band ratios, and how bright and varied the neighbourhood is, then labels the pixel clear, cloud or cloud shadow. It never labels anything a plume: a plume is left alone because it changes only band 12, and the test checks that this holds.</p>
     {usable?.m.band_means && detections?.m.amplitude ? (
       <BandChangeChart
@@ -126,20 +126,20 @@ const ref1 = usable?.m.reference?.rates;
       <EmptyState title="No band comparison yet" expected="The comparison of clouds, shadows and plumes appears with the held-out test results." />
     )}
     <p>The model is a set of decision trees (gradient boosting), chosen as the smallest kind of model that could beat fixed brightness rules. It was trained only on CloudSEN12+, a public-domain collection of Sentinel-2 images in which experts outlined clouds and shadows by hand. No Carbon Mapper data and no landfill images were used to train or test it.</p>
-  </section>
+  </details>
 
-  <section aria-labelledby="test">
-    <h2 id="test">How it was tested</h2>
+  <details class="more" id="test">
+    <summary>How it was tested</summary>
     <ul>
       <li><strong>Written down first.</strong> The test, the comparisons and the pass rules were fixed in decision record 0013 before any result was computed. The test ran once.</li>
       <li><strong>Images it never saw.</strong> Expert-labelled patches of about 5 km from the dataset's own test sites and from every site on the US West Coast, including three in the Bay Area. All dates of a site stay on the same side of the split, and training images from the same Sentinel-2 tiles were removed.</li>
       <li><strong>Compared with:</strong> the whole-tile cloud figure, the brightness rule in the current retrieval, the Sen2Cor scene classification that ships with processed Sentinel-2 images, and s2cloudless, a widely used published cloud model. A deep network from the dataset's authors is shown for reference only.</li>
       <li><strong>Pass rules.</strong> For each comparison, the whole 90% range of the difference must favour the model. The model must also not give up more than 5 percentage points of truly clear passes (result 1) or 2 points of simulated plumes found (result 2).</li>
     </ul>
-  </section>
+  </details>
 
-  <section aria-labelledby="usable">
-    <h2 id="usable">Result 1: cloudy views counted as usable</h2>
+  <details class="more" id="usable">
+    <summary>Result 1: cloudy views counted as usable</summary>
     {usable ? (
       <>
         <p><span class="tag">{verdict(usable)}</span> Held-out test run <span class="mono">{usable.run_id}</span>, {date(usable.created_at)}. {usable.m.n_patches} patches at {usable.m.n_sites} sites, {usable.m.n_truly_unusable} of them truly too cloudy to use.</p>
@@ -193,10 +193,10 @@ const ref1 = usable?.m.reference?.rates;
     ) : (
       <EmptyState title="Not yet tested" expected="The held-out test results appear here once the test has run." />
     )}
-  </section>
+  </details>
 
-  <section aria-labelledby="detections">
-    <h2 id="detections">Result 2: false detections caused by clouds</h2>
+  <details class="more" id="detections">
+    <summary>Result 2: false detections caused by clouds</summary>
     {detections ? (
       <>
         <p><span class="tag">{verdict(detections)}</span> {detections.m.n_targets} cloudy or clear target days at {detections.m.n_sites} sites, each compared with that site's clearest day. {detections.m.n_plumes} simulated plumes were added to check that masking clouds does not hide plumes.</p>
@@ -224,10 +224,10 @@ const ref1 = usable?.m.reference?.rates;
     ) : (
       <EmptyState title="Not yet tested" expected="The held-out test results appear here once the test has run." />
     )}
-  </section>
+  </details>
 
-  <section aria-labelledby="recent">
-    <h2 id="recent">Checked on recent landfill passes</h2>
+  <details class="more" id="recent">
+    <summary>Checked on recent landfill passes</summary>
     {recent ? (
       <>
         <p><span class="tag">{recent.result === 'pass' ? 'Passed' : 'Did not pass'}</span> Check run <span class="mono">{recent.run_id}</span>, {date(recent.created_at)}. Every 2025 Sentinel-2 pass over the five landfills studied in depth: {recent.m.windows.site_days} site-days on {recent.m.windows.acquisition_days} days, {recent.m.windows.scored} of them scored over the 5 km around each site. The test images were all from 2017 to 2020, so this asks whether the model behaves the same on newer images, including the Sentinel-2C satellite. There are no expert labels for these passes, so Sen2Cor and a blind look by eye are the yardsticks. The six rules were written down before the run (decision record 0014).</p>
@@ -268,7 +268,7 @@ const ref1 = usable?.m.reference?.rates;
     ) : (
       <EmptyState title="Not yet checked" expected="The check on recent landfill passes appears here once it has run." />
     )}
-  </section>
+  </details>
 
   <section aria-labelledby="means">
     <h2 id="means">What this means for the site estimates</h2>
@@ -291,17 +291,17 @@ const ref1 = usable?.m.reference?.rates;
     )}
   </section>
 
-  <section aria-labelledby="before">
-    <h2 id="before">What changed before the test, and why</h2>
+  <details class="more" id="before">
+    <summary>What changed before the test, and why</summary>
     <ul>
       <li><strong>One correction, found on tuning images.</strong> A rehearsal on separate tuning images showed the first version was too cautious: it threw away 16% of clear views, because it was trained on equal numbers of clear, cloud and shadow examples. Its answers were then re-weighted to the real shares (about 64% clear, 30% cloud and 7% shadow). On the tuning images that brought clear views thrown away down to 7% and raised too-cloudy views counted as usable from 4% to 8%. Nothing else was changed, and the test images were not looked at until the one run.</li>
       <li><strong>The plume part of the test is weak.</strong> The image pairs are months apart, so even with no cloud mask only about a quarter of the simulated plumes were found. The rule for choosing plume strength (find 80% of plumes on clear tuning pairs) was never met, so the strongest pre-set value was used, as written down in advance. Only one tuning site had a clear pair to choose it with.</li>
       <li><strong>The plume result was not robust in rehearsal.</strong> On the tuning images the model found 2 to 5 points fewer simulated plumes than two of the other methods, which would have failed result 2. On the test images it found slightly more. Treat result 2 as a sign that the model does not hide plumes, not as proof.</li>
     </ul>
-  </section>
+  </details>
 
-  <section aria-labelledby="limits">
-    <h2 id="limits">Limits</h2>
+  <details class="more" id="limits">
+    <summary>Limits</summary>
     <ul>
       <li>The test images are from many places, not from Bay Area landfills. Only three test sites are in the Bay Area, too few to test on their own.</li>
       <li>Every training and test image dates from 2017 to 2020 and comes from Sentinel-2A or 2B. The landfill passes since 2022 use newer processing and include Sentinel-2C. {recent ? 'The check on 2025 passes above found no problem from that, but found fixed false clouds over roofs, ponds and parts of the landfills.' : 'The model needs checking on recent passes before it decides which ones count.'}</li>
@@ -310,15 +310,15 @@ const ref1 = usable?.m.reference?.rates;
       <li>Thin cloud is counted as unusable, which is cautious; some passes under thin cloud might still be usable for large plumes.</li>
       <li>A narrower range for each site's estimate, or a smaller detectable drop in the before/after test, can only be shown in simulation until the first real model fit.</li>
     </ul>
-  </section>
+  </details>
 
-  <section aria-labelledby="credits">
-    <h2 id="credits">Data and credits</h2>
+  <details class="more" id="credits">
+    <summary>Data and credits</summary>
     <ul>
       <li>CloudSEN12+ (Aybar et al. 2024, <i>Data in Brief</i>), public domain (CC0), including its Sen2Cor, s2cloudless and UNetMobV2-V2 masks.</li>
       <li>s2cloudless by Sentinel Hub, CC BY-SA 4.0, used only as a comparison.</li>
       <li>Contains modified Copernicus Sentinel data.</li>
       <li>Decision records 0012 (what was feasible), 0013 (the test, written before it ran) and 0014 (the check on recent passes, also written before it ran) are in the project repository.</li>
     </ul>
-  </section>
+  </details>
 </Base>

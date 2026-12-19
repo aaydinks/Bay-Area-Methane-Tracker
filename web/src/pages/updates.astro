@@ -20,7 +20,7 @@ const byPublication = [...snapshot.publications]
 ---
 <Base title="Latest update" description="What changed in the latest data update, and the full log of earlier updates." kind="updates">
   <h1>What changed in the latest data update</h1>
-  <p class="lede">Each item is a screening indication of something new in the data, not a finding. Dates are the event dates; the data-through date says how far the sources reach.</p>
+  <p class="lede">Each item is something new in the data: a screening indication, not a finding.</p>
   {publication ? (
     <section aria-labelledby="latest">
       <h2 id="latest">Update of {date(publication.published_at ?? publication.created_at)} · data through {date(publication.data_through)}</h2>

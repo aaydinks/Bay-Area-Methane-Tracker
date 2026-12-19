@@ -27,19 +27,19 @@ function metricText(m: unknown): string {
 ---
 <Base title="Methods and validation" description="How the estimates are made, what they cannot show, and the method checks the model has passed." kind="methods">
   <h1>Methods and validation</h1>
-  <p class="lede">The method in plain words, its limits, and the checks it has passed on simulated data. Every output is a screening indication for investigation.</p>
+  <p class="lede">How the estimates are made, what they cannot show, and the checks of the method.</p>
 
   {sites.length > 0 && (
     <section aria-labelledby="which">
       <h2 id="which">Which landfills</h2>
       <p>
         This update covers {landfillsText(sites.length)}.
-        {studiedSites.length > 0 && ` ${screened === 0 && sites.length > 1 ? 'All' : sentence(countWord(studiedSites.length))} ${studiedSites.length === 1 ? 'is' : 'are'} studied in depth: Sentinel-2 passes are built for ${studiedSites.length === 1 ? 'it' : 'them'} as well, and dated records are requested from the operator and the regulator.`}
-        {screened > 0 && ` The other ${countWord(screened)} ${screened === 1 ? 'is' : 'are'} screened: every permitted landfill on CalRecycle's list for the region, open or closed, with its passes and plumes counted in the same way.`}
+        {studiedSites.length > 0 && ` ${screened === 0 && sites.length > 1 ? 'All' : sentence(countWord(studiedSites.length))} ${studiedSites.length === 1 ? 'is' : 'are'} studied in depth, with Sentinel-2 passes and dated records requested from the operator and the regulator.`}
+        {screened > 0 && ` The other ${countWord(screened)} ${screened === 1 ? 'is' : 'are'} screened: every permitted landfill on CalRecycle's list, open or closed, counted the same way.`}
         {screened > 0 && !screeningFit && ' A screened landfill has no estimate until a model fit includes it.'}
         {screened > 0 && screeningFit && (
           <span data-testid="two-fits">
-            {' '}Two model fits sit side by side. The landfills studied in depth keep the figures of their own fit. The screened landfills take theirs from a screening fit: one model fitted to {screeningFit.pooled ? `all ${countWord(screeningFit.pooled)} landfills` : 'every landfill'} together{screeningFit.regionTerm ? ', with a term that lets the regions differ' : ''}. Screening figures are always provisional, and each page says which fit a figure comes from.
+            {' '}Two model fits sit side by side. The landfills studied in depth keep their own fit. The screened ones use a screening fit: one model fitted to {screeningFit.pooled ? `all ${countWord(screeningFit.pooled)} landfills` : 'every landfill'} together{screeningFit.regionTerm ? ', with a term that lets the regions differ' : ''}. Screening figures are always provisional.
           </span>
         )}
       </p>
@@ -49,11 +49,11 @@ function metricText(m: unknown): string {
   <section aria-labelledby="how">
     <h2 id="how">How the estimates are made</h2>
     <ol>
-      <li><strong>Passes.</strong> Every time a satellite or aircraft looked at a landfill is a pass, whether or not it saw a plume. Passes with too little coverage or too many clouds are set aside.</li>
-      <li><strong>Detections.</strong> Plumes inside the site outline or within 500 m are attributed to the site. Plumes near another methane source are marked ambiguous and never assigned. So is a plume on or beside a landfill that Carbon Mapper tags with a sector other than solid waste; a plume with no tag follows the distance rule alone.</li>
-      <li><strong>The model.</strong> For each site, a statistical model estimates how often it was emitting and how much, allowing for each instrument's chance of missing a plume of a given size. Every estimate comes with a 90% range. An instrument's passes enter the model only once a plume search has run on them, because a pass nobody searched is not a pass that saw nothing; each site page names any instrument left out.</li>
-      <li><strong>Checks.</strong> For each dated inspection, notice or repair, the estimate after the date is compared with what control sites suggest would have happened anyway. A drop or rise is only called when the probability is at least 97.5%; otherwise the result is inconclusive. The smallest drop the test could have caught is reported with it.</li>
-      <li><strong>Operator comparison.</strong> The satellite estimate is set beside the annual methane the operator reported to the EPA.</li>
+      <li><strong>Passes.</strong> Each time a satellite or aircraft looked at a landfill is a pass, plume or not. Passes with too little coverage or too much cloud are set aside.</li>
+      <li><strong>Detections.</strong> A plume inside the site outline or within 500 m is attributed to the site. One near another methane source, or tagged by Carbon Mapper as something other than solid waste, is marked ambiguous and never assigned.</li>
+      <li><strong>The model.</strong> A statistical model estimates how often each site was emitting and how much, allowing for each instrument's chance of missing a plume. Every estimate has a 90% range. An instrument counts only once a plume search has run on its passes.</li>
+      <li><strong>Checks.</strong> After each dated inspection, notice or repair, the estimate is compared with what control sites suggest would have happened anyway. A change is called only at 97.5% probability; otherwise the result is inconclusive.</li>
+      <li><strong>Operator comparison.</strong> Each estimate is set beside what the operator reported to the EPA.</li>
     </ol>
   </section>
 
@@ -61,20 +61,20 @@ function metricText(m: unknown): string {
     <h2 id="limits">Limits</h2>
     <ul>
       <li>Sentinel-2 sees only plumes of about 2 tonnes per hour or more.</li>
-      <li>Satellites see only in daytime and clear skies, and sources publish about 30 days after an observation.</li>
-      <li>Annual figures are methane above a detection floor in those conditions, never a site's total.</li>
+      <li>Satellites see only in daytime and clear skies. Sources publish about 30 days late.</li>
+      <li>Annual figures are methane above a detection floor, never a site's total.</li>
       <li>A change that followed a date is not shown to have been caused by it.</li>
     </ul>
   </section>
 
   <section aria-labelledby="cloud-model">
     <h2 id="cloud-model">Clouds in Sentinel-2 images</h2>
-    <p>Clouds and their shadows can look like plumes to the Sentinel-2 method and decide which passes count. <a href="/methods/cloud-model/">How the cloud model tells them apart, and how well it did on images it never saw</a>.</p>
+    <p>Clouds and their shadows can look like plumes to Sentinel-2. <a href="/methods/cloud-model/">How the cloud model tells them apart</a>.</p>
   </section>
 
   <section aria-labelledby="checks">
     <h2 id="checks">Method checks</h2>
-    <p>Each check tests whether the method behaves as it should: whether its 90% ranges hold the true value often enough, and how often it would call a change that did not happen.</p>
+    <p>Each check tests whether the method behaves as it should.</p>
     {results.length ? (
       <details class="more">
       <summary>Every method check run</summary>
