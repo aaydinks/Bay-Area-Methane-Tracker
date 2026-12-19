@@ -13,12 +13,15 @@
 // A source that asks for it (YEAR_LIST in config.ts, ADR 0033) gets a table of measure and
 // figure for its newest inventory year: one facility record's own reported figures.
 //
+// A source whose figures are facts as of the day it was read (ADR 0051) gets the same list for
+// that day, which the table names.
+//
 // The State Water Board's water-monitoring records (ADR 0052) get a table of record and count,
 // as the board's open files list them when read. A count the files do not give reads "none
 // listed". No test result is ever shown.
 import TableWrap from './TableWrap.astro';
 import { reportedMeasuresFor, type MeasureGroup, type MetricEntry, type SiteMetric } from '../lib/data';
-import { dateSpan, listText, month, num } from '../lib/format';
+import { date, dateSpan, listText, month, num } from '../lib/format';
 
 interface Props { siteId: string }
 const { siteId } = Astro.props;
@@ -207,6 +210,77 @@ function inventoryFigure(cell: SiteMetric, m: MetricEntry): string {
             return <>{i > 0 && ', '}{url ? <a href={url}>{dateSpan(period)}</a> : dateSpan(period)}</>;
           })}.
         </p>
+      </>
+    ) : g.asOf ? (
+      <>
+        {/* Facts as the source listed them on the day it was read (ADR 0051). */}
+        <p>
+          As the source listed them on {date(g.periods[0])}. Figures are in the source's own units, which differ between landfills.
+        </p>
+        <TableWrap label={`As listed by ${g.sourceName}, ${date(g.periods[0])}`}>
+          <table class="year-list">
+            <caption>
+              As listed on {date(g.periods[0])}. "Not listed" means the source gives no figure for this landfill. It does not mean zero.
+            </caption>
+            <thead>
+              <tr><th scope="col">Measure</th><th scope="col">As listed</th></tr>
+            </thead>
+            <tbody>
+              {g.entries.map((m) => {
+                const cell = g.cell(g.periods[0], m.metric_id);
+                return (
+                  <tr>
+                    <th scope="row">{m.label}</th>
+                    {cell
+                      ? <td>{m.unit === 'date' && cell.value_text ? date(cell.value_text) : listed(cell, m)}</td>
+                      : <td class="muted">not listed</td>}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </TableWrap>
+        <ul class="muted">
+          {g.entries.filter((m) => m.caveat).map((m) => <li>{m.label}: {m.caveat}</li>)}
+        </ul>
+        {g.url && <p class="muted"><a href={g.url}>The landfill's page at the source</a></p>}
+      </>
+    ) : g.counted && g.source === 'calrecycle-inspections' ? (
+      <>
+        {/* Inspections by the local enforcement agency, as listed in CalRecycle's SWIS (ADR 0051). */}
+        <p>
+          Counted by this project from the inspection records in CalRecycle's Solid Waste Information System, by the day of each inspection. The landfill's local enforcement agency, a county or city office, inspects it under the state's solid waste standards and files its reports there. A noted item is the inspector's note on the day, which the operator can correct. These are the agency's own records. They are not findings by this project, and they are not a survey of methane at the landfill's surface.
+        </p>
+        <TableWrap label={`Yearly counts from ${g.sourceName}`}>
+          <table>
+            <caption>
+              One row for each of the five newest whole years that ended at least 90 days before the records were read, so that inspections posted late are in. "None listed" means the records list none for that year. Landfills differ in how often they must be inspected, so these counts do not show how one landfill compares with another.
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Year</th>
+                {g.columns.map((m) => <th scope="col" class="num">{m.label}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {g.periods.map((period) => (
+                <tr>
+                  <th scope="row">{period}</th>
+                  {g.columns.map((m) => {
+                    const cell = g.cell(period, m.metric_id);
+                    return cell
+                      ? <td class="num">{cell.value != null ? num(cell.value, 6) : cell.value_text}</td>
+                      : <td class="num muted">not counted</td>;
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableWrap>
+        <ul class="muted">
+          {g.columns.filter((m) => m.caveat).map((m) => <li>{m.label}: {m.caveat}</li>)}
+        </ul>
+        {g.url && <p class="muted"><a href={g.url}>The landfill's inspections at the source</a></p>}
       </>
     ) : g.counted && g.source === 'carb-calsmp' ? (
       <>

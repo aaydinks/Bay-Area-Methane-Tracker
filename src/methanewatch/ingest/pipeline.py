@@ -68,6 +68,11 @@ new pull and then calls it. ``mw rebuild`` calls only the ``write_*`` steps (ADR
   ``interim/climate_trace/match_candidates.csv``, and the figures of each landfill confirmed in
   ``data/registry/climate_trace_crosswalk.csv`` in ``interim/site_metrics/climate-trace.parquet``.
   Another group's model, shown as context only.
+- CalRecycle SWIS records (ADR 0051): each landfill's inspection list, the items inspectors
+  noted, and its landfill activity's page -> ``interim/swis_records/``, yearly counts of
+  inspections in ``interim/site_metrics/calrecycle-inspections.parquet``, the landfill's
+  details as of the pull in ``interim/site_metrics/calrecycle-site-details.parquet`` and the
+  facts about its inspections on file in ``calrecycle-inspections-on-file.parquet``.
 
 Footprint tables are rebuilt from every raw pull of that source, deduplicated by
 scene, so repeated or overlapping pulls are safe.
@@ -1087,6 +1092,91 @@ def write_notices(project: ProjectConfig) -> dict:
         "echo_on_site_evaluations": int(evaluations["on_site"].sum()),
         "echo_earliest": str(events["date"].min().date()) if len(events) else "none",
         "echo_latest": str(events["date"].max().date()) if len(events) else "none",
+    }
+
+
+def ingest_swis_records(project: ProjectConfig, *, log=None) -> dict:
+    """Pull each landfill's SWIS records, then read them. Slow: SWIS takes about 20 seconds a
+    call, and a pull that stops is picked up where it stopped by the next run."""
+    from methanewatch.ingest import swis_records
+
+    interim = project.resolve(project.paths.interim)
+    if not (interim / "sites.parquet").exists():
+        raise FileNotFoundError("no site table yet; run `mw sites build`")
+    sites = pd.read_parquet(interim / "sites.parquet", columns=["site_id", "swis_number"])
+    sites = sites[sites["swis_number"].notna() & (sites["swis_number"] != "")]
+    numbers = dict(zip(sites["site_id"], sites["swis_number"], strict=True))
+    swis_records.pull(project.resolve(project.paths.raw), numbers, log=log)
+    return write_swis_records(project)
+
+
+def write_swis_records(project: ProjectConfig) -> dict:
+    """CalRecycle SWIS records at the landfills, from the newest finished pull (ADR 0051).
+
+    Writes ``interim/swis_records/`` (the sites as SWIS lists them, every inspection, and the
+    items noted at the inspections in the years counted), yearly counts for a landfill's page in
+    ``interim/site_metrics/calrecycle-inspections.parquet``, the landfill's details as of the
+    pull in ``interim/site_metrics/calrecycle-site-details.parquet`` and the facts about its
+    inspections on file in ``calrecycle-inspections-on-file.parquet``. No download is needed.
+    """
+    from methanewatch.ingest import swis_records
+
+    pulls = swis_records.finished_pulls(project.resolve(project.paths.raw))
+    if not pulls:
+        raise FileNotFoundError("no SWIS records pull yet; run `mw ingest swis-records`")
+    newest = pulls[-1]
+    sites = swis_records.read_sites(newest)
+    inspections = swis_records.read_inspections(newest)
+    items = swis_records.read_items(newest)
+    out = project.resolve(project.paths.interim) / "swis_records"
+    out.mkdir(parents=True, exist_ok=True)
+    sites.to_parquet(out / "sites.parquet")
+    inspections.to_parquet(out / "inspections.parquet")
+    items.to_parquet(out / "items.parquet")
+    years = swis_records.covered_years(swis_records.pull_date(newest))
+    counts = swis_records.measures(newest, inspections, items, years)
+    details = swis_records.detail_measures(newest)
+    interim = project.resolve(project.paths.interim)
+    (interim / "site_metrics").mkdir(parents=True, exist_ok=True)
+    counts.to_parquet(interim / "site_metrics" / f"{swis_records.SOURCE}.parquet")
+    for source in (swis_records.DETAILS_SOURCE, swis_records.ON_FILE_SOURCE):
+        part = details[details["source"] == source].reset_index(drop=True)
+        part.to_parquet(interim / "site_metrics" / f"{source}.parquet")
+
+    on_file = swis_records.read_on_file(newest)
+    in_years = inspections[
+        inspections["landfill"]
+        & (inspections["status"] == swis_records.PUBLISHED)
+        & inspections["date"].dt.year.isin(years)
+    ]
+    gas = set(items.loc[items["gas_related"], "inspection_id"])
+    return {
+        "newest_pull": newest.name,
+        "landfills_asked_for": len(sites),
+        "listed_once_in_swis": int((sites["listed"] == 1).sum()),
+        "not_listed_once": ", ".join(sites.loc[sites["listed"] != 1, "site_id"]) or "none",
+        "with_a_landfill_activity": int((sites["landfill_activities"] > 0).sum()),
+        "without_one": ", ".join(
+            sites.loc[(sites["listed"] == 1) & (sites["landfill_activities"] == 0), "site_id"]
+        )
+        or "none",
+        "inspections_on_file": int(on_file["on_file"].sum()),
+        "landfills_with_an_inspection_on_file": int((on_file["on_file"] > 0).sum()),
+        "oldest_on_file": str(on_file["oldest"].min().date()) if len(on_file) else "none",
+        "newest_on_file": str(on_file["newest"].max().date()) if len(on_file) else "none",
+        "years_counted_for_pages": ", ".join(map(str, years)),
+        "inspections_in_those_years": len(in_years),
+        "landfills_with_one_in_those_years": int(in_years["site_id"].nunique()),
+        "of_which_not_met_noted": int(in_years["not_met"].sum()),
+        "of_which_concern_noted": int(in_years["concern"].sum()),
+        "of_which_gas_item_noted": int(in_years["inspection_id"].isin(gas).sum()),
+        "items_read": len(items),
+        "gas_items": int(items["gas_related"].sum()),
+        "count_rows": len(counts),
+        "landfills_with_details": int(
+            details.loc[details["source"] == swis_records.DETAILS_SOURCE, "site_id"].nunique()
+        ),
+        "detail_rows": len(details),
     }
 
 
