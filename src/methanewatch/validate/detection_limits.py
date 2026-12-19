@@ -53,6 +53,7 @@ MAPPINGS = {
 
 LIMIT_COLUMNS = (
     "scene_id",
+    "platform",
     "instrument",
     "acquired_utc",
     "mode",
@@ -73,27 +74,25 @@ def _rate(value) -> float | None:
 def limits_table(items: list[dict]) -> pd.DataFrame:
     """Scenes that carry ``cm:pod`` at 10, 50 and 90%, one row each (rates in kg/h).
 
-    The instrument is the key of ``config/instruments.yaml``, from the scene's instrument code
-    (the platform code changes from satellite to satellite). A scene with no figure, or with
-    an instrument code the project does not know, is left out.
+    The instrument is the key of ``config/instruments.yaml`` that the scene's platform code
+    stands for, by the same table the pass list uses (``carbonmapper.INSTRUMENTS``). A scene
+    whose platform code is not in that table keeps its row with no instrument: it is counted
+    and left out of every figure, since which instrument a new code belongs to is not decided
+    here. A scene with no figure is left out.
     """
     rows = []
     for it in items:
         p = it.get("properties") or {}
         pod = p.get("cm:pod") or {}
         rates = [_rate(pod.get(level)) for level in ("0.1", "0.5", "0.9")]
-        codes = [p.get("cm:scene:instrument"), *(p.get("instruments") or []), p.get("platform")]
-        known = [
-            carbonmapper.INSTRUMENTS[c.lower()]
-            for c in codes
-            if c and c.lower() in carbonmapper.INSTRUMENTS
-        ]
-        if None in rates or not known:
+        if None in rates:
             continue
+        platform = str(p.get("platform") or "").lower()
         rows.append(
             {
                 "scene_id": it["id"],
-                "instrument": known[0],
+                "platform": platform or None,
+                "instrument": carbonmapper.INSTRUMENTS.get(platform),
                 "acquired_utc": p.get("datetime"),
                 "mode": p.get("cm:sensitivity_mode"),
                 "q10_kg_hr": rates[0],
@@ -147,7 +146,7 @@ def pass_limits(overpasses: pd.DataFrame, limits: pd.DataFrame) -> pd.DataFrame:
     long = usable[["overpass_id", "site_id", "instrument", "scene_ids"]].explode("scene_ids")
     long = long.rename(columns={"scene_ids": "scene_id"}).dropna(subset="scene_id")
     long["key"] = _key(long)
-    right = limits.assign(key=_key(limits)).dropna(subset="key")
+    right = limits.assign(key=_key(limits)).dropna(subset=["key", "instrument"])
     right = right.sort_values("q50_kg_hr").drop_duplicates(["instrument", "key"])
     right = right.rename(columns={"scene_id": "cm_scene_id"})
     cols = ["instrument", "key", "cm_scene_id", "mode", "q10_kg_hr", "q50_kg_hr", "q90_kg_hr"]
@@ -535,6 +534,7 @@ def _lines(
     rows: list[InstrumentComparison],
     modes: pd.DataFrame,
     n_scenes_with_figure: int,
+    unmapped: dict[str, int],
     *,
     run_id: str | None,
     role: str | None,
@@ -563,7 +563,17 @@ def _lines(
         "",
         comparison_table(rows).to_markdown(index=False, disable_numparse=True),
         "",
-        f"{n_scenes_with_figure} cached Carbon Mapper scenes carry the figure. A pass is one "
+        f"{n_scenes_with_figure} cached Carbon Mapper scenes carry the figure"
+        + (
+            "; "
+            + ", ".join(
+                f"{n} more under the platform code `{code}`" for code, n in unmapped.items()
+            )
+            + ", which the project has not assigned to an instrument, are left out"
+            if unmapped
+            else ""
+        )
+        + ". A pass is one "
         "landfill on one day for one instrument, so a scene that covers several landfills "
         "counts once for each. An instrument's figures are given only when at least "
         f"{MIN_SHOWN_PASSES} of its passes from at least {MIN_SHOWN_SCENES} scenes carry one. A "
@@ -689,6 +699,12 @@ def report(
     report that holds the comparison alone. Reports carry per-instrument and overall figures
     only."""
     overpasses, limits, passes = load_comparison(project)
+    no_instrument = limits["instrument"].isna()
+    unmapped = {
+        str(code): int(n)
+        for code, n in limits.loc[no_instrument, "platform"].fillna("(none)").value_counts().items()
+    }
+    limits = limits.loc[~no_instrument]
     instruments = load_instruments()
     configured = {k: v.pod for k, v in instruments.instruments.items() if v.pod.is_set}
     rows, modes = compare(overpasses, passes, configured), by_mode(passes)
@@ -697,6 +713,7 @@ def report(
     rows_dir.mkdir(parents=True, exist_ok=True)
     comparison = {
         "n_scenes_with_figure": len(limits),
+        "scenes_left_out_unmapped_platform": unmapped,
         "instruments": [asdict(r) for r in rows],
         "by_mode": json.loads(modes.to_json(orient="records")),
         "min_passes": MIN_PASSES,
@@ -722,6 +739,7 @@ def report(
             rows,
             modes,
             len(limits),
+            unmapped,
             run_id=run_id,
             role=role,
             facts=facts,

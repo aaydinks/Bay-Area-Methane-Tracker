@@ -37,12 +37,13 @@ def _curve(q50, w=0.44):
     return PodCurve(q50_kg_hr=q50, w=w, source="test", confirmed=False)
 
 
-def test_the_figure_is_read_with_the_instrument_from_the_scenes_own_code():
+def test_the_figure_is_read_with_the_instrument_its_platform_code_stands_for():
     items = [
-        _scene("tan20250301t190000c00s4001", "tan", 300.0, platform="tan-2", mode="standard"),
+        _scene("tan20250301t190000c00s4001", "tan", 300.0, platform="tan-1", mode="standard"),
         _scene("emi20250301t190000p13003", "emi", 1200.0, platform="iss"),
         _scene("av320250301t190000", "av3", 40.0),
-        _scene("xyz20250301t190000", "xyz", 5.0),  # an instrument the project does not know
+        # a platform code the pass list does not know: counted, never given an instrument
+        _scene("tan20250302t190000c00s4001", "tan", 5.0, platform="tan-9"),
         {"id": "tan-old", "properties": {"datetime": "2025-03-01T19:00:00Z", "platform": "tan"}},
         {
             "id": "tan-partial",
@@ -54,13 +55,17 @@ def test_the_figure_is_read_with_the_instrument_from_the_scenes_own_code():
         },
     ]
     table = dl.limits_table(items)
-    assert list(table["instrument"]) == ["tanager1", "emit", "aircraft"]
-    assert list(table["q50_kg_hr"]) == [300.0, 1200.0, 40.0]
-    assert table["mode"].tolist()[0] == "standard" and table["mode"].isna().tolist()[1:] == [
-        True,
-        True,
-    ]
+    assert table["instrument"].tolist()[:3] == ["tanager1", "emit", "aircraft"]
+    assert table["instrument"].isna().tolist() == [False, False, False, True]
+    assert table["platform"].tolist() == ["tan-1", "iss", "av3", "tan-9"]
+    assert list(table["q50_kg_hr"]) == [300.0, 1200.0, 40.0, 5.0]
+    assert (
+        table["mode"].tolist()[0] == "standard" and table["mode"].isna().tolist()[1:] == [True] * 3
+    )
     assert dl.limits_table([]).empty  # a collection with no scene in the window
+    # a scene with no instrument joins no pass, even under the id of a usable one
+    over = _overpasses([("site-a", "tanager1", ["tan20250302t190000c00s4001"], True)])
+    assert dl.pass_limits(over, table).empty
 
 
 def _pull(raw, name, files):
@@ -244,7 +249,8 @@ FITS = {
 def _setup(tmp_path, monkeypatch, seen=None):
     """A pass table, one pull of made-up scenes, a stored fit, and stubbed model fits."""
     scenes, rows = _many("tanager1", "tan", [200.0, 300.0, 400.0, 500.0, 713.25, 950.0])
-    _pull(tmp_path / "raw", "carbonmapper-1", {"scenes_l2b-ch4-mfa-v3e.json": scenes})
+    extra = [_scene(f"new-{i}", "tan", 50.0, platform="tan-9") for i in range(2)]
+    _pull(tmp_path / "raw", "carbonmapper-1", {"scenes_l2b-ch4-mfa-v3e.json": scenes + extra})
     (tmp_path / "interim").mkdir()
     over = _overpasses([*rows, ("site-a", "emit", ["EMIT_x_20250301T190000_y"], True)])
     over.to_parquet(tmp_path / "interim" / "overpasses.parquet")
@@ -291,6 +297,8 @@ def test_the_report_refits_with_curves_from_carbon_mappers_figures(tmp_path, mon
     # EMIT has no pass with a figure here, so it keeps its configured curve throughout
     assert all(seen[m]["emit"] == (emit.q50_kg_hr, emit.w) for m in dl.MAPPINGS)
     assert "No pass mark, and nothing is changed by this report." in text
+    assert "6 cached Carbon Mapper scenes carry the figure; 2 more under the platform code" in text
+    assert "`tan-9`, which the project has not assigned to an instrument, are left out." in text
     assert "**Result:" not in text
     assert f"tanager1 x{450.0 / tan.q50_kg_hr:.2f}" in text
     assert f"the official fit, {RUN}, was fitted to: 19 usable passes at 3 landfills" in text
@@ -307,6 +315,7 @@ def test_the_report_refits_with_curves_from_carbon_mappers_figures(tmp_path, mon
     assert manifest["model_run"] == RUN and manifest["sensitivity"]["order_held"] == 1
     assert manifest["mapped"]["cm-median"]["tanager1"]["q50_kg_hr"] == 450.0
     assert manifest["kept_configured"] == ["emit"]
+    assert manifest["comparison"]["scenes_left_out_unmapped_platform"] == {"tan-9": 2}
     assert manifest["among_estimated"]["cm-median"] == {
         "n_sites": 3,
         "rank_correlation": 1.0,
