@@ -36,8 +36,8 @@ without waiting for the review window.
 - The public site shows estimates from the screening fit for the first time. No operator or air
   district has reviewed them. Review comments, when they come, go out as an update.
 - Plumes in the North Valley appear on the public map, as dots without rates.
-- The county lines on the map still cover the nine Bay Area counties only. The outline file has
-  no North Valley county, so `mw publish boundaries` stops until those five outlines are added.
-  The lines already loaded are not affected.
+- When this was decided the county lines on the map covered the nine Bay Area counties only, and
+  `mw publish boundaries` stopped because the outline file had no North Valley county. The five
+  outlines were added the same day, so the command loads all fourteen.
 - A copy built before this change keeps its old stamp, so a new copy has to be built and made
   public for the wider map to appear.
