@@ -504,3 +504,53 @@ calsmp_events = pa.DataFrameSchema(
     strict=True,
     coerce=True,
 )
+
+# Water-monitoring records from the State Water Board's open files (ADR 0052). A record is a
+# GeoTracker land disposal site matched to a landfill; a point is a well or sampling point
+# listed under it; a PFAS test says a substance was tested for at a point on a day. No table
+# holds a test's result, its unit or a reporting limit: those columns are never requested.
+geotracker_records = pa.DataFrameSchema(
+    {
+        "site_id": pa.Column(str, unique=True),
+        "global_id": pa.Column(str, pa.Check.str_matches(r"^[A-Z0-9]{6,20}$"), unique=True),
+        "name": pa.Column(str, nullable=True),
+        "street": pa.Column(str, nullable=True),
+        "city": pa.Column(str, nullable=True),
+        "county": pa.Column(str, nullable=True),
+        "status": pa.Column(str, nullable=True),
+        "status_date": pa.Column(str, nullable=True),
+        "lead_agency": pa.Column(str, nullable=True),
+        "confirmed": pa.Column(bool),
+        "as_matched": pa.Column(bool),
+    },
+    strict=True,
+    coerce=True,
+)
+
+geotracker_points = pa.DataFrameSchema(
+    {
+        "site_id": pa.Column(str),
+        "global_id": pa.Column(str),
+        "point_id": pa.Column(str, unique=True),
+        "dataset": pa.Column(str, nullable=True),
+        "data_source": pa.Column(str, nullable=True),
+        "category": pa.Column(str, nullable=True),
+    },
+    strict=True,
+    coerce=True,
+)
+
+geotracker_pfas_tests = pa.DataFrameSchema(
+    {
+        "site_id": pa.Column(str),
+        "global_id": pa.Column(str),
+        "point_id": pa.Column(str),
+        "point_kind": pa.Column(str, nullable=True),
+        "sample_date": pa.Column("datetime64[ns]"),
+        "substance_code": pa.Column(str),
+        "substance": pa.Column(str, nullable=True),
+    },
+    strict=True,
+    coerce=True,
+    unique=["point_id", "sample_date", "substance_code"],
+)
