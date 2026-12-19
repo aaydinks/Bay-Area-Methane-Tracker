@@ -58,6 +58,9 @@ INSTRUMENTS = {
     # Scene records carry "tan-1" since Carbon Mapper updated them on 2026-12-02; plume rows
     # and older scene collections still say "tan".
     "tan-1": "tanager1",
+    # A second Tanager platform, first seen in the download of 2026-12-18. Its scene records
+    # name the same instrument ("tan"), so its passes count as Tanager passes (decision 0049).
+    "tan-2": "tanager1",
     "emi": "emit",
     "iss": "emit",
 }
