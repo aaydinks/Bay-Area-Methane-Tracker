@@ -60,5 +60,7 @@ official.
   change the model to use a limit per pass. Until then the figures stay provisional.
 - **Ask Carbon Mapper** where its wind speed comes from, which measurements its curve was
   fitted to, and whether its written terms allow its figures to be used as model inputs.
+- **A second Tanager satellite:** three of its scenes carry a platform code the project has
+  not yet assigned to an instrument. They are counted and left out until the owner decides.
 - **Gaps in coverage:** about 29% of the passes in each model run have no Carbon Mapper figure
   (older aircraft flights and later EMIT scenes), and there is none for Sentinel-2.

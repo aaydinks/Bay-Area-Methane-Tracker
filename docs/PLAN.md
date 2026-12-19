@@ -478,7 +478,8 @@ model run is named in `config/project.yaml` and before a release is tagged.
 Carbon Mapper's newest scene records carry `cm:pod`: the emission rates (kg/h) detected 10%, 50%
 and 90% of the time in that scene. The check reads it from the cached pulls, with no network:
 - join it to the usable passes of the pass table (scene id for aircraft and Tanager, the second
-  of acquisition for EMIT; the lowest 50% rate when a pass has several scenes);
+  of acquisition for EMIT; the lowest 50% rate when a pass has several scenes); a scene under a
+  platform code the pass list does not know is counted and left out;
 - per instrument, give the count, the median, the 5th to 95th percentile, the share of passes
   above and below the assumed q50, and the median as a multiple of the assumed q50;
 - refit each named model run (or `--run-id`) with its recorded sampler settings and covariates,

@@ -28,14 +28,19 @@ API specification (`api.carbonmapper.org/api/v1/openapi.json`, read 2026-12-18).
   background noise (mmol/m2). `cm:background_noise_sliding_std` is that noise for the scene.
 - **Only the newest processing version has it.** All 289 scene records in the collection
   `l2b-ch4-mfa-v3e` carry it; none of the 530 records in the seven older collections does.
-  By instrument: EMIT 154 scenes, Tanager 73, the AVIRIS-3 aircraft 62. Scenes from the older
-  aircraft instrument (GAO) have none, and Sentinel-2 is not a Carbon Mapper instrument.
+  By Carbon Mapper's own instrument code: EMIT 154 scenes, Tanager 73, the AVIRIS-3 aircraft
+  62. Scenes from the older aircraft instrument (GAO) have none, and Sentinel-2 is not a
+  Carbon Mapper instrument.
+- **Three of the Tanager scenes carry a new platform code, `tan-2`.** The pass list does not
+  know that code, and which instrument it belongs to is the owner's decision. The check
+  counts those scenes, names the code and leaves them out, so its figures rest on 286 scenes.
 - **It is a per-scene figure.** Solving the published formula for wind, with each scene's own
   noise and pixel size, gives one wind speed per scene that returns all three published rates
   to rounding error. That confirms the units and the reading of the formula. The wind differs
   from scene to scene: middle value 3.8 m/s for Tanager (5th to 95th percentile 1.7 to 8.1),
   2.9 for EMIT (1.2 to 6.2) and 3.6 for AVIRIS-3 (1.2 to 6.3). This was a one-off calculation
-  with the formulas typed in by hand; the check below does not repeat it.
+  over all 289 records, with the formulas typed in by hand; the check below does not repeat
+  it.
 - **Not stated, so still to check with Carbon Mapper:** where the wind speed comes from, which
   measurements the curve was fitted to, and whether "detection" means found by the retrieval
   or published after review.
@@ -44,8 +49,9 @@ API specification (`api.carbonmapper.org/api/v1/openapi.json`, read 2026-12-18).
 
 1. **One command, `mw validate detection-limits`,** makes the comparison from what is on disk:
    the cached Carbon Mapper pulls and the pass table. It needs no network.
-2. **The comparison is over usable passes.** Each usable pass in the pass table is matched to
-   its scene's figure: by scene id for aircraft and Tanager, and by the second of acquisition
+2. **The comparison is over usable passes.** A scene's instrument is the one its platform code
+   stands for in the pass list's own table; a scene under any other code is left out. Each
+   usable pass in the pass table is matched to its scene's figure: by scene id for aircraft and Tanager, and by the second of acquisition
    for EMIT, whose passes come from NASA's scene list. A pass built from several scenes takes
    the scene with the lowest 50% rate. Per instrument the report gives the count, the median,
    the 5th to 95th percentile, the share of passes above and below the assumed `q50`, and
@@ -86,8 +92,8 @@ instruments.
 - **Wind does not explain the gap.** The winds behind Carbon Mapper's figures have middle
   values of 2.9 to 3.8 m/s, near the 3 m/s the assumed curves are for.
 
-Refitting the two named fits (reports `detection-limits-20261219T065350Z` and
-`detection-limits-20261219T065406Z`):
+Refitting the two named fits (reports `detection-limits-20261219T071303Z` and
+`detection-limits-20261219T071318Z`):
 
 | | Official fit (5 landfills, 95 passes) | Screening fit (52 landfills, 909 passes) |
 |---|---|---|
