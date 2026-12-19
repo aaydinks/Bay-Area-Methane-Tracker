@@ -753,7 +753,11 @@ test("Climate TRACE's model of a landfill has its own section, apart from the es
   await expect(row("Climate TRACE's confidence in its methane figure")).toHaveText(/high$/);
   await expect(row('Fine particles (PM2.5), modelled by Climate TRACE')).toHaveText(/0\.0183 t\/yr$/); // never rounded to 0
   await expect(page.locator(`${ct} [data-testid="modelled-credit"]`)).toContainText('CC BY 4.0');
-  await expect(page.locator(`${ct} a`)).toHaveAttribute('href', /climatetrace\.org\/explore\/.*asset=90000001/);
+  // the licence asks for a link to itself beside the credit
+  await expect(page.locator(`${ct} [data-testid="modelled-credit"]`).getByRole('link', { name: 'Creative Commons Attribution 4.0' }))
+    .toHaveAttribute('href', 'https://creativecommons.org/licenses/by/4.0/');
+  await expect(page.locator(ct).getByRole('link', { name: "The landfill's page at Climate TRACE" }))
+    .toHaveAttribute('href', /climatetrace\.org\/explore\/.*asset=90000001/);
   await expect(page.locator(`${ct} [data-testid="outline-provisional"]`)).toHaveCount(0);
   // the model's figures sit in no other section and in no table of the landfill's own figures
   await expect(page.locator('#context [data-source="climate-trace"]')).toHaveCount(0);

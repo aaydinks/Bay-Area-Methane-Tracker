@@ -722,7 +722,13 @@ def _sites(project: ProjectConfig) -> gpd.GeoDataFrame:
 
 
 def ingest_climate_trace(project: ProjectConfig) -> dict:
-    climate_trace.pull(project.resolve(project.paths.raw), _sites(project))
+    sites = _sites(project)
+    crosswalk_path = project.resolve(project.paths.registry) / "climate_trace_crosswalk.csv"
+    by_hand: tuple[str, ...] = ()
+    if crosswalk_path.exists():
+        xw = climate_trace.read_crosswalk(crosswalk_path)
+        by_hand = tuple(xw.loc[xw["status"] == climate_trace.BY_HAND, "ct_source_id"])
+    climate_trace.pull(project.resolve(project.paths.raw), sites, also=by_hand)
     return write_climate_trace(project)
 
 
@@ -755,8 +761,11 @@ def write_climate_trace(project: ProjectConfig) -> dict:
     rows.to_parquet(interim / "site_metrics" / f"{climate_trace.SOURCE}.parquet")
     params = climate_trace.pull_params(newest)
     status = crosswalk["status"].value_counts()
+    # A match a person confirmed is theirs to keep; the rule is compared with the rest.
     differs = suggested.merge(crosswalk, on="site_id", suffixes=("_rule", ""))
-    differs = differs[differs["status_rule"] != differs["status"]]
+    differs = differs[
+        (differs["status_rule"] != differs["status"]) & (differs["status"] != climate_trace.BY_HAND)
+    ]
     return {
         "newest_pull": newest.name,
         "release": params["release"],
@@ -764,6 +773,7 @@ def write_climate_trace(project: ProjectConfig) -> dict:
         "california_landfills": len(sources),
         "sources_near_a_site": int(cands["source_id"].nunique()),
         "crosswalk_confirmed": int(status.get("confirmed", 0)),
+        "crosswalk_confirmed_by_hand": int(status.get(climate_trace.BY_HAND, 0)),
         "crosswalk_awaiting_check": int(status.get("check", 0)),
         "crosswalk_no_source_near": int(status.get("none", 0)),
         "sites_with_figures": int(rows["site_id"].nunique()) if len(rows) else 0,

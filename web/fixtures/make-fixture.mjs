@@ -350,7 +350,7 @@ const AQI_CATALOGUE = [
 // words them. Stored as context, shown in their own section. The source is not confirmed (its
 // estimates may draw on Carbon Mapper plumes), so every row is restricted: review build only.
 const CT_CATALOGUE = [
-  { metric_id: 'ct_source_name', unit: 'name', label: "Climate TRACE's name for the landfill", caveat: "This landfill was matched to Climate TRACE's record because the record's point lies inside the landfill's outline and the two names agree." },
+  { metric_id: 'ct_source_name', unit: 'name', label: "Climate TRACE's name for the landfill", caveat: "This landfill was matched to Climate TRACE's record because the record's point lies inside the landfill's outline and the two names agree, or because a person checked the match against the record." },
   { metric_id: 'ct_release', unit: 'release', label: 'Climate TRACE data release', caveat: null },
   { metric_id: 'ct_ch4', unit: 't/yr', label: 'Methane, modelled by Climate TRACE', caveat: "Climate TRACE's estimate, not a measurement. For a landfill that reports to EPA, Climate TRACE starts from the methane the operator reported and repeats the last reported year in later years, so the figure for a recent year may be the operator's figure from an earlier year. Where plumes were seen from aircraft or satellites in at least five months, Climate TRACE scales its estimate to fit them. It covers a different quantity from this project's estimate and is not compared with it." },
   { metric_id: 'ct_ch4_confidence', unit: 'label', label: "Climate TRACE's confidence in its methane figure", caveat: "Climate TRACE's own label. Its method sets it from the figure's relative uncertainty: high below 0.5, medium from 0.5 to 1, low at 1 or more." },

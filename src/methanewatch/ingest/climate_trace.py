@@ -83,7 +83,12 @@ GENERIC_WORDS = frozenset(
     }
 )
 
-STATUSES = ["confirmed", "check", "none"]
+# confirmed: by the rule of ADR 0053, rechecked on every run. confirmed-by-hand: a person checked
+# the match against the source (for a point outside the outline, or names that differ); not
+# rechecked against the rule. check: awaiting a hand check, not shown. none: no source near.
+BY_HAND = "confirmed-by-hand"
+SHOWN = ["confirmed", BY_HAND]
+STATUSES = ["confirmed", BY_HAND, "check", "none"]
 CROSSWALK_COLUMNS = ["site_id", "ct_source_id", "ct_name", "status", "notes"]
 
 
@@ -177,6 +182,7 @@ def pull(
     sites: gpd.GeoDataFrame,
     client: httpx.Client | None = None,
     pause_s: float = 0.2,
+    also: tuple[str, ...] = (),
 ) -> Path:
     """Download the release's California landfill lists and the records of those near a site.
 
@@ -184,6 +190,8 @@ def pull(
     every file comes from one release. Everything is fetched and checked before the folder is
     made, so a failed pull leaves nothing behind. The API is a beta service that asks for low
     volume: one list call per gas and one record call per nearby source, with a short pause.
+    ``also`` names further sources whose record is wanted (matches confirmed by hand that lie
+    beyond the search distance); one that is not in this release's list is skipped.
     """
     files: dict[str, object] = {}
     with client or httpx.Client(headers={"User-Agent": "methanewatch"}, follow_redirects=True) as c:
@@ -201,7 +209,9 @@ def pull(
             }
             lists[gas] = check_list(_get(c, f"{API}/sources", params), gas, year)
             files[f"sources-{gas}.json"] = lists[gas]
+        listed = {str(s["id"]) for s in lists["ch4"]}
         near = near_sites(_points(lists["ch4"]), sites, SEARCH_M)
+        near = sorted(set(near) | (set(also) & listed), key=int)
         for source_id in near:
             time.sleep(pause_s)
             params = {
@@ -436,7 +446,7 @@ def read_crosswalk(path: Path) -> pd.DataFrame:
         raise ValueError(f"{path.name} has statuses {bad}; allowed: {STATUSES}")
     if xw["site_id"].duplicated().any():
         raise ValueError(f"{path.name} lists a landfill twice")
-    confirmed = xw[xw["status"] == "confirmed"]
+    confirmed = xw[xw["status"].isin(SHOWN)]
     if (confirmed["ct_source_id"] == "").any():
         raise ValueError(f"{path.name} has a confirmed row with no Climate TRACE source")
     repeated = confirmed[confirmed["ct_source_id"].duplicated(keep=False)]
@@ -463,27 +473,31 @@ def measures(
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """``site_metrics`` rows for each confirmed landfill, and the confirmed rows left out.
 
-    A confirmed match is shown only while it still holds in this pull: the source is listed, its
-    point is inside the landfill's outline and the names agree. Otherwise it is left out with the
-    reason, for a fresh hand check. A row is ``confirmed`` when the outline is not provisional.
+    A match confirmed by the rule is shown only while it still holds in this pull: the source is
+    listed, its point is inside the landfill's outline and the names agree. Otherwise it is left
+    out with the reason, for a fresh hand check. A match confirmed by hand needs only to be
+    listed. A row is ``confirmed`` when a person checked the match or the outline is not
+    provisional.
     """
     by_id = sources.set_index("source_id")
     by_site = sites.set_index("site_id")
     rows, left_out = [], []
-    for x in crosswalk[crosswalk["status"] == "confirmed"].itertuples():
+    for x in crosswalk[crosswalk["status"].isin(SHOWN)].itertuples():
         if x.site_id not in by_site.index:
             left_out.append((x.site_id, x.ct_source_id, "not in the site table"))
             continue
         if x.ct_source_id not in by_id.index:
             left_out.append((x.site_id, x.ct_source_id, "not in this release's California list"))
             continue
-        c = cands[(cands["site_id"] == x.site_id) & (cands["source_id"] == x.ct_source_id)]
-        if c.empty or not bool(c.iloc[0]["inside"]):
-            left_out.append((x.site_id, x.ct_source_id, "point no longer inside the outline"))
-            continue
-        if not bool(c.iloc[0]["names_agree"]):
-            left_out.append((x.site_id, x.ct_source_id, "names no longer agree"))
-            continue
+        by_hand = x.status == BY_HAND
+        if not by_hand:
+            c = cands[(cands["site_id"] == x.site_id) & (cands["source_id"] == x.ct_source_id)]
+            if c.empty or not bool(c.iloc[0]["inside"]):
+                left_out.append((x.site_id, x.ct_source_id, "point no longer inside the outline"))
+                continue
+            if not bool(c.iloc[0]["names_agree"]):
+                left_out.append((x.site_id, x.ct_source_id, "names no longer agree"))
+                continue
         s = by_id.loc[x.ct_source_id]
         cells: list[tuple[str, float | None, str | None]] = [
             (NAME, None, s["name"]),
@@ -503,7 +517,8 @@ def measures(
                 "value_text": text,
                 "unit": UNITS[metric_id],
                 "kind": "context",
-                "confirmed": not str(site.get("polygon_source") or "").startswith("provisional"),
+                "confirmed": by_hand
+                or not str(site.get("polygon_source") or "").startswith("provisional"),
                 "source_id": x.ct_source_id,
                 "url": source_url(x.ct_source_id, int(s["year"])),
                 "pull_id": pull_id,

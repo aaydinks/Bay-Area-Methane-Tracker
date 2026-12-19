@@ -677,7 +677,8 @@ measures:
     source: climate-trace
     caveat: >-
       This landfill was matched to Climate TRACE's record because the record's point lies inside
-      the landfill's outline and the two names agree.
+      the landfill's outline and the two names agree, or because a person checked the match
+      against the record.
   ct_release:
     label: "Climate TRACE data release"
     unit: "release"

@@ -122,12 +122,17 @@ What was checked live on 2026-12-19:
    - no other landfill or point claims the same match.
 
    Anything weaker is `check` and awaits a hand check. `none` means no Climate TRACE landfill
-   lies within 3 km. Only confirmed lines are shown. Each run checks the rule again:
-   - a confirmed line that no longer holds is left out, with its reason;
-   - `data/interim/climate_trace/suggested_crosswalk.csv` shows what the rule would say now.
+   lies within 3 km. A person who checks a `check` line against the source and finds it right
+   sets it to `confirmed-by-hand`, with the reason in `notes`. Only `confirmed` and
+   `confirmed-by-hand` lines are shown. Each run checks the rule again:
+   - a `confirmed` line that no longer holds is left out, with its reason;
+   - a `confirmed-by-hand` line is not checked against the rule; it needs only to be in the
+     release's list, and the pull also reads its record if it lies beyond 3 km;
+   - `data/interim/climate_trace/suggested_crosswalk.csv` shows what the rule would say now,
+     and the step names the lines where it differs from the crosswalk (hand matches aside).
 
-   A match through a provisional outline is shown, but its rows are not marked confirmed. The
-   page then says the match may change once the outline is drawn.
+   A match by the rule through a provisional outline is shown, but its rows are not marked
+   confirmed. The page then says the match may change once the outline is drawn.
 3. **Six measures per confirmed landfill, for the newest full year**, in
    `data/interim/site_metrics/climate-trace.parquet`:
    - Climate TRACE's name for the landfill;
@@ -161,7 +166,8 @@ What was checked live on 2026-12-19:
      restricted and appear in review copies only.
    - A public build has no section for the source (the CI public build checks this).
    - The credit line names Climate TRACE, CC BY 4.0, and the changes made: one year per landfill,
-     figures rounded.
+     figures rounded. The section links the licence, as CC BY 4.0 asks, and Climate TRACE's
+     terms; its caption names the release.
 
 ## What the first pull holds
 
@@ -180,8 +186,8 @@ of them within 3 km of a registry outline.
   - Potrero Hills: point 528 m outside the outline.
   - Shoreline: the nearest point is Palo Alto's landfill, 2.5 km away.
 - **Other hand checks:**
-  - Annapolis, Redwood, Dixon Pit, Foothill (9 m) and Yolo County Central (39 m): points just
-    outside their outlines.
+  - Points outside their outlines: Foothill (9 m), Yolo County Central (39 m), Redwood (916 m),
+    Dixon Pit (1,111 m) and Annapolis (1,865 m).
   - Zanker Material Processing and Zanker Road: one point lies inside the first outline and
     names the second.
   - UC Davis: the names differ.
@@ -216,7 +222,8 @@ scaling, not to a second estimate.
   releases monthly, and the bucket already lists a v5.14.0 summary file, so rerun after a
   release. A registry change needs only `--offline`.
 - **To do by hand:**
-  - check the 13 `check` lines in the crosswalk;
+  - check the 13 `check` lines in the crosswalk, and set each that is right to
+    `confirmed-by-hand`;
   - ask Climate TRACE (coalition@climatetrace.org) which California landfills were scaled to
     plume detections in the current release, and whether its fine-particle confidence label is
     "medium" or "very low".

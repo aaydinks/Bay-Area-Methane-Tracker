@@ -255,6 +255,44 @@ def test_a_confirmed_match_that_no_longer_holds_is_left_out_with_its_reason(tmp_
     assert left_out.set_index("site_id").loc["zanker-material", "reason"] == "names no longer agree"
 
 
+def test_a_match_confirmed_by_hand_is_shown_without_the_rule(tmp_path):
+    # Zanker Road's point is inside the Zanker Material outline, but the names differ: the rule
+    # leaves it for a hand check, and a person may confirm it.
+    rows, left_out = _measures(tmp_path, {"zanker-material": ct.BY_HAND})
+    assert left_out.empty
+    zanker = rows[rows["site_id"] == "zanker-material"]
+    assert len(zanker) == 6 and zanker["confirmed"].all()
+    assert set(zanker["source_id"]) == {ZANKER}
+
+
+def test_a_hand_match_still_needs_its_source_in_the_release(tmp_path):
+    sites = _sites()
+    sources = ct.read_pull(_pulled(tmp_path))
+    cands = ct.candidates(sources, sites)
+    xw = ct.suggest(cands, sites)
+    i = xw.index[xw["site_id"] == "shoreline"][0]
+    xw.loc[i, ["ct_source_id", "status"]] = ["99999999", ct.BY_HAND]
+    rows, left_out = ct.measures(sources, xw, cands, sites, pull_id="climate-trace-test")
+    assert "shoreline" not in set(rows["site_id"])
+    assert left_out.set_index("site_id").loc["shoreline", "reason"] == (
+        "not in this release's California list"
+    )
+
+
+def test_the_pull_also_reads_the_record_of_a_hand_match_beyond_the_search(tmp_path):
+    # Without the Newby Island test landfill, no landfill is near Newby Island's point; a hand
+    # match still asks for its record. A source the release does not list is never asked for.
+    sites = _sites()
+    sites = sites[sites["site_id"] != "newby-island"]
+    seen: list[str] = []
+    pull_dir = ct.pull(
+        tmp_path / "raw", sites, client=_fake_api(seen), pause_s=0, also=(NEWBY, "1")
+    )
+    assert sum(f"/v7/sources/{NEWBY}?" in url for url in seen) == 1
+    assert not any("/v7/sources/1?" in url for url in seen)
+    assert (pull_dir / "source" / f"{NEWBY}.json").exists()
+
+
 def test_the_catalogue_describes_the_measures_as_the_step_writes_them():
     measures = config.load_metrics().measures
     for metric_id, unit in ct.UNITS.items():
@@ -313,7 +351,9 @@ def test_the_step_pulls_matches_and_writes_the_measure_file(tmp_path, monkeypatc
     sites = _sites()
     real_pull = ct.pull
     monkeypatch.setattr(
-        ct, "pull", lambda raw, s: real_pull(raw, s, client=_fake_api([]), pause_s=0)
+        ct,
+        "pull",
+        lambda raw, s, also=(): real_pull(raw, s, client=_fake_api([]), pause_s=0, also=also),
     )
     pulled = real_pull(tmp_path / "scratch", sites, client=_fake_api([]), pause_s=0)
     xw = ct.suggest(ct.candidates(ct.read_pull(pulled), sites), sites)
@@ -326,6 +366,7 @@ def test_the_step_pulls_matches_and_writes_the_measure_file(tmp_path, monkeypatc
         4,
     )
     assert (counts["crosswalk_confirmed"], counts["crosswalk_awaiting_check"]) == (2, 1)
+    assert counts["crosswalk_confirmed_by_hand"] == 0
     assert counts["sites_with_figures"] == 2 and counts["rows"] == 12
     assert counts["rule_differs_from_crosswalk"] == "none"
     interim = tmp_path / "interim"

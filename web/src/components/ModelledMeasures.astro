@@ -22,6 +22,10 @@ function figure(cell: SiteMetric, m: MetricEntry): string {
 }
 const credit = (source: string): string | null =>
   snapshot.data_terms.find((d) => d.source === source)?.credit_line ?? null;
+const terms = (source: string): string | null =>
+  snapshot.data_terms.find((d) => d.source === source)?.terms_url ?? null;
+/** The licence each source's credit line names, linked as the licence asks. */
+const LICENCE: Record<string, string> = { 'climate-trace': 'https://creativecommons.org/licenses/by/4.0/' };
 const releaseOf = (g: (typeof groups)[number], period: string): string | null =>
   g.cell(period, 'ct_release')?.value_text ?? null;
 ---
@@ -58,11 +62,17 @@ const releaseOf = (g: (typeof groups)[number], period: string): string | null =>
         {g.unchecked && (
           <p class="muted" data-testid="outline-provisional">This landfill's outline is provisional, so the match to Climate TRACE's record may change once the outline is drawn.</p>
         )}
-        {credit(g.source) && <p class="muted" data-testid="modelled-credit">Source: {credit(g.source)}</p>}
+        {credit(g.source) && (
+          <p class="muted" data-testid="modelled-credit">
+            Source: {credit(g.source)}
+            {LICENCE[g.source] && <> Licence: <a href={LICENCE[g.source]}>Creative Commons Attribution 4.0</a>.</>}
+            {terms(g.source) && <> <a href={terms(g.source)}>Climate TRACE's terms of use</a>.</>}
+          </p>
+        )}
         {g.url && <p class="muted"><a href={g.url}>The landfill's page at Climate TRACE</a></p>}
       </>
     ) : (
-      <p class="muted" data-testid="modelled-none">No Climate TRACE record has been matched to this landfill yet. A match is shown only once its point lies inside the landfill's outline and the names agree.</p>
+      <p class="muted" data-testid="modelled-none">No Climate TRACE record has been matched to this landfill yet. A match is shown only once its point lies inside the landfill's outline and the names agree, or a person has checked it against the record.</p>
     )}
   </div>
 ))}
