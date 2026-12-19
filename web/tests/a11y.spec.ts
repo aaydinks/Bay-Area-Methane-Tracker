@@ -568,8 +568,47 @@ test('a plain year keeps the yearly table for every source that does not ask for
   await expect(page.locator(`${detail} thead th`).first()).toHaveText('Year');
   await expect(page.locator(`${detail} tbody tr`)).toHaveCount(1);
   await expect(page.locator(`${detail} tbody th`)).toHaveText('2023');
-  await expect(page.locator('#reported table.year-list')).toHaveCount(0);
+  await expect(page.locator(`${detail} table.year-list`)).toHaveCount(0);
   await expect(page.locator('#reported [data-source="carb-criteria"]')).toContainText('No figures from this source are on file');
+});
+
+test("a landfill's SWIS inspections are yearly counts that read 'none listed', never 0, beside its details as of the day read", async ({ page }) => {
+  // In the fixture (review copy), Newby Island has five counted years and every detail; Sonoma
+  // Central has some details and no counts; Shoreline has nothing from either source.
+  const counts = '#reported [data-source="calrecycle-inspections"]';
+  const details = '#reported [data-source="calrecycle-site-details"]';
+  const row = (year: string) => page.locator(`${counts} tbody tr`).filter({ has: page.getByRole('rowheader', { name: year, exact: true }) });
+  const detail = (label: string) => page.locator(`${details} tbody tr`).filter({ has: page.getByRole('rowheader', { name: label, exact: true }) });
+  await page.goto('/sites/newby-island/');
+  await page.locator('#reported summary').click();
+  await expect(page.locator(`${counts} h3`)).toHaveText('CalRecycle SWIS, inspections by the local enforcement agency');
+  await expect(page.locator(`${counts} tbody th`)).toHaveText(['2025', '2024', '2023', '2022', '2021']); // newest first
+  await expect(row('2025').locator('td')).toHaveText(['12', '2', '3', '1']);
+  await expect(row('2022').locator('td')).toHaveText(['12', 'none listed', 'none listed', 'none listed']);
+  await expect(page.locator(`${counts} caption`)).toContainText('"None listed" means the records list none for that year');
+  await expect(page.locator(`${counts} caption`)).toContainText('do not show how one landfill compares with another');
+  await expect(page.locator(counts)).toContainText('They are not findings by this project');
+  await expect(page.locator(counts)).toContainText('not a survey of methane at the landfill');
+  await expect(page.locator(`${counts} a`)).toHaveAttribute('href', /SiteInspection\/Index\//);
+  await expect(page.locator(`${details} h3`)).toHaveText('CalRecycle SWIS, landfill details');
+  await expect(page.locator(`${details} caption`)).toContainText('As listed on Dec 19, 2026');
+  await expect(detail('Operational status').locator('td')).toHaveText('Active');
+  await expect(detail('Most waste the permit allows').locator('td')).toHaveText('4,000 tons per day');
+  await expect(detail('Area of the site').locator('td')).toHaveText('300.5 acres');
+  await expect(detail('Inspections of the landfill on file').locator('td')).toHaveText('400');
+  await expect(detail('Newest inspection on file').locator('td')).toHaveText('Sep 30, 2026');
+  await expect(page.locator(`${details} a`)).toHaveAttribute('href', /SiteActivity\/Details\//);
+  const results = await new AxeBuilder({ page }).include('#reported').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id)).toEqual([]);
+
+  await page.goto('/sites/sonoma-central/');
+  await page.locator('#reported summary').click();
+  await expect(detail('Capacity remaining').locator('td')).toHaveText('not listed');
+  await expect(page.locator(counts)).toContainText('No figures from this source are on file for this landfill');
+
+  await page.goto('/sites/shoreline/');
+  await page.locator('#reported summary').click();
+  await expect(page.locator(`${details} table`)).toHaveCount(0);
 });
 
 test("CARB's plume notices are counted by year, with the operator's answers as its own statement", async ({ page }) => {

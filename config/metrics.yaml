@@ -291,6 +291,126 @@ measures:
     caveat: >-
       Notices that cite the air district's Regulation 8, Rule 34, its rule for collecting and
       controlling landfill gas and for methane at the landfill's surface.
+  # CalRecycle's Solid Waste Information System (SWIS), read per landfill (ADR 0051). Written by
+  # `mw ingest swis-records`. First, yearly counts of the inspections SWIS lists for the
+  # landfill, by the day of the inspection, for the five newest whole years that ended at least
+  # 90 days before the pull; a count of none reads "none listed". Only published inspections of
+  # the site's "Solid Waste Landfill" activity are counted. SWIS heads the first kind of item
+  # with a word the pages never print; they say a state standard was noted as not met.
+  swis_inspections:
+    label: "Inspections of the landfill listed"
+    unit: "count"
+    kind: reported
+    source: calrecycle-inspections
+    caveat: >-
+      Inspections by the landfill's local enforcement agency, a county or city office that
+      inspects it under the state's solid waste standards, as listed in CalRecycle's records.
+      Inspections of other operations on the same site, such as a transfer station, are not
+      counted. Agencies post inspections weeks or months after the visit.
+  swis_inspections_not_met:
+    label: "Of these, inspections where the inspector noted a state standard as not met"
+    unit: "count"
+    kind: reported
+    source: calrecycle-inspections
+    caveat: >-
+      The inspector's note on the day of the inspection. The operator can correct what was
+      noted, and a note is not a finding by this project. One inspection is counted once,
+      however many items were noted at it.
+  swis_inspections_concern:
+    label: "Of these, inspections where the inspector noted an area of concern"
+    unit: "count"
+    kind: reported
+    source: calrecycle-inspections
+    caveat: "CalRecycle's records list areas of concern apart from standards noted as not met."
+  swis_inspections_gas_item:
+    label: "Of these, inspections with a noted item under a landfill gas standard"
+    unit: "count"
+    kind: reported
+    source: calrecycle-inspections
+    caveat: >-
+      An item of either kind whose standard is about landfill gas. The state's gas standards
+      (Title 27, sections 20917 to 20939) set limits for methane at the edge of the landfill,
+      read at probes, and inside buildings on the site, and cover the gas control system. They
+      are not a survey of methane at the landfill's surface, which other rules cover.
+  # Second, the landfill activity's own record in SWIS, as of the day it was read (the row's
+  # period). Statuses, dates and frequencies are written as SWIS lists them; throughput and
+  # capacity carry SWIS's own unit, which differs between landfills. A field SWIS leaves blank
+  # gives no row.
+  swis_operational_status:
+    label: "Operational status"
+    unit: "as listed"
+    kind: reported
+    source: calrecycle-site-details
+  swis_regulatory_status:
+    label: "Regulatory status"
+    unit: "as listed"
+    kind: reported
+    source: calrecycle-site-details
+  swis_cease_date:
+    label: "Date the landfill stopped, or is expected to stop, taking waste"
+    unit: "date"
+    kind: reported
+    source: calrecycle-site-details
+  swis_cease_date_kind:
+    label: "Kind of date"
+    unit: "as listed"
+    kind: reported
+    source: calrecycle-site-details
+    caveat: "Whether the date above is the actual date or an estimate, as SWIS lists it."
+  swis_inspection_frequency:
+    label: "How often the landfill is to be inspected"
+    unit: "as listed"
+    kind: reported
+    source: calrecycle-site-details
+  swis_permitted_throughput:
+    label: "Most waste the permit allows"
+    unit: "as listed"
+    kind: reported
+    source: calrecycle-site-details
+    caveat: "A limit set in the landfill's permit, not the amount it takes in."
+  swis_permitted_capacity:
+    label: "Capacity the permit allows"
+    unit: "as listed"
+    kind: reported
+    source: calrecycle-site-details
+  swis_remaining_capacity:
+    label: "Capacity remaining"
+    unit: "as listed"
+    kind: reported
+    source: calrecycle-site-details
+    caveat: "As reported on the date in the next line, not as of today."
+  swis_remaining_capacity_date:
+    label: "Date of the capacity remaining"
+    unit: "date"
+    kind: reported
+    source: calrecycle-site-details
+  swis_total_acres:
+    label: "Area of the site"
+    unit: "acres"
+    kind: reported
+    source: calrecycle-site-details
+  swis_disposal_acres:
+    label: "Area permitted for waste"
+    unit: "acres"
+    kind: reported
+    source: calrecycle-site-details
+  swis_inspections_on_file:
+    label: "Inspections of the landfill on file"
+    unit: "count"
+    kind: reported
+    source: calrecycle-site-details
+    caveat: "Published inspections of the landfill activity, in every year SWIS lists."
+  swis_first_inspection:
+    label: "Oldest inspection on file"
+    unit: "date"
+    kind: reported
+    source: calrecycle-site-details
+  swis_newest_inspection:
+    label: "Newest inspection on file"
+    unit: "date"
+    kind: reported
+    source: calrecycle-site-details
+    caveat: "Agencies post inspections weeks or months after the visit."
   # CARB's emission inventory (CEIDARS), as the Facility Search Tool gives one facility record's
   # detail for its newest database year (ADR 0033). Written by `mw ingest pollutants` for the
   # record each landfill is matched to in data/registry/carb_facility_crosswalk.csv, in CARB's

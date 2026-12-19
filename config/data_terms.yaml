@@ -190,6 +190,48 @@ sources:
     checked_on: 2026-12-04
     terms_url: "https://www.baaqmd.gov/en/online-services/terms-of-use"
     credit_line: "Bay Area Air Quality Management District, public table of notices issued"
+  # CalRecycle's Solid Waste Information System (SWIS), read per landfill by
+  # `mw ingest swis-records` (ADR 0051). SWIS's pages link to CalRecycle's Conditions of Use
+  # (https://calrecycle.ca.gov/help/conditionsofuse/), read 2026-12-19 (the page shows no date):
+  # "In general, information presented on the CalRecycle website, unless otherwise indicated,
+  # is considered in the public domain and may be copied and distributed as permitted by law."
+  # Under "Ownership" it adds: "In order to use any information on this web site not owned or
+  # created by CalRecycle, you must seek permission directly from the owning (or holding)
+  # sources." It also says: "It is recommended, therefore, that you obtain CalRecycle's
+  # written permission before using any CalRecycle publication, especially if you intend to
+  # modify the publication, reproduce only a portion of it, ..." SWIS's footer reads "Copyright © State of California". Its Site Information and
+  # Disclaimers page (https://www.calrecycle.ca.gov/Help/SiteInfo/) says information is
+  # provided "AS IS" and grants nothing more.
+  calrecycle-site-details:
+    display_name: "CalRecycle SWIS, landfill details"
+    instruments: []
+    raw_publishable: true
+    derived_publishable: true
+    # The landfill activity's own record in SWIS: statuses, permitted throughput and capacity,
+    # remaining capacity, acreage, closure date, how often it is inspected. This is CalRecycle's
+    # own information, which the Conditions of Use above call public domain.
+    confirmed: true
+    checked_on: 2026-12-19
+    terms_url: "https://calrecycle.ca.gov/help/conditionsofuse/"
+    credit_line: "CalRecycle Solid Waste Information System (SWIS), landfill activity record"
+  calrecycle-inspections:
+    display_name: "CalRecycle SWIS, inspections by the local enforcement agency"
+    instruments: []
+    raw_publishable: false
+    derived_publishable: false
+    # Yearly counts per landfill of the inspections SWIS lists, and of those where the
+    # inspector noted a state standard as not met, an area of concern, or an item under a gas
+    # standard. The inspections are written and filed by each landfill's local enforcement
+    # agency (a county or city office), not by CalRecycle, so the public-domain sentence above
+    # may not cover them; the page sends a reader to the owning source for such materials.
+    # Whether counts made from them may be shown: check, by asking CalRecycle (and, if it says
+    # so, the agencies). Until then these rows stay restricted, so they appear in review copies
+    # only. Inspectors' names and the free text of their notes are never read.
+    display_publishable: false
+    confirmed: false
+    checked_on: 2026-12-19
+    terms_url: "https://calrecycle.ca.gov/help/conditionsofuse/"
+    credit_line: "CalRecycle Solid Waste Information System (SWIS), inspection records filed by local enforcement agencies"
   carb-calsmp:
     display_name: "CARB satellite methane programme, plume notices and operators' answers"
     instruments: []

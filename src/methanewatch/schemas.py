@@ -504,3 +504,64 @@ calsmp_events = pa.DataFrameSchema(
     strict=True,
     coerce=True,
 )
+
+# CalRecycle SWIS (ADR 0051). One row per landfill asked for: what SWIS lists under its SWIS
+# number, with SWIS's internal site id when the number names exactly one site.
+swis_sites = pa.DataFrameSchema(
+    {
+        "site_id": pa.Column(str, unique=True),
+        "swis_number": pa.Column(str, pa.Check.str_matches(r"^\d{2}-[A-Z]{2}-\d{4}$")),
+        "listed": pa.Column(int, pa.Check.ge(0)),
+        "swis_site_id": pa.Column("Int64", nullable=True),
+        "swis_name": pa.Column(str, nullable=True),
+        "swis_number_listed": pa.Column(str, nullable=True),
+        "site_status": pa.Column(str, nullable=True),
+        "activities": pa.Column(str, nullable=True),
+        "landfill_activities": pa.Column(int, pa.Check.ge(0)),
+    },
+    strict=True,
+    coerce=True,
+)
+
+# One row per inspection SWIS lists at a landfill's site, for every activity there. The
+# inspector's name is never kept, and ``strict`` refuses any column not listed here.
+# ``not_met`` and ``concern`` are SWIS's two yes-or-no columns: the inspector noted a state
+# standard as not met, or an area of concern.
+swis_inspections = pa.DataFrameSchema(
+    {
+        "site_id": pa.Column(str),
+        "swis_number": pa.Column(str),
+        "swis_site_id": pa.Column(int),
+        "inspection_id": pa.Column(int, unique=True),
+        "date": pa.Column("datetime64[ns]", nullable=True),
+        "received": pa.Column("datetime64[ns]", nullable=True),
+        "activity": pa.Column(str),
+        "landfill": pa.Column(bool),
+        "inspected_by": pa.Column(str, nullable=True),
+        "inspection_type": pa.Column(str, nullable=True),
+        "status": pa.Column(str, nullable=True),
+        "not_met": pa.Column(bool),
+        "concern": pa.Column(bool),
+        "items_read": pa.Column(bool),
+    },
+    strict=True,
+    coerce=True,
+)
+
+# One row per item an inspector noted at an inspection whose items were read: the kind
+# (``not-met`` or ``concern``), the section of the regulations and its title. The item's free
+# text is never kept.
+swis_inspection_items = pa.DataFrameSchema(
+    {
+        "site_id": pa.Column(str),
+        "inspection_id": pa.Column(int),
+        "item_id": pa.Column(int),
+        "kind": pa.Column(str, pa.Check.isin(["not-met", "concern"])),
+        "regulation": pa.Column(str, nullable=True),
+        "title": pa.Column(str, nullable=True),
+        "gas_related": pa.Column(bool),
+    },
+    unique=["kind", "item_id"],
+    strict=True,
+    coerce=True,
+)

@@ -799,3 +799,17 @@ Each is its own pull request from `main`. Sources were checked live on 2026-12-0
 - A count of readings over a limit is never ranked, coloured or compared between landfills: operators differ in how much they monitor and how fully they report.
 - A record enters `data/registry/checks.csv` only after a person has checked it against its source document (ADR 0010). Machine reading proposes rows; it does not enter them.
 - A report covers its own six months only. A period with no report on file has no row, and a kind of record the report lists nothing for reads "none listed", never zero.
+
+## 18. More pollutants and landfill records (December 2026)
+
+The owner asked for more data on each landfill. This section adds public sources, each as its own pull request from `main`. Like section 17, it changes no rule of sections 1 to 17, and every rule of 17.2 applies.
+
+### 18.1 CalRecycle's inspection records and landfill details (ADR 0051)
+
+CalRecycle's Solid Waste Information System (SWIS) is already the source of the site list. It also lists, for each landfill, every inspection its local enforcement agency (a county or city office) has filed, the items the inspector noted, and the landfill's own record: statuses, permitted throughput and capacity, remaining capacity, acreage and closure date.
+
+- **Pull:** `mw ingest swis-records` reads, for every landfill with a SWIS number, the site, its activities, its landfill activity's page, its inspection list and the items noted at the landfill's inspections in the years counted. SWIS takes about 20 seconds a call, so a full pull takes hours; a pull that stops is picked up where it stopped. `--offline` rebuilds from the newest finished pull.
+- **On the landfill's page:** yearly counts of the landfill's inspections, and of those where the inspector noted a state standard as not met, an area of concern, or an item under a landfill gas standard; "none listed" where the records list none, never 0. Five whole years, each counted once the pull is at least 90 days after it ends. The landfill's details are a list of measure and figure as of the day read.
+- **Wording:** the inspector's note on the day, the agency's own record, not a finding by this project, and not a survey of methane at the landfill's surface. SWIS's own heading for the first kind of item is never printed.
+- **Terms:** the landfill details are CalRecycle's own information, which its Conditions of Use call public domain, so they are open. The inspection records are filed by the local agencies, so their counts stay in review copies until CalRecycle confirms they may be shown.
+- **Not used:** the inspection records are not proposed as dated records for `checks.csv` in this step; an inspection is a visit, not a repair, and the before/after test would need a hand check of each.
