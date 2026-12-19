@@ -785,3 +785,54 @@ measures:
     unit: "days"
     kind: context
     source: epa-aqi
+  # Water-monitoring records a landfill files with its regional water board, as the State Water
+  # Board lists them in GeoTracker under its land disposal program (ADR 0052). Written by
+  # `mw ingest geotracker` from the board's open files on the state data portal (data.ca.gov),
+  # only for landfills matched by address in data/registry/geotracker_crosswalk.csv. Counts
+  # only: no test result, unit or limit is read, and nothing is compared with any standard. The
+  # open files hold test results for PFAS only; GeoTracker's own pages, which hold the other
+  # results, turn away scripts. The rows carry the month the files were read (such as 2026-12).
+  water_record:
+    label: "Land disposal record"
+    unit: "text"
+    kind: reported
+    source: geotracker
+    caveat: >-
+      The record's name, street and town, its GeoTracker number and the regional water board in
+      charge, as the State Water Board lists them.
+  water_status:
+    label: "Case status"
+    unit: "text"
+    kind: reported
+    source: geotracker
+    caveat: "In the State Water Board's own words."
+  water_points:
+    label: "Wells and sampling points listed"
+    unit: "count"
+    kind: reported
+    source: geotracker
+    caveat: >-
+      Points listed under the record in the state's groundwater database (GAMA). The landfill
+      may have more points than this.
+  water_pfas_year:
+    label: "Newest year with a PFAS test on file"
+    unit: "year"
+    kind: reported
+    source: geotracker
+    caveat: >-
+      PFAS are a large family of man-made chemicals. They are the only substances whose tests
+      the board's open files list.
+  water_pfas_samples:
+    label: "PFAS samples on file for that year"
+    unit: "count"
+    kind: reported
+    source: geotracker
+    caveat: "Each point sampled on each day counts once."
+  water_pfas_substances:
+    label: "PFAS substances tested for that year"
+    unit: "count"
+    kind: reported
+    source: geotracker
+    caveat: >-
+      The board's files list only substances its database has standardised, so the laboratory
+      may have tested for more.

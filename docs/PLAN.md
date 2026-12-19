@@ -802,9 +802,33 @@ Each is its own pull request from `main`. Sources were checked live on 2026-12-0
 
 ## 18. More pollutants and landfill records (December 2026)
 
-The owner asked for more data on each landfill. This section adds public sources, each as its own pull request from `main`. Like section 17, it changes no rule of sections 1 to 17, and every rule of 17.2 applies.
+The owner asked to keep adding pollutants and more records per landfill. Each source here is its
+own pull request from `main` and its own decision record. The rules of section 17.2 apply: a
+record is the operator's or agency's own statement, shown as context, never ranked or compared
+between landfills, and a gap reads "none listed", never zero. It changes no rule of sections 1
+to 17.
 
-### 18.1 CalRecycle's inspection records and landfill details (ADR 0051)
+### 18.1 Water-monitoring records from the State Water Board (GeoTracker)
+
+Landfills monitor groundwater and leachate and report to their regional water board; the State
+Water Board lists the records in GeoTracker under its land disposal program (ADR 0052).
+
+- **Source.** GeoTracker's own pages turn away scripts with a browser check, which this project
+  does not get past. The board's open copies on the state data portal (`data.ca.gov`) are read
+  instead, through the portal's API, no login: the "GeoTracker Sites" file (case type and
+  status), and from GAMA, the wells file and the PFAS file. PFAS are the only test results the
+  open copies hold.
+- **Step.** `mw ingest geotracker` downloads every land disposal record and, for matched records
+  only, their wells and PFAS rows (about 2 MB, under a minute); the result columns are never
+  requested. `--offline` rebuilds from the newest pull.
+- **Matching.** `data/registry/geotracker_crosswalk.csv`, one line per landfill. Confirmed only
+  where the street number and street name are CalRecycle's; name-only matches wait for a hand
+  check and give no figure. First pull: 24 confirmed, 28 waiting.
+- **Shown.** Per landfill, as the files were read in one month: the record, its case status, the
+  wells and sampling points listed, and for PFAS the newest year with a test, the samples that
+  year and the substances tested. No result, no limit, no trend. The source is open for counts.
+
+### 18.2 CalRecycle's inspection records and landfill details (ADR 0051)
 
 CalRecycle's Solid Waste Information System (SWIS) is already the source of the site list. It also lists, for each landfill, every inspection its local enforcement agency (a county or city office) has filed, the items the inspector noted, and the landfill's own record: statuses, permitted throughput and capacity, remaining capacity, acreage and closure date.
 

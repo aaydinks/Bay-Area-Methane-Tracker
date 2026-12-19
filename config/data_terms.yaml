@@ -316,6 +316,27 @@ sources:
     checked_on: 2026-12-04
     terms_url: "https://www.baaqmd.gov/en/online-services/terms-of-use"
     credit_line: "Bay Area Air Quality Management District, Toxic Air Contaminant Inventory for 2024"
+  # The State Water Board's open files of GeoTracker land disposal records, wells and PFAS tests
+  # on the state data portal (ADR 0052). Read 2026-12-19:
+  # - both datasets' pages on data.ca.gov, published by the State Water Resources Control Board,
+  #   give "Rights: No Restrictions on Public Use" (no licence is named);
+  # - the Water Boards' Conditions of Use (dated May 9, 2001), under "Ownership": "In general,
+  #   information presented on this web site, unless otherwise indicated, is considered in the
+  #   public domain. It may be distributed or copied as permitted by law." The portal's own
+  #   Conditions of use say the same of the portal.
+  # The same page asks anyone using information "not owned or created by the Water Boards" to
+  # ask its owner. The files are the board's own compilation, and a page shows only counts made
+  # from them, never a row or a test result, so the counts are marked open; the rows themselves
+  # are not republished.
+  geotracker:
+    display_name: "Water-monitoring records filed with the State Water Board (GeoTracker)"
+    instruments: []
+    raw_publishable: false
+    derived_publishable: true
+    confirmed: true
+    checked_on: 2026-12-19
+    terms_url: "https://www.waterboards.ca.gov/conditions_of_use.html"
+    credit_line: "California State Water Resources Control Board, GeoTracker and GAMA open data on data.ca.gov"
   baaqmd:
     display_name: "Bay Area Air District public records"
     instruments: []

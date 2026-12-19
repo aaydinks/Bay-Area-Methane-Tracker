@@ -92,6 +92,7 @@ const DATA_TERMS = [
   { source: 'calrecycle-inspections-on-file', display_name: 'CalRecycle SWIS, inspections on file', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-19', terms_url: 'https://calrecycle.ca.gov/help/conditionsofuse/', credit_line: 'CalRecycle Solid Waste Information System (SWIS), inspection records filed by local enforcement agencies' },
   { source: 'calrecycle-inspections', display_name: 'CalRecycle SWIS, inspections by the local enforcement agency', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-19', terms_url: 'https://calrecycle.ca.gov/help/conditionsofuse/', credit_line: 'CalRecycle Solid Waste Information System (SWIS), inspection records filed by local enforcement agencies' },
   { source: 'carb-calsmp', display_name: "CARB satellite methane programme, plume notices and operators' answers", raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: 'https://ww2.arb.ca.gov/privacy-conditions-use', credit_line: 'California Air Resources Board, California Satellite Methane Project dashboard; detections by Carbon Mapper' },
+  { source: 'geotracker', display_name: 'Water-monitoring records filed with the State Water Board (GeoTracker)', raw_publishable: false, derived_publishable: true, confirmed: true, checked_on: '2026-12-19', terms_url: 'https://www.waterboards.ca.gov/conditions_of_use.html', credit_line: 'California State Water Resources Control Board, GeoTracker and GAMA open data on data.ca.gov' },
   { source: 'baaqmd', display_name: 'Bay Area Air District public records', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-10-30', terms_url: null, credit_line: 'Bay Area Air Quality Management District public records' },
   { source: 'census', display_name: 'US Census Bureau ACS and TIGER', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-10-30', terms_url: null, credit_line: 'US Census Bureau, American Community Survey 5-year estimates' },
   { source: 'census-boundaries', display_name: 'US Census Bureau 2025 cartographic boundaries (county lines on the map)', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-12-05', terms_url: 'https://www2.census.gov/geo/pdfs/maps-data/data/tiger/tgrshp2026/TGRSHP2026_TechDoc_Ch1.pdf', credit_line: 'US Census Bureau, 2025 Cartographic Boundary Files' },
@@ -458,6 +459,15 @@ const CALSMP_CATALOGUE = [
   { metric_id: 'carb_plume_events_temporary', label: 'Of these, the operator reported a temporary activity', caveat: "CARB's note says the operator put the plume down to a temporary activity on the day it was seen, such as work on the landfill. This is the operator's own statement to the state." },
   { metric_id: 'carb_plume_events_no_answer', label: 'Of these, no answer from the operator listed yet', caveat: "CARB's note says only that it told the operator. An answer may be added later, so this count can fall from one copy to the next." },
 ];
+// The State Water Board's water-monitoring records (ADR 0052), as config/metrics.yaml words them.
+const WATER_CATALOGUE = [
+  { metric_id: 'water_record', unit: 'text', label: 'Land disposal record', caveat: 'The record\'s name, street and town, its GeoTracker number and the regional water board in charge, as the State Water Board lists them.' },
+  { metric_id: 'water_status', unit: 'text', label: 'Case status', caveat: "In the State Water Board's own words." },
+  { metric_id: 'water_points', unit: 'count', label: 'Wells and sampling points listed', caveat: "Points listed under the record in the state's groundwater database (GAMA). The landfill may have more points than this." },
+  { metric_id: 'water_pfas_year', unit: 'year', label: 'Newest year with a PFAS test on file', caveat: "PFAS are a large family of man-made chemicals. They are the only substances whose tests the board's open files list." },
+  { metric_id: 'water_pfas_samples', unit: 'count', label: 'PFAS samples on file for that year', caveat: 'Each point sampled on each day counts once.' },
+  { metric_id: 'water_pfas_substances', unit: 'count', label: 'PFAS substances tested for that year', caveat: "The board's files list only substances its database has standardised, so the laboratory may have tested for more." },
+];
 const metric_catalogue = PUBS.flatMap((pub) => [
   ...CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, unit: 't CO2e', kind: 'reported', source: 'ghgrp', sort_order: i + 1,
@@ -495,14 +505,17 @@ const metric_catalogue = PUBS.flatMap((pub) => [
   ...AQI_CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, kind: 'context', source: 'epa-aqi', sort_order: 1000 + HISTORY_CATALOGUE.length + i + 1,
   })),
+  ...WATER_CATALOGUE.map((m, i) => ({
+    publish_id: pub.publish_id, ...m, kind: 'reported', source: 'geotracker', sort_order: 1000 + HISTORY_CATALOGUE.length + AQI_CATALOGUE.length + i + 1,
+  })),
   ...SWIS_INSPECTIONS_CATALOGUE.map((m, i) => ({
-    publish_id: pub.publish_id, ...m, kind: 'reported', source: 'calrecycle-inspections', sort_order: 1000 + HISTORY_CATALOGUE.length + AQI_CATALOGUE.length + i + 1,
+    publish_id: pub.publish_id, ...m, kind: 'reported', source: 'calrecycle-inspections', sort_order: 1000 + HISTORY_CATALOGUE.length + AQI_CATALOGUE.length + WATER_CATALOGUE.length + i + 1,
   })),
   ...SWIS_DETAILS_CATALOGUE.map((m, i) => ({
-    publish_id: pub.publish_id, ...m, kind: 'reported', source: 'calrecycle-site-details', sort_order: 1000 + HISTORY_CATALOGUE.length + AQI_CATALOGUE.length + SWIS_INSPECTIONS_CATALOGUE.length + i + 1,
+    publish_id: pub.publish_id, ...m, kind: 'reported', source: 'calrecycle-site-details', sort_order: 1000 + HISTORY_CATALOGUE.length + AQI_CATALOGUE.length + WATER_CATALOGUE.length + SWIS_INSPECTIONS_CATALOGUE.length + i + 1,
   })),
   ...SWIS_ON_FILE_CATALOGUE.map((m, i) => ({
-    publish_id: pub.publish_id, ...m, kind: 'reported', source: 'calrecycle-inspections-on-file', sort_order: 1000 + HISTORY_CATALOGUE.length + AQI_CATALOGUE.length + SWIS_INSPECTIONS_CATALOGUE.length + SWIS_DETAILS_CATALOGUE.length + i + 1,
+    publish_id: pub.publish_id, ...m, kind: 'reported', source: 'calrecycle-inspections-on-file', sort_order: 1000 + HISTORY_CATALOGUE.length + AQI_CATALOGUE.length + WATER_CATALOGUE.length + SWIS_INSPECTIONS_CATALOGUE.length + SWIS_DETAILS_CATALOGUE.length + i + 1,
   })),
 ]);
 // Made-up counts from made-up reports. Newby Island has two reports, one with a kind the
@@ -690,6 +703,20 @@ const CARB_ROWS = [
   ['shoreline', 'BA-0002', false, 'carb_co', 0, null],
 ];
 const carbSource = new Map(CARB_CATALOGUE.map((m) => [m.metric_id, m.source]));
+// Made-up water-monitoring counts. Newby Island has every figure; Sonoma Central lists wells but
+// no PFAS test, so those rows read "none listed"; the other landfills have no confirmed match.
+const WATER_ROWS = [
+  ['newby-island', 'water_record', null, 'SAMPLE LANDFILL, 1 SAMPLE ROAD, MILPITAS (GeoTracker record L00000000001, SAN FRANCISCO BAY RWQCB (REGION 2))', 'https://data.ca.gov/dataset/ground-water-water-quality-regulatory-information'],
+  ['newby-island', 'water_status', null, 'Open - Operating', 'https://data.ca.gov/dataset/ground-water-water-quality-regulatory-information'],
+  ['newby-island', 'water_points', 1234, null, 'https://data.ca.gov/dataset/ground-water-water-quality-results'],
+  ['newby-island', 'water_pfas_year', 2019, null, 'https://data.ca.gov/dataset/ground-water-water-quality-results'],
+  ['newby-island', 'water_pfas_samples', 8, null, 'https://data.ca.gov/dataset/ground-water-water-quality-results'],
+  ['newby-island', 'water_pfas_substances', 24, null, 'https://data.ca.gov/dataset/ground-water-water-quality-results'],
+  ['sonoma-central', 'water_record', null, 'SAMPLE DISPOSAL SITE, 2 SAMPLE ROAD, PETALUMA (GeoTracker record L00000000002, NORTH COAST RWQCB (REGION 1))', 'https://data.ca.gov/dataset/ground-water-water-quality-regulatory-information'],
+  ['sonoma-central', 'water_status', null, 'Open - Operating', 'https://data.ca.gov/dataset/ground-water-water-quality-regulatory-information'],
+  ['sonoma-central', 'water_points', 91, null, 'https://data.ca.gov/dataset/ground-water-water-quality-results'],
+];
+const waterUnit = new Map(WATER_CATALOGUE.map((m) => [m.metric_id, m.unit]));
 const carbUnit = new Map(CARB_CATALOGUE.map((m) => [m.metric_id, m.unit]));
 const site_metrics = PUBS.flatMap((pub) => MEASURES.map(([site_id, facility, metric_id, period, value]) => ({
   publish_id: pub.publish_id, site_id, metric_id, period, source: 'ghgrp', value, value_text: null, unit: 't CO2e', kind: 'reported',
@@ -734,6 +761,9 @@ const site_metrics = PUBS.flatMap((pub) => MEASURES.map(([site_id, facility, met
   publish_id: pub.publish_id, site_id, metric_id, period, source: 'carb-calsmp', value, value_text: null, unit: 'count', kind: 'reported',
   confirmed: true, source_id: null, url: 'https://ww2.arb.ca.gov/our-work/programs/california-satellite-methane-project/calsmp-dashboard', restricted: true, display_only: false,
   public_scope: !SCREEN_SITES.some((s) => s.site_id === site_id),
+}))).concat(WATER_ROWS.map(([site_id, metric_id, value, value_text, url]) => ({
+  publish_id: pub.publish_id, site_id, metric_id, period: '2026-12', source: 'geotracker', value, value_text, unit: waterUnit.get(metric_id), kind: 'reported',
+  confirmed: true, source_id: null, url, restricted: false, display_only: false, public_scope: true,
 }))).concat(SWIS_COUNT_ROWS.map(([site_id, period, metric_id, value, value_text]) => ({
   publish_id: pub.publish_id, site_id, metric_id, period, source: 'calrecycle-inspections', value, value_text, unit: 'count', kind: 'reported',
   confirmed: true, source_id: '43-AN-0003', url: 'https://www2.calrecycle.ca.gov/SolidWaste/SiteInspection/Index/9001', restricted: true, display_only: false,

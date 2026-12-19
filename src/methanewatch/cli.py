@@ -429,6 +429,23 @@ def ingest_lmop(
     typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
 
 
+@ingest_app.command("geotracker")
+def ingest_geotracker(
+    offline: Annotated[
+        bool, typer.Option(help="Rebuild from the newest pull on disk, no download")
+    ] = False,
+) -> None:
+    """Water-monitoring records from the State Water Board's open files: the land disposal
+    record, its status, sampling points and PFAS tests on file for each landfill matched by
+    address in data/registry/geotracker_crosswalk.csv; counts only, no test result
+    (-> data/interim/geotracker/, data/interim/site_metrics/geotracker.parquet)."""
+    from methanewatch.ingest import pipeline
+
+    step = pipeline.write_geotracker if offline else pipeline.ingest_geotracker
+    counts = _run_or_exit(step, config.load_project())
+    typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
+
+
 @ingest_app.command("calenviroscreen")
 def ingest_calenviroscreen(
     offline: Annotated[
