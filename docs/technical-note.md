@@ -428,8 +428,7 @@ fitted to this project's data.
 - **Carbon Mapper's written terms.** The display-only rule rests on a verbal confirmation.
 - **Priors.** Recorded as proposed, to be revisited after an outside statistical review. That
   review: to be confirmed.
-- **Newby Island's current operator.** Sources differ. To be confirmed. This note names no
-  operator.
+- **Newby Island's current operator.** To be confirmed. This note names no operator.
 - **Which air district each landfill falls under.** Read from outlines dated March 2004 and
   not yet checked with any district.
 - **Power on the real pass schedules.** The power figures in section 10 are from simulated
