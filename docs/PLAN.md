@@ -799,3 +799,30 @@ Each is its own pull request from `main`. Sources were checked live on 2026-12-0
 - A count of readings over a limit is never ranked, coloured or compared between landfills: operators differ in how much they monitor and how fully they report.
 - A record enters `data/registry/checks.csv` only after a person has checked it against its source document (ADR 0010). Machine reading proposes rows; it does not enter them.
 - A report covers its own six months only. A period with no report on file has no row, and a kind of record the report lists nothing for reads "none listed", never zero.
+
+## 18. More pollutants and landfill records (December 2026)
+
+The owner asked to keep adding pollutants and records for each landfill. Each source below is
+its own pull request from `main` and changes no rule of sections 1 to 17. The rules of section
+17.2 apply: a figure is the operator's or agency's own statement, shown as context, never a
+finding, never ranked or set against a standard.
+
+### 18.1 EPA's National Emissions Inventory (ADR 0050)
+
+- **Source.** EPA's 2023 National Emissions Inventory, the "Facility-level by Pollutant" file on
+  the 2023 NEI "Supporting Data and Summaries" page (checked live 2026-12-19; no login). Units
+  as EPA gives them: short tons a year for criteria pollutants, pounds a year for the others.
+- **Step.** `mw ingest nei` saves the file with a manifest, reads California's rows, and writes
+  `data/interim/nei/` and two measure files, `epa-nei-criteria` and `epa-nei-toxics`, into
+  `site_metrics` (no migration).
+- **Match.** `data/registry/nei_facility_crosswalk.csv`. The NEI's California point records are
+  CARB's, under CARB's facility key, so a match is confirmed only where the record is the CARB
+  record matched to the landfill by address (ADR 0033). Other matches wait on a hand check and
+  are not shown.
+- **What a page shows.** For the newest inventory year, as one list per source: the record,
+  six criteria pollutants and seven other substances, only where California's own submission is
+  the figure's only data set. Figures EPA estimated, such as its landfill estimates from
+  reported methane, read "not listed". The sources are open on EPA's terms.
+- **TRI.** Checked and not built: one landfill (Forward) files TRI reports, and they list no
+  release to air for 2023 to 2025.
+
