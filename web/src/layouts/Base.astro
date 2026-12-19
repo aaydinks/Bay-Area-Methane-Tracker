@@ -1,8 +1,10 @@
 ---
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/700.css';
 import '../styles/global.css';
 import Banner from '../components/Banner.astro';
 import DataThrough from '../components/DataThrough.astro';
-import { EXPECTED, FRAMING, NAV, SITE_NAME, TAGLINE } from '../config';
+import { EXPECTED, FRAMING, NAV, REPO_URL, SITE_NAME, TAGLINE } from '../config';
 import { carbonMapperDisplayOnly, carbonMapperHeld, isFixture, meta, publication, snapshot } from '../lib/data';
 import { date, shortSha } from '../lib/format';
 
@@ -13,15 +15,17 @@ interface Props {
   kind: string;
   /** Preview image path for shared links; defaults to the site's own. */
   image?: string;
+  /** The page lays out its own full-width bands (the home page); otherwise main is one column. */
+  bands?: boolean;
 }
-const { title, description = TAGLINE, kind, image = '/og/default.png' } = Astro.props;
+const { title, description = TAGLINE, kind, image = '/og/default.png', bands = false } = Astro.props;
 const path = Astro.url.pathname.replace(/\/?$/, '/');
 const pageTitle = title === SITE_NAME ? title : `${title} · ${SITE_NAME}`;
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
 // Two sources can share one credit (Carbon Mapper's methane and CO2 lists): name it once.
 const credits = [...new Set(snapshot.data_terms.filter((t) => t.credit_line).map((t) => t.credit_line))];
-// The home page folds the provisional and Carbon Mapper notices into one short line for newcomers;
-// every other page keeps them in full.
+// The home page folds the provisional and Carbon Mapper notices into one short notice in its
+// opening screen (src/pages/index.astro); every other page keeps them in full here.
 const isHome = kind === 'home';
 const isCurrent =(href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 // What stands behind "provisional", from the landfills in this build: placeholder outlines for
@@ -62,26 +66,20 @@ const outlines = placeholders === 0 ? '' : placeholders === snapshot.sites.lengt
             ))}
           </ul>
         </nav>
+        <a class="button small" href={REPO_URL}>GitHub</a>
       </div>
-      <div class="wrap framing">
+    </header>
+    <div class="framing">
+      <div class="wrap framing-row">
         <p>{TAGLINE} {FRAMING}</p>
         <DataThrough />
       </div>
-    </header>
+    </div>
 
     {isFixture && <Banner tone="warn" marker="fixture">Sample data for development. Nothing on this build is a real result.</Banner>}
     {publication?.simulated && <Banner tone="warn" marker="simulated">Simulated data: these sites and figures come from a simulation with known true values, used to test the method. They are not real landfills.</Banner>}
     {!publication && <Banner>{EXPECTED.publication}</Banner>}
-    {isHome ? (
-      (publication?.provisional || carbonMapperHeld || carbonMapperDisplayOnly) && (
-        <Banner>
-          {publication?.provisional && 'Early results: every figure is provisional and may change. '}
-          {carbonMapperHeld && 'Carbon Mapper data is held back until its terms are confirmed. '}
-          {carbonMapperDisplayOnly && 'Carbon Mapper figures are shown with its permission and are not available to download. '}
-          <a href="/how-to-read/">What this means</a>
-        </Banner>
-      )
-    ) : (
+    {!isHome && (
       <>
         {publication?.provisional && (
           <Banner>Provisional: {outlines}some instrument detection curves are not yet confirmed. Figures may change in a later update.</Banner>
@@ -95,7 +93,7 @@ const outlines = placeholders === 0 ? '' : placeholders === snapshot.sites.lengt
       </>
     )}
 
-    <main id="main" class="wrap">
+    <main id="main" class:list={[bands ? 'bands' : 'wrap']}>
       <slot />
     </main>
 
@@ -116,7 +114,7 @@ const outlines = placeholders === 0 ? '' : placeholders === snapshot.sites.lengt
         )}
         <p>
           Built {date(meta.fetched_at)} ({meta.site_mode} build) ·
-          <a href="/updates/">Update log</a> · <a href="/data/">Data and credits</a> · <a href="/how-to-read/">How to read this site</a>
+          <a href="/updates/">Update log</a> · <a href="/data/">Data and credits</a> · <a href="/how-to-read/">How to read this site</a> · <a href={REPO_URL}>Code on GitHub</a>
         </p>
         <p>Results are screening indications for investigation, never compliance findings.</p>
       </div>

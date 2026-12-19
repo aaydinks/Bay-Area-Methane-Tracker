@@ -54,7 +54,10 @@ const availableSources = [...new Set(snapshot.plumes.map((p) => p.source).filter
   <h1>Map</h1>
   <p class="lede">Each red dot is a methane plume a satellite or aircraft saw, and the number on each landfill counts the plumes traced to it. Press play to step through them month by month.</p>
   {hasPublication ? (
-    <MapLoader client:only="react" sites={summaries} availableSources={availableSources} regions={regions} />
+    <>
+      <MapLoader client:only="react" sites={summaries} availableSources={availableSources} regions={regions} />
+      <noscript><div class="map-placeholder"><p>The interactive map needs scripts. The same figures for each landfill are in the table view below.</p></div></noscript>
+    </>
   ) : (
     <EmptyState title="No passes or plumes yet" expected={EXPECTED.plumes} />
   )}

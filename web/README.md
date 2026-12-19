@@ -57,9 +57,17 @@ Rebuild after a publication changes: trigger a deploy from the dashboard, or cal
 
 ## Layout
 
-- `src/layouts/Base.astro`: header with the framing, banners (sample data, simulated, no data
-  yet, provisional, Carbon Mapper held back), footer with credits and run ids. One light theme:
-  white, black, red and a light green, set as tokens at the top of `src/styles/global.css`.
+- `src/layouts/Base.astro`: the top bar (name, page links, GitHub button), the framing line,
+  banners (sample data, simulated, no data yet, provisional, Carbon Mapper held back; the home
+  page shows the last two as one notice in its opening screen), footer with credits and run
+  ids. The look is decision record 0054: white, blue `#1554e8` as the main colour, green
+  `#087443` for what is measured or done, IBM Plex Mono (self-hosted from
+  `@fontsource/ibm-plex-mono`), thin grey lines and square boxes. Each colour is named once at
+  the top of `src/styles/global.css`; a section picks one of four colour sets (`set-white`,
+  `set-blue`, `set-green`, `set-dark`), and components read only the set's variables (`--bg`,
+  `--heading`, `--text`, `--muted`, `--link`, `--border`, `--focus`, `--accent`). Data colours
+  (plumes, result badges, landfill outlines) are kept apart from these and match
+  `MethaneMap.tsx`. Nothing moves except colour on pointing and the map's play control.
 - `src/components/`: badges, tags, ranges, empty states, and `ReportedMeasures.astro`, the table
   of figures an operator or agency reported for a landfill, one table per source in catalogue
   order. Its labels and caveats come from the
@@ -119,9 +127,10 @@ Rebuild after a publication changes: trigger a deploy from the dashboard, or cal
 - `fixtures/make-fixture.mjs`: writes the sample snapshot. Nothing in it is a real result. The
   review update holds four screened landfills in two regions beside the five studied in depth,
   and a screening fit with rows for two of them; the public update holds the five only.
-- `src/islands/Carousel.tsx`: the home page carousels. Two slides in view; it moves on by one
-  every 5 seconds and loops, and pauses on hover, on keyboard focus, when its pause button is
-  pressed, while the tab is hidden and under reduced motion.
+- `src/pages/index.astro`: the home page, in full-width bands (`<Base bands>`): the opening
+  screen, five counts from the snapshot (each a link to the page behind it), what the tracker
+  adds, the landfills studied in depth, the black stretch with the three steps and the checks,
+  data and sources, and open source.
 - `src/assets/imagery/`: the home page pictures (the Bay from Sentinel-2 and an aerial close-up of
   each landfill), with their credits and marker positions in `imagery.json`. They are committed,
   not fetched at build time. To remake them after the site list changes, run `npm run fetch`, then

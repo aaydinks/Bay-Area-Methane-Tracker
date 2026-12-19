@@ -1,16 +1,16 @@
 /* Checks page: the sortable table on wide screens, cards on narrow ones. Loaded only on /checks/. */
 .checks-filters { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: end; margin: 0 0 1rem; }
 .checks-filters label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.9rem; color: var(--muted); }
-.checks-filters select { font: inherit; padding: 0.35rem 0.5rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg); color: var(--text); }
+.checks-filters select { font: inherit; min-height: 2.5rem; padding: 0.35rem 0.5rem; border-radius: 0; border: 1px solid var(--slate-soft); background: var(--bg); color: var(--text); }
 .checks-count { color: var(--muted); font-size: 0.95rem; margin: 0 0 0.75rem; }
 
 .checks-table th button {
   all: unset; cursor: pointer; display: inline-flex; gap: 0.3rem; align-items: center;
 }
-.checks-table th button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+.checks-table th button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .checks-table th button .dir { color: var(--muted); font-size: 0.8em; }
 .checks-table td.result { min-width: 14rem; }
-.checks-table .expand { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; width: 2rem; height: 2rem; cursor: pointer; font: inherit; }
+.checks-table .expand { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: var(--radius-button); width: 2.25rem; height: 2.25rem; cursor: pointer; font: inherit; }
 .checks-table tr.detail td { background: var(--surface); }
 .checks-table .reading { margin: 0 0 0.5rem; }
 .checks-table .muted-line { margin: 0; color: var(--muted); font-size: 0.9rem; }
@@ -33,3 +33,7 @@
   .only-wide { display: block; }
   .only-narrow { display: none; }
 }
+/* The typewriter face runs wide: a smaller size and a date column that keeps its date on one line. */
+.checks-table { font-size: 0.82rem; }
+.checks-table th, .checks-table td { padding: 0.5rem 0.6rem; }
+.checks-table tbody td:nth-child(2) { min-width: 7.5rem; }

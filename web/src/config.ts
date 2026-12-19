@@ -7,6 +7,9 @@ export const TAGLINE = 'A retrospective tracker of landfill methane, built from 
 export const FRAMING =
   'Every result is a screening indication for investigation. Nothing here is a compliance finding, live monitoring or a health claim.';
 
+// The public repository: code, method, decision records and the change summaries.
+export const REPO_URL = 'https://github.com/aaydinks/Bay-Area-Methane-Tracker';
+
 export const NAV = [
   { href: '/', label: 'Home' },
   { href: '/map/', label: 'Map' },
