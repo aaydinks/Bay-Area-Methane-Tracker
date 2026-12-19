@@ -155,7 +155,7 @@ _SECTION = re.compile(r"^27\s*CCR\s*(\d{5})\b", flags=re.IGNORECASE)
 GAS_SECTIONS = range(20917, 20940)
 
 
-@retry(stop=stop_after_attempt(5), wait=wait_exponential(multiplier=5, max=120))
+@retry(stop=stop_after_attempt(8), wait=wait_exponential(multiplier=5, max=300))
 def _request(client: httpx.Client, method: str, path: str, **kw) -> httpx.Response:
     r = client.request(method, f"{BASE}{path}", timeout=300, **kw)
     r.raise_for_status()
