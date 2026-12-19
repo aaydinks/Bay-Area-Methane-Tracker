@@ -369,7 +369,7 @@ Sampler: 4 chains × 1000 draws after 1000 tuning steps, `target_accept=0.95` (0
 | Daytime / clear-sky sampling bias | Report f as "observable-hours" fraction. Sensitivity run with a diurnal multiplier in simulation |
 | Persistence → autocorrelated overpasses | Same-day collapse (§4.2). Simulation with Markov on/off emitters to measure interval under-coverage |
 | Manual review: some real plumes never released | Sensitivity run with a release probability r_j ∈ {0.7, 0.85, 1.0} multiplying POD |
-| POD curve uncertainty | Rerun with q50 × {0.5, 1, 2}. Report rank stability |
+| POD curve uncertainty | Rerun with q50 × {0.5, 1, 2}. Report rank stability. Set the assumed curves beside Carbon Mapper's own per-scene figures and rerun under them (§8.7) |
 | Neighbor contamination | Only `inside`/`buffer` plumes. Count `ambiguous` per site on the dashboard |
 | Passes nobody searched counted as "saw nothing" | An instrument enters a real fit only once a plume table from one of its sources exists (ADR 0016); the run manifest and site pages name any instrument left out |
 
@@ -468,6 +468,27 @@ For each named model run (the official and the screening fit, or `--run-id`):
 **Pass:** the passes are unchanged and every figure is equal to the last digit. No tolerance.
 One report per run under `reports/validation/reproduce/`, overall figures only. Run it before a
 model run is named in `config/project.yaml` and before a release is tagged.
+
+### 8.7 Detection limits beside Carbon Mapper's own (`validate detection-limits`, ADR 0047)
+
+Carbon Mapper's newest scene records carry `cm:pod`: the emission rates (kg/h) detected 10%, 50%
+and 90% of the time in that scene. The check reads it from the cached pulls, with no network:
+- join it to the usable passes of the pass table (scene id for aircraft and Tanager, the second
+  of acquisition for EMIT; the lowest 50% rate when a pass has several scenes);
+- per instrument, give the count, the median, the 5th to 95th percentile, the share of passes
+  above and below the assumed q50, and the median as a multiple of the assumed q50;
+- refit each named model run (or `--run-id`) with its recorded sampler settings and covariates,
+  as configured and with one curve per instrument taken from Carbon Mapper's figures in three
+  ways (`cm-median`, `cm-median-width`, `cm-average`), and compare as in §6.5.
+
+**No pass mark, and no change to config:** the curves in `config/instruments.yaml` stay as they
+are and stay unconfirmed until limits are chosen with a citation. One report per run under
+`reports/validation/detection-limits/`, per-instrument and overall figures only; a group's
+figures are given only with at least 10 passes from at least 5 scenes. `--no-refit` writes the
+comparison alone. First run (2026-12-18): Carbon Mapper's median 50% rate is 1.49 (aircraft),
+2.08 (EMIT) and 4.07 (Tanager) times the assumed q50; under its figures every median annual total
+rises, by at most a factor of 1.88 at a landfill with a detection, and no landfill moves to or
+from insufficient data.
 
 ---
 
