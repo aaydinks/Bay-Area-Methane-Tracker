@@ -316,6 +316,34 @@ sources:
     checked_on: 2026-12-04
     terms_url: "https://www.baaqmd.gov/en/online-services/terms-of-use"
     credit_line: "Bay Area Air Quality Management District, Toxic Air Contaminant Inventory for 2024"
+  # EPA's National Emissions Inventory, 2023, facility-level file (ADR 0050). The figures shown
+  # are the ones California's Air Resources Board submitted to EPA for the landfill's record;
+  # figures EPA estimated itself are left off the pages. EPA publishes the file on its "2023
+  # NEI Supporting Data and Summaries" page with no login and no terms of its own. EPA's
+  # website terms (https://www.epa.gov/web-policies-and-procedures/epa-disclaimers, page last
+  # updated 2026-09-21, read 2026-12-19) say: "These documents may be freely distributed and
+  # used for non-commercial, scientific and educational purposes." The same page adds that
+  # permission is needed for "copyrighted items not produced by the EPA"; the inventory is
+  # EPA's own product, built from state submissions under the federal Air Emissions Reporting
+  # Requirements. The same basis as epa-aqs, which is also state-submitted data.
+  epa-nei-criteria:
+    display_name: "US EPA National Emissions Inventory: common air pollutants"
+    instruments: []
+    raw_publishable: true
+    derived_publishable: true
+    confirmed: true
+    checked_on: 2026-12-19
+    terms_url: "https://www.epa.gov/web-policies-and-procedures/epa-disclaimers"
+    credit_line: "US EPA 2023 National Emissions Inventory, facility-level file; figures submitted by the California Air Resources Board"
+  epa-nei-toxics:
+    display_name: "US EPA National Emissions Inventory: hazardous air pollutants and hydrogen sulfide"
+    instruments: []
+    raw_publishable: true
+    derived_publishable: true
+    confirmed: true
+    checked_on: 2026-12-19
+    terms_url: "https://www.epa.gov/web-policies-and-procedures/epa-disclaimers"
+    credit_line: "US EPA 2023 National Emissions Inventory, facility-level file; figures submitted by the California Air Resources Board"
   # The State Water Board's open files of GeoTracker land disposal records, wells and PFAS tests
   # on the state data portal (ADR 0052). Read 2026-12-19:
   # - both datasets' pages on data.ca.gov, published by the State Water Resources Control Board,

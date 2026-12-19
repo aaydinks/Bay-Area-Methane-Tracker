@@ -1,0 +1,6 @@
+Report Type: Emissions Summaries by Facility
+Data Set: 2023NEI
+Reporting Period Type: Annual
+Tagged Data Handling: Not Tagged
+Emissions Operating Type: Routine
+Columns Selected: EPA Region Code, State, FIPS State Code, Tribal Name, FIPS Code, County, EIS Facility ID, Program System Code, Agency Facility ID, TRI Facility ID, Company Name, Site Name, Primary NAICS Code, Primary NAICS Description, Facility Source Type, Site Latitude, Site Longitude, Address, City, Zip Code, Postal Abbreviation, Reporting Period, Emissions Operating Type, Pollutant Code, Pollutant Desc, Pollutant Type(s), HAP Type, Total Emissions, Emissions UOM, Data Set, Source Data Set List, Outlier Minimum, Outlier Maximum, Outlier?, National Maximum

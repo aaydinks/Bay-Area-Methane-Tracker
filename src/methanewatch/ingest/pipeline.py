@@ -54,6 +54,10 @@ new pull and then calls it. ``mw rebuild`` calls only the ``write_*`` steps (ADR
   for the newest database year in ``interim/site_metrics/carb-criteria.parquet`` and
   ``carb-toxics.parquet``; the Bay Area Air District's toxic inventory is read only to check
   CARB's toxic figures (ADR 0033).
+- EPA's National Emissions Inventory (ADR 0050): the facility-level file of the newest
+  inventory -> each matched record and its figures in ``interim/nei/``, and six criteria
+  pollutants and seven other substances that California submitted for each confirmed match in
+  ``interim/site_metrics/epa-nei-criteria.parquet`` and ``epa-nei-toxics.parquet``.
 - CARB's satellite methane programme (ADR 0034): the dashboard's file of plume events, the
   operator's answer to each as CARB notes it -> every event placed against the registry
   outlines in ``interim/calsmp/``, and yearly counts per landfill in
@@ -92,6 +96,7 @@ from methanewatch.ingest import (
     ghgrp,
     ghgrp_detail,
     lmop,
+    nei,
     pollutants,
     webfire,
 )
@@ -545,6 +550,66 @@ def write_pollutants(project: ProjectConfig) -> dict:
         "bay_area_toxics_checked": len(check),
         "bay_area_toxics_agree": int(check["agree"].sum()),
         "measure_rows": len(rows),
+        "figures_left_off_pages": int(left_out["rows"].sum()),
+    }
+
+
+def ingest_nei(project: ProjectConfig) -> dict:
+    nei.pull(project.resolve(project.paths.raw))
+    return write_nei(project)
+
+
+def write_nei(project: ProjectConfig) -> dict:
+    """Each matched landfill's figures in EPA's National Emissions Inventory (ADR 0050).
+
+    Rerun this after ``data/registry/nei_facility_crosswalk.csv`` changes; the whole state is
+    in every pull, so a new match needs no download.
+    """
+    raw = project.resolve(project.paths.raw)
+    pulls = nei.finished_pulls(raw)
+    if not pulls:
+        raise FileNotFoundError("no NEI facility file yet; run `mw ingest nei`")
+    newest = pulls[-1]
+    registry = project.resolve(project.paths.registry)
+    path = registry / "nei_facility_crosswalk.csv"
+    if not path.exists():
+        raise FileNotFoundError(f"{path} is missing: the match of landfills to NEI records")
+    carb = pollutants.read_crosswalk(registry / "carb_facility_crosswalk.csv")
+    from methanewatch.ingest import echo
+
+    echo_path = registry / "echo_crosswalk.csv"
+    echo_xw = echo.read_crosswalk(echo_path) if echo_path.exists() else None
+    crosswalk = nei.read_crosswalk(path, carb, echo_xw)
+    archive = newest / nei.ARCHIVE
+    year = nei.inventory_year(archive)
+    rows = nei.read_state(archive)
+    got = nei.tables(rows, crosswalk, year)
+    measures, left_out = nei.measures(got, pull_id=newest.name)
+
+    interim = project.resolve(project.paths.interim)
+    out = interim / "nei"
+    out.mkdir(parents=True, exist_ok=True)
+    nei.state_records(rows).to_parquet(out / "state_records.parquet")
+    got["records"].to_parquet(out / "records.parquet")
+    got["figures"].to_parquet(out / "figures.parquet")
+    left_out.to_csv(out / "left_off_pages.csv", index=False)
+    missing = nei.missing_records(got, crosswalk)
+    pd.DataFrame({"site_id": missing}).to_csv(out / "records_not_listed.csv", index=False)
+    (interim / "site_metrics").mkdir(parents=True, exist_ok=True)
+    for source in (nei.CRITERIA_SOURCE, nei.TOXICS_SOURCE):
+        part = measures[measures["source"] == source].reset_index(drop=True)
+        part.to_parquet(interim / "site_metrics" / f"{source}.parquet")
+    m = nei.matched(crosswalk)
+    figures = measures[measures["metric_id"] != nei.RECORD]
+    return {
+        "pull": newest.name,
+        "inventory_year": year,
+        "state_records": int(rows["eis facility id"].nunique()),
+        "records_matched": len(m),
+        "records_confirmed": int(m["confirmed"].sum()),
+        "records_not_listed": len(missing),
+        "landfills_with_figures": int(figures["site_id"].nunique()),
+        "measure_rows": len(measures),
         "figures_left_off_pages": int(left_out["rows"].sum()),
     }
 

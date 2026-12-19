@@ -376,6 +376,42 @@ carb_toxics = pa.DataFrameSchema(
     coerce=True,
 )
 
+# EPA's National Emissions Inventory (ADR 0050): the records matched to landfills, and every
+# figure the facility-level file holds for them, as EPA wrote it, beside a typed figure.
+nei_records = pa.DataFrameSchema(
+    {
+        "site_id": pa.Column(str),
+        "eis_facility_id": pa.Column(str),
+        "program_system": pa.Column(str),
+        "agency_facility_id": pa.Column(str),
+        "site_name": pa.Column(str),
+        "address": pa.Column(str, nullable=True),
+        "city": pa.Column(str, nullable=True),
+        "confirmed": pa.Column(bool),
+        "year": pa.Column(int, pa.Check.in_range(2008, 2100)),
+    },
+    strict=True,
+    coerce=True,
+)
+
+nei_figures = pa.DataFrameSchema(
+    {
+        "site_id": pa.Column(str),
+        "eis_facility_id": pa.Column(str),
+        "pollutant_code": pa.Column(str),
+        "pollutant": pa.Column(str),
+        "pollutant_type": pa.Column(str),
+        "figure_as_written": pa.Column(str),
+        "value": pa.Column(float, nullable=True),
+        "uom": pa.Column(str),
+        "data_sets": pa.Column(str),
+        "agency_only": pa.Column(bool),
+        "year": pa.Column(int, pa.Check.in_range(2008, 2100)),
+    },
+    strict=True,
+    coerce=True,
+)
+
 district_toxics = pa.DataFrameSchema(
     {
         "site_id": pa.Column(str),
