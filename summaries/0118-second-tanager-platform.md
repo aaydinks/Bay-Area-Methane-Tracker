@@ -1,6 +1,6 @@
 # PR #118: Scenes from a second Tanager satellite are read as Tanager passes
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/118)
+**Status:** merged 2026-12-19 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/118)
 
 ## In one sentence
 
