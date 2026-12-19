@@ -56,8 +56,9 @@ new pull and then calls it. ``mw rebuild`` calls only the ``write_*`` steps (ADR
   ``interim/site_metrics/carb-calsmp.parquet``. The provider's rates are never read.
 - CalRecycle SWIS records (ADR 0051): each landfill's inspection list, the items inspectors
   noted, and its landfill activity's page -> ``interim/swis_records/``, yearly counts of
-  inspections in ``interim/site_metrics/calrecycle-inspections.parquet`` and the landfill's
-  details as of the pull in ``interim/site_metrics/calrecycle-site-details.parquet``.
+  inspections in ``interim/site_metrics/calrecycle-inspections.parquet``, the landfill's
+  details as of the pull in ``interim/site_metrics/calrecycle-site-details.parquet`` and the
+  facts about its inspections on file in ``calrecycle-inspections-on-file.parquet``.
 
 Footprint tables are rebuilt from every raw pull of that source, deduplicated by
 scene, so repeated or overlapping pulls are safe.
@@ -883,8 +884,9 @@ def write_swis_records(project: ProjectConfig) -> dict:
 
     Writes ``interim/swis_records/`` (the sites as SWIS lists them, every inspection, and the
     items noted at the inspections in the years counted), yearly counts for a landfill's page in
-    ``interim/site_metrics/calrecycle-inspections.parquet`` and the landfill's details as of the
-    pull in ``interim/site_metrics/calrecycle-site-details.parquet``. No download is needed.
+    ``interim/site_metrics/calrecycle-inspections.parquet``, the landfill's details as of the
+    pull in ``interim/site_metrics/calrecycle-site-details.parquet`` and the facts about its
+    inspections on file in ``calrecycle-inspections-on-file.parquet``. No download is needed.
     """
     from methanewatch.ingest import swis_records
 
@@ -906,7 +908,9 @@ def write_swis_records(project: ProjectConfig) -> dict:
     interim = project.resolve(project.paths.interim)
     (interim / "site_metrics").mkdir(parents=True, exist_ok=True)
     counts.to_parquet(interim / "site_metrics" / f"{swis_records.SOURCE}.parquet")
-    details.to_parquet(interim / "site_metrics" / f"{swis_records.DETAILS_SOURCE}.parquet")
+    for source in (swis_records.DETAILS_SOURCE, swis_records.ON_FILE_SOURCE):
+        part = details[details["source"] == source].reset_index(drop=True)
+        part.to_parquet(interim / "site_metrics" / f"{source}.parquet")
 
     landfill = inspections[inspections["landfill"]]
     published = landfill[landfill["status"] == swis_records.PUBLISHED]
@@ -936,7 +940,9 @@ def write_swis_records(project: ProjectConfig) -> dict:
         "items_read": len(items),
         "gas_items": int(items["gas_related"].sum()),
         "count_rows": len(counts),
-        "landfills_with_details": int(details["site_id"].nunique()),
+        "landfills_with_details": int(
+            details.loc[details["source"] == swis_records.DETAILS_SOURCE, "site_id"].nunique()
+        ),
         "detail_rows": len(details),
     }
 

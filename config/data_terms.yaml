@@ -208,8 +208,9 @@ sources:
     raw_publishable: true
     derived_publishable: true
     # The landfill activity's own record in SWIS: statuses, permitted throughput and capacity,
-    # remaining capacity, acreage, closure date, how often it is inspected. This is CalRecycle's
-    # own information, which the Conditions of Use above call public domain.
+    # remaining capacity, acreage, closure date, how often it is to be inspected. This is
+    # CalRecycle's own information, which the Conditions of Use above call public domain. The
+    # facts counted from the inspections themselves are under calrecycle-inspections-on-file.
     confirmed: true
     checked_on: 2026-12-19
     terms_url: "https://calrecycle.ca.gov/help/conditionsofuse/"
@@ -227,6 +228,19 @@ sources:
     # Whether counts made from them may be shown: check, by asking CalRecycle (and, if it says
     # so, the agencies). Until then these rows stay restricted, so they appear in review copies
     # only. Inspectors' names and the free text of their notes are never read.
+    display_publishable: false
+    confirmed: false
+    checked_on: 2026-12-19
+    terms_url: "https://calrecycle.ca.gov/help/conditionsofuse/"
+    credit_line: "CalRecycle Solid Waste Information System (SWIS), inspection records filed by local enforcement agencies"
+  calrecycle-inspections-on-file:
+    display_name: "CalRecycle SWIS, inspections on file"
+    instruments: []
+    raw_publishable: false
+    derived_publishable: false
+    # How many of the landfill's published inspections SWIS holds, and the oldest and newest,
+    # as of the day read. Counted from the same reports as calrecycle-inspections, so the same
+    # terms apply: check, by asking CalRecycle. Review copies only until then.
     display_publishable: false
     confirmed: false
     checked_on: 2026-12-19

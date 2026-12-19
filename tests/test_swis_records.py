@@ -285,7 +285,12 @@ def test_details_are_facts_as_of_the_day_read_with_their_units(tmp_path):
     assert got.loc[swis.D_ON_FILE, "value"] == 6  # published inspections of the landfill
     assert got.loc[swis.D_FIRST, "value_text"] == "2019-01-01"
     assert got.loc[swis.D_NEWEST, "value_text"] == "2026-08-08"
-    assert got["url"].str.endswith("/SiteActivity/Details/101?siteID=11").all()
+    own = got["source"] == swis.DETAILS_SOURCE
+    assert got.loc[own, "url"].str.endswith("/SiteActivity/Details/101?siteID=11").all()
+    # the facts counted from the inspections follow the inspections' terms, not the details'
+    on_file = got.loc[list(swis.ON_FILE)]
+    assert (on_file["source"] == swis.ON_FILE_SOURCE).all()
+    assert on_file["url"].str.endswith("/SiteInspection/Index/11").all()
 
 
 def test_a_figure_with_no_unit_listed_is_left_out(tmp_path):
@@ -301,12 +306,15 @@ def test_every_measure_is_in_the_catalogue_with_its_unit_and_source():
     for metric_id in swis.MEASURES:
         assert metrics[metric_id].source == swis.SOURCE and metrics[metric_id].unit == swis.UNIT
     for metric_id, unit in swis.DETAIL_UNITS.items():
-        assert metrics[metric_id].source == swis.DETAILS_SOURCE and metrics[metric_id].unit == unit
+        source = swis.ON_FILE_SOURCE if metric_id in swis.ON_FILE else swis.DETAILS_SOURCE
+        assert metrics[metric_id].source == source and metrics[metric_id].unit == unit
 
 
 def test_the_inspection_counts_stay_restricted_until_their_terms_are_confirmed():
     terms = load_data_terms().sources
-    assert terms[swis.SOURCE].restricted and not terms[swis.SOURCE].confirmed
+    for name in (swis.SOURCE, swis.ON_FILE_SOURCE):
+        assert terms[name].restricted and not terms[name].confirmed
+        assert not terms[name].display_only
     assert not terms[swis.DETAILS_SOURCE].restricted
 
 
@@ -315,9 +323,9 @@ def test_the_published_text_for_these_sources_passes_the_wording_check():
     terms = load_data_terms().sources
     texts = [swis.NONE_LISTED, *swis.DETAIL_UNITS.values()]
     for m in metrics.values():
-        if m.source in (swis.SOURCE, swis.DETAILS_SOURCE):
+        if m.source in (swis.SOURCE, swis.DETAILS_SOURCE, swis.ON_FILE_SOURCE):
             texts += [m.label, m.unit, m.caveat or ""]
-    for name in (swis.SOURCE, swis.DETAILS_SOURCE):
+    for name in (swis.SOURCE, swis.DETAILS_SOURCE, swis.ON_FILE_SOURCE):
         texts += [terms[name].display_name, terms[name].credit_line or ""]
     for text in texts:
         assert check_text(text) == [], text
@@ -429,6 +437,9 @@ def test_the_offline_rebuild_writes_the_tables_and_the_page_figures(tmp_path):
     assert set(rows["period"]) == {"2021", "2022", "2023", "2024", "2025"}
     details = pd.read_parquet(interim / "site_metrics" / f"{swis.DETAILS_SOURCE}.parquet")
     assert set(details["site_id"]) == {"site-a"}
+    assert set(details["source"]) == {swis.DETAILS_SOURCE}
+    on_file = pd.read_parquet(interim / "site_metrics" / f"{swis.ON_FILE_SOURCE}.parquet")
+    assert set(on_file["metric_id"]) == set(swis.ON_FILE)
     assert counts["not_listed_once"] == "site-c"
     assert counts["without_one"] == "site-b"
     assert counts["of_which_gas_item_noted"] == 2

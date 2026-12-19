@@ -394,22 +394,24 @@ measures:
     unit: "acres"
     kind: reported
     source: calrecycle-site-details
+  # Third, three facts about the landfill's published inspections on file, as of the day read.
+  # They are counted from the local agencies' reports, so they follow those reports' terms.
   swis_inspections_on_file:
     label: "Inspections of the landfill on file"
     unit: "count"
     kind: reported
-    source: calrecycle-site-details
+    source: calrecycle-inspections-on-file
     caveat: "Published inspections of the landfill activity, in every year SWIS lists."
   swis_first_inspection:
     label: "Oldest inspection on file"
     unit: "date"
     kind: reported
-    source: calrecycle-site-details
+    source: calrecycle-inspections-on-file
   swis_newest_inspection:
     label: "Newest inspection on file"
     unit: "date"
     kind: reported
-    source: calrecycle-site-details
+    source: calrecycle-inspections-on-file
     caveat: "Agencies post inspections weeks or months after the visit."
   # CARB's emission inventory (CEIDARS), as the Facility Search Tool gives one facility record's
   # detail for its newest database year (ADR 0033). Written by `mw ingest pollutants` for the

@@ -156,9 +156,9 @@ function inventoryFigure(cell: SiteMetric, m: MetricEntry): string {
       </>
     ) : g.asOf ? (
       <>
-        {/* A landfill's own record at the source, as of the day it was read (ADR 0051). */}
+        {/* Facts as the source listed them on the day it was read (ADR 0051). */}
         <p>
-          The landfill's own record as the source listed it on {date(g.periods[0])}. Figures are in the source's own units, which differ between landfills.
+          As the source listed them on {date(g.periods[0])}. Figures are in the source's own units, which differ between landfills.
         </p>
         <TableWrap label={`As listed by ${g.sourceName}, ${date(g.periods[0])}`}>
           <table class="year-list">
@@ -186,7 +186,7 @@ function inventoryFigure(cell: SiteMetric, m: MetricEntry): string {
         <ul class="muted">
           {g.entries.filter((m) => m.caveat).map((m) => <li>{m.label}: {m.caveat}</li>)}
         </ul>
-        {g.url && <p class="muted"><a href={g.url}>The landfill's record at the source</a></p>}
+        {g.url && <p class="muted"><a href={g.url}>The landfill's page at the source</a></p>}
       </>
     ) : g.counted && g.source === 'calrecycle-inspections' ? (
       <>

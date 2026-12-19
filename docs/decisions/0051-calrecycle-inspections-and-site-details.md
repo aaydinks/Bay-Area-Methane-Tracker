@@ -106,21 +106,27 @@ Facts that shape the choice:
 4. **Details as of the day read** (`calrecycle-site-details`): operational and regulatory
    status, the date the landfill stopped or is expected to stop taking waste and whether that
    date is an estimate, inspection frequency, permitted throughput, permitted and remaining
-   capacity with SWIS's own unit, the remaining capacity's date, total and disposal acreage, and
-   the number, oldest and newest of the landfill's published inspections on file. The period is
-   the day read (`2026-12-19`). A field SWIS leaves blank gives no row and reads "not listed".
-   A figure SWIS lists with no unit is left out, never given a guessed one.
+   capacity with SWIS's own unit, the remaining capacity's date, and total and disposal
+   acreage. The period is the day read (`2026-12-19`). A field SWIS leaves blank gives no row
+   and reads "not listed". A figure SWIS lists with no unit is left out, never given a guessed
+   one.
+   - The number, oldest and newest of the landfill's published inspections on file are counted
+     from the inspections, so they are written under their own source,
+     `calrecycle-inspections-on-file`, with the same day as period and the inspections' terms.
 5. **The page.** The counts get their own yearly table, which says they are the agency's own
    records, the inspector's note on the day, not findings by this project and not a survey of
    surface methane, and that the counts do not compare landfills. The details get a list of
-   measure and figure under the day read. Each links to SWIS's own page for the landfill. No
+   measure and figure under the day read, and so do the facts about the inspections on file.
+   Each links to SWIS's own page for the landfill. No
    count is coloured, ranked, totalled or drawn as a trend.
-6. **Terms.** Two new source keys; the existing `calrecycle` entry is left as it is.
+6. **Terms.** Three new source keys; the existing `calrecycle` entry is left as it is.
    - `calrecycle-site-details` is open: it is CalRecycle's own record, which the Conditions of
      Use call public domain.
-   - `calrecycle-inspections` is `confirmed: false`: the reports are written by the local
-     agencies, and the page sends a reader to the owning source for such material. Its counts
-     reach review copies only until CalRecycle confirms they may be shown.
+   - `calrecycle-inspections` and `calrecycle-inspections-on-file` are `confirmed: false`: the
+     reports are written by the local agencies, and the page sends a reader to the owning
+     source for such material. Their figures reach review copies only until CalRecycle confirms
+     they may be shown. The website's public build checks that neither has a section on a
+     public page.
    - The fixtures and tests use made-up rows.
 7. **No database migration.** The rows use the existing measures table and catalogue (0019).
 

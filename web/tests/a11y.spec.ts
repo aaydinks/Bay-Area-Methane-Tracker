@@ -595,9 +595,13 @@ test("a landfill's SWIS inspections are yearly counts that read 'none listed', n
   await expect(detail('Operational status').locator('td')).toHaveText('Active');
   await expect(detail('Most waste the permit allows').locator('td')).toHaveText('4,000 tons per day');
   await expect(detail('Area of the site').locator('td')).toHaveText('300.5 acres');
-  await expect(detail('Inspections of the landfill on file').locator('td')).toHaveText('400');
-  await expect(detail('Newest inspection on file').locator('td')).toHaveText('Sep 30, 2026');
   await expect(page.locator(`${details} a`)).toHaveAttribute('href', /SiteActivity\/Details\//);
+  // Facts counted from the inspections follow the inspections' terms: their own list
+  const onFile = '#reported [data-source="calrecycle-inspections-on-file"]';
+  await expect(page.locator(`${onFile} h3`)).toHaveText('CalRecycle SWIS, inspections on file');
+  await expect(page.locator(`${onFile} tbody tr`).filter({ has: page.getByRole('rowheader', { name: 'Inspections of the landfill on file', exact: true }) }).locator('td')).toHaveText('400');
+  await expect(page.locator(`${onFile} tbody tr`).filter({ has: page.getByRole('rowheader', { name: 'Newest inspection on file', exact: true }) }).locator('td')).toHaveText('Sep 30, 2026');
+  await expect(page.locator(`${details} tbody th`).filter({ hasText: 'on file' })).toHaveCount(0);
   const results = await new AxeBuilder({ page }).include('#reported').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id)).toEqual([]);
 

@@ -53,6 +53,9 @@ from methanewatch.provenance import finished_pulls as _finished
 
 SOURCE = "calrecycle-inspections"  # this pull's raw folder, and the source of the yearly counts
 DETAILS_SOURCE = "calrecycle-site-details"  # the source of the landfill details
+# The three facts about the inspections on file are counted from the local agencies' reports,
+# so they follow those reports' terms, apart from CalRecycle's own landfill details.
+ON_FILE_SOURCE = "calrecycle-inspections-on-file"
 BASE = "https://www2.calrecycle.ca.gov/SolidWaste"
 SITE_GRID = "/Site/_GridRead"
 ACTIVITY_GRID = "/SiteActivity/_GridRead"
@@ -120,6 +123,7 @@ DETAIL_UNITS = {
     D_FIRST: "date",
     D_NEWEST: "date",
 }
+ON_FILE = (D_ON_FILE, D_FIRST, D_NEWEST)
 # The activity page's own labels for the fields read. A page without the first two is not the
 # page this step knows, and stops the read.
 L_ACTIVITY = "Activity"
@@ -512,7 +516,8 @@ def detail_measures(pull_dir: Path, inspections: pd.DataFrame) -> pd.DataFrame:
     Statuses, dates and frequencies are written as SWIS lists them. Throughput and capacity are
     written with SWIS's own unit beside the figure, because the unit differs between landfills.
     A field SWIS leaves blank gives no row, which a page reads as "not listed". The three
-    inspection facts are about the landfill activity's published inspections on file.
+    inspection facts are about the landfill activity's published inspections on file; they are
+    written under ``ON_FILE_SOURCE``, whose terms are those of the inspection reports.
     """
     period = str(pull_date(pull_dir))
     swis = read_sites(pull_dir).set_index("site_id")
@@ -526,7 +531,7 @@ def detail_measures(pull_dir: Path, inspections: pd.DataFrame) -> pd.DataFrame:
                 "site_id": site_id,
                 "metric_id": metric_id,
                 "period": period,
-                "source": DETAILS_SOURCE,
+                "source": ON_FILE_SOURCE if metric_id in ON_FILE else DETAILS_SOURCE,
                 "value": value,
                 "value_text": text,
                 "unit": DETAIL_UNITS[metric_id],
@@ -563,9 +568,10 @@ def detail_measures(pull_dir: Path, inspections: pd.DataFrame) -> pd.DataFrame:
         add(site_id, D_DISPOSAL_ACRES, url, _number(d.get(L_DISPOSAL_ACRES)))
         if site_id in on_file.index:
             got = on_file.loc[site_id]
-            add(site_id, D_ON_FILE, url, float(got["size"]))
-            add(site_id, D_FIRST, url, text=str(got["min"].date()))
-            add(site_id, D_NEWEST, url, text=str(got["max"].date()))
+            listing = BASE + INSPECTION_LIST.format(site=int(swis.loc[site_id, "swis_site_id"]))
+            add(site_id, D_ON_FILE, listing, float(got["size"]))
+            add(site_id, D_FIRST, listing, text=str(got["min"].date()))
+            add(site_id, D_NEWEST, listing, text=str(got["max"].date()))
     out = pd.DataFrame(rows, columns=[*schemas.site_metrics.columns, "pull_id"])
     return schemas.site_metrics.validate(out)
 

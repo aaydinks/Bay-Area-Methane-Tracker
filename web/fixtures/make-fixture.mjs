@@ -89,6 +89,7 @@ const DATA_TERMS = [
   { source: 'carb-toxics', display_name: 'California Air Resources Board emission inventory: toxic air contaminants', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: 'https://ww2.arb.ca.gov/privacy-conditions-use', credit_line: 'California Air Resources Board, CEIDARS facility emission inventory, as reported by air districts' },
   { source: 'baaqmd-tac', display_name: 'Bay Area Air District toxic air contaminant inventory', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: 'https://www.baaqmd.gov/en/online-services/terms-of-use', credit_line: 'Bay Area Air Quality Management District, Toxic Air Contaminant Inventory for 2024' },
   { source: 'calrecycle-site-details', display_name: 'CalRecycle SWIS, landfill details', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-12-19', terms_url: 'https://calrecycle.ca.gov/help/conditionsofuse/', credit_line: 'CalRecycle Solid Waste Information System (SWIS), landfill activity record' },
+  { source: 'calrecycle-inspections-on-file', display_name: 'CalRecycle SWIS, inspections on file', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-19', terms_url: 'https://calrecycle.ca.gov/help/conditionsofuse/', credit_line: 'CalRecycle Solid Waste Information System (SWIS), inspection records filed by local enforcement agencies' },
   { source: 'calrecycle-inspections', display_name: 'CalRecycle SWIS, inspections by the local enforcement agency', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-19', terms_url: 'https://calrecycle.ca.gov/help/conditionsofuse/', credit_line: 'CalRecycle Solid Waste Information System (SWIS), inspection records filed by local enforcement agencies' },
   { source: 'carb-calsmp', display_name: "CARB satellite methane programme, plume notices and operators' answers", raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: 'https://ww2.arb.ca.gov/privacy-conditions-use', credit_line: 'California Air Resources Board, California Satellite Methane Project dashboard; detections by Carbon Mapper' },
   { source: 'baaqmd', display_name: 'Bay Area Air District public records', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-10-30', terms_url: null, credit_line: 'Bay Area Air Quality Management District public records' },
@@ -365,7 +366,7 @@ const NOTICES_CATALOGUE = [
 ];
 // CalRecycle SWIS (ADR 0051), worded as config/metrics.yaml words them. The inspection counts'
 // terms are not settled, so they are restricted (review copy only); the landfill details are
-// open. Made-up figures: Newby Island has five counted years, with "none listed" where the
+// open, and the facts about the inspections on file are restricted with the counts. Made-up figures: Newby Island has five counted years, with "none listed" where the
 // records list none, and every detail; Sonoma Central has details only, some left blank;
 // Shoreline has nothing on file.
 const SWIS_INSPECTIONS_CATALOGUE = [
@@ -386,6 +387,8 @@ const SWIS_DETAILS_CATALOGUE = [
   { metric_id: "swis_remaining_capacity_date", unit: "date", label: "Date of the capacity remaining", caveat: null },
   { metric_id: "swis_total_acres", unit: "acres", label: "Area of the site", caveat: null },
   { metric_id: "swis_disposal_acres", unit: "acres", label: "Area permitted for waste", caveat: null },
+];
+const SWIS_ON_FILE_CATALOGUE = [
   { metric_id: "swis_inspections_on_file", unit: "count", label: "Inspections of the landfill on file", caveat: "Published inspections of the landfill activity, in every year SWIS lists." },
   { metric_id: "swis_first_inspection", unit: "date", label: "Oldest inspection on file", caveat: null },
   { metric_id: "swis_newest_inspection", unit: "date", label: "Newest inspection on file", caveat: "Agencies post inspections weeks or months after the visit." },
@@ -406,7 +409,6 @@ const SWIS_DETAILS = [
     swis_inspection_frequency: [null, 'Monthly'], swis_permitted_throughput: [null, '4,000 tons per day'],
     swis_permitted_capacity: [null, '50,000,000 cubic yards'], swis_remaining_capacity: [null, '20,000,000 cubic yards'],
     swis_remaining_capacity_date: [null, '2024-01-31'], swis_total_acres: [300.5, null], swis_disposal_acres: [250, null],
-    swis_inspections_on_file: [400, null], swis_first_inspection: [null, '1993-01-05'], swis_newest_inspection: [null, '2026-09-30'],
   }],
   ['sonoma-central', 9002, 9102, {
     swis_operational_status: [null, 'Active'], swis_regulatory_status: [null, 'Permitted'],
@@ -416,6 +418,13 @@ const SWIS_DETAILS = [
 const SWIS_DETAIL_ROWS = SWIS_DETAILS.flatMap(([site_id, swisId, activityId, figures]) =>
   Object.entries(figures).map(([metric_id, [value, value_text]]) => [site_id, swisId, activityId, metric_id, value, value_text]));
 const swisDetailUnit = new Map(SWIS_DETAILS_CATALOGUE.map((m) => [m.metric_id, m.unit]));
+// The facts about Newby Island's inspections on file: restricted, as the counts are.
+const SWIS_ON_FILE_ROWS = [
+  ['newby-island', 'swis_inspections_on_file', 400, null],
+  ['newby-island', 'swis_first_inspection', null, '1993-01-05'],
+  ['newby-island', 'swis_newest_inspection', null, '2026-09-30'],
+];
+const swisOnFileUnit = new Map(SWIS_ON_FILE_CATALOGUE.map((m) => [m.metric_id, m.unit]));
 // The air pollutants a landfill's facility record lists in CARB's emission inventory (ADR 0033),
 // worded as config/metrics.yaml words them. One inventory year, shown as a list.
 const CARB_TONS = 'short tons/yr';
@@ -491,6 +500,9 @@ const metric_catalogue = PUBS.flatMap((pub) => [
   })),
   ...SWIS_DETAILS_CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, kind: 'reported', source: 'calrecycle-site-details', sort_order: 1000 + HISTORY_CATALOGUE.length + AQI_CATALOGUE.length + SWIS_INSPECTIONS_CATALOGUE.length + i + 1,
+  })),
+  ...SWIS_ON_FILE_CATALOGUE.map((m, i) => ({
+    publish_id: pub.publish_id, ...m, kind: 'reported', source: 'calrecycle-inspections-on-file', sort_order: 1000 + HISTORY_CATALOGUE.length + AQI_CATALOGUE.length + SWIS_INSPECTIONS_CATALOGUE.length + SWIS_DETAILS_CATALOGUE.length + i + 1,
   })),
 ]);
 // Made-up counts from made-up reports. Newby Island has two reports, one with a kind the
@@ -729,6 +741,10 @@ const site_metrics = PUBS.flatMap((pub) => MEASURES.map(([site_id, facility, met
 }))).concat(SWIS_DETAIL_ROWS.map(([site_id, swisId, activityId, metric_id, value, value_text]) => ({
   publish_id: pub.publish_id, site_id, metric_id, period: '2026-12-19', source: 'calrecycle-site-details', value, value_text, unit: swisDetailUnit.get(metric_id), kind: 'reported',
   confirmed: true, source_id: null, url: `https://www2.calrecycle.ca.gov/SolidWaste/SiteActivity/Details/${activityId}?siteID=${swisId}`, restricted: false, display_only: false,
+  public_scope: true,
+}))).concat(SWIS_ON_FILE_ROWS.map(([site_id, metric_id, value, value_text]) => ({
+  publish_id: pub.publish_id, site_id, metric_id, period: '2026-12-19', source: 'calrecycle-inspections-on-file', value, value_text, unit: swisOnFileUnit.get(metric_id), kind: 'reported',
+  confirmed: true, source_id: '43-AN-0003', url: 'https://www2.calrecycle.ca.gov/SolidWaste/SiteInspection/Index/9001', restricted: true, display_only: false,
   public_scope: true,
 }))));
 
