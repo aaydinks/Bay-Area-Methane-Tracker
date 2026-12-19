@@ -27,8 +27,9 @@ Facts that shape the choice:
 - **SWIS is slow, and fails deep in a long list.** In the morning every answer took about 20
   seconds, whatever its size (a page of 10 rows 21 s, of 500 rows 34 s); later the same calls
   took under 5 seconds. SWIS's own inspection table asks for 100 rows a page. Asked for rows
-  far down a long list, it answers with a server error after about 30 seconds: Altamont lists
-  1,437 inspections, and every page after its first 100 rows failed, with or without sorting.
+  far down a long list, it answers with a server error after about 30 seconds: one landfill lists
+  over 1,400 inspections, and every page after its first 100 rows failed, with or without
+  sorting.
   The inspection table takes a `filter` on activity, status and date, which keeps each list
   short. The first full read stopped twice on that error before the filter was used.
 - **The internal id is not in the registry**, but one lookup per 20 SWIS numbers finds it.
@@ -47,8 +48,9 @@ Facts that shape the choice:
 - **SWIS's heading for the first kind of item** is a word the website's wording check bans.
   The pages follow 0032: they say whose statement it is and describe it plainly.
 - **No landfill gas control field.** The site page, its summary page and the landfill
-  activity's page list no field saying whether gas is collected or controlled. That is not
-  read here; EPA's landfill database (ADR 0025) already gives it.
+  activity's page list no field saying whether gas is collected or controlled; none of the 52
+  landfill activity pages read in the first pull mentions gas at all. That is not read here;
+  EPA's landfill database (ADR 0025) already gives it.
 - **Potrero Hills' number.** Earlier notes disagreed on whether 48-AA-0075 is a SWIS number or
   a permit number. SWIS's site table lists Potrero Hills Landfill under `SWISNumber`
   48-AA-0075 with internal id 3591, and its site page (`/Site/Details/3591`) shows "SWIS
