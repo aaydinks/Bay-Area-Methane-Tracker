@@ -289,15 +289,19 @@ One row per (site, instrument, observation day), not per scene. Same-day repeat 
 
 ### Phase 3: Sentinel-2 retrieval (`sentinel2/`)
 
-1. **Read the open MIT-licensed pipeline first.** The repo link is in the project plan. Note its inputs (L1C vs L2A), its reference-scene logic, and its unit conversions in `docs/decisions/0004-s2-pipeline.md`. Wrap or vendor only what you have read. Keep the license notice.
+1. **Read the open MIT-licensed pipeline first.** The repo link is in the project plan. Note its inputs (L1C vs L2A), its reference-scene logic, and its unit conversions in `docs/decisions/0004-s2-pipeline.md`. Wrap or vendor only what you have read. Keep the license notice. (ADR 0004 was never written; ADR 0048 records the reading. Nothing was copied.)
 2. **Search:** STAC search for scenes intersecting each pilot polygon. Use L1C top-of-atmosphere reflectance if the method requires it (Copernicus Data Space Ecosystem; free account).
-3. **Multi-band multi-pass (MBMP):** compute the per-scene band ratio `R = (c·B12 − B11)/B11` with `c` fit by regression over the scene. Difference against a clean reference scene from the same relative orbit, then convert fractional absorption to ΔXCH4 using the method's lookup.
+3. **Multi-band multi-pass (MBMP):** compute the per-scene band ratio `R = (c·B12 − B11)/B11` with `c` fit by regression over the scene. Difference against a clean reference scene from the same relative orbit, then convert fractional absorption to ΔXCH4 using the method's lookup. The method publishes no lookup, only one point of its model per satellite; ADR 0048 draws a straight line through that point, marked unconfirmed, and Sentinel-2C scenes get no conversion.
 4. **Masks (`masks.py`):** low-reflectance threshold on B12, shadow (cloud-shadow and terrain), water (NDWI), bright surfaces. Follow the low-reflectance artifact approach cited in the plan. Masked pixels are excluded from detection, and `masked_frac` is stored.
 5. **Detection (`detect.py`):** threshold the enhancement at k·σ of the local background (start at k=2, configurable), take connected components above a minimum pixel count, and use the origin in the component nearest the upwind edge. A detection counts only if its origin is inside polygon + buffer.
 6. **Policy:** an S2 detection never supports a site-specific claim by itself. It must coincide with a Carbon Mapper or EMIT plume (§0, risk table).
 
 **Gate 2 (`mw validate gate2`):** reproduce one plume that Carbon Mapper also shows, from an S2 scene within ±1 day, with a rate whose interval overlaps Carbon Mapper's.
 **Fallback:** Bay Area landfills may never produce a plume above S2's ~2 t/hr limit on a matching day. If so, reproduce the open pipeline's own published example plume (any site) to prove the retrieval works, and record that no Bay Area match exists. That is itself a finding.
+
+**Built (ADR 0048).** `mw validate gate2` takes every Carbon Mapper plume attributed to a landfill through five questions and counts what remains after each: a scene within one UTC day; Sen2Cor's clear share over the landfill at least 0.7; a rate at or above 2,000 kg/hr; the plume test standing out from control maps at the plume's origin; the two rate intervals overlapping. PASS needs one plume at or above the limit with a yes to all five. Otherwise the fallback runs on the dated plume in the method's paper (Hassi Messaoud, 20 November 2019, 8.5 ± 5.7 t/hr), since the open pipeline's own example has no published rate. Exit 0 on PASS or a met fallback, 1 on FAIL, 2 when an input is missing. The report holds overall counts only.
+
+**First run (2026-12-19 UTC): FALLBACK.** Of 648 plumes at 16 landfills, 339 had a scene within a day and 312 could be tested. 14 were at or above the limit with a clear scene; none was reproduced with a rate that agrees. The published plume was reproduced at 10.1 t/hr (90% interval 6.8 to 20.8). The finding: at landfills in both regions, Sentinel-2 does not show the plumes Carbon Mapper shows, and the plume grouping fires on most maps with or without one. Rates from this check are provisional until the method's radiative transfer table replaces the straight line.
 
 ### Phase 4: Wind and quantification (`wind/`, `quantify.py`)
 
@@ -619,6 +623,8 @@ Total ≈ 109 hours. If behind schedule, cut in this order: S2 quantification be
   run again from its stored passes and requires its figures back exactly. Still open: rebuilding
   the pass table from the cached raw pulls with no network, for every source.
 - [ ] Gates 1–5 reports committed under `reports/validation/` with passing status (or documented fallback for Gate 2)
+  Gate 2: the fallback is documented (ADR 0048, `reports/validation/gate2/`). No local plume was
+  reproduced; the method's published plume was. Its rates stay provisional.
 - [ ] `site_estimates` for all screened sites, with intervals or "insufficient data"
 - [ ] Repair results for every documented repair at the 5 pilots: effect, interval, call, and minimum detectable effect
 - [ ] Operator comparison table with gap explanations
