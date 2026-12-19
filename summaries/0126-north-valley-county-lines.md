@@ -1,6 +1,6 @@
 # PR #126: Add the North Valley county lines to the map
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/126)
+**Status:** merged 2026-12-19 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/126)
 
 ## In one sentence
 
