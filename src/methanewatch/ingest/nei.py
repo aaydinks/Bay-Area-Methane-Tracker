@@ -32,9 +32,10 @@ The file's outlier columns (outlier minimum and maximum, the outlier flag, the n
 set each figure against a threshold. They are dropped as the file is read and never stored.
 
 Each landfill is matched to one NEI record by hand in ``data/registry/nei_facility_crosswalk.csv``.
-A match is confirmed only when the record is the CARB record already matched to the landfill by
-address. Records at the same address that belong to someone else (an energy plant, a compost
-site) and EPA's own estimate records for a landfill are named in the notes and never added in.
+A match is confirmed only when the record is the CARB record matched to the landfill by address,
+in CARB's crosswalk or, for a Bay Area record, in ECHO's under the air district's site number.
+Records at the same address that belong to someone else (an energy plant, a compost site) and
+EPA's own estimate records for a landfill are named in the notes and never added in.
 """
 
 from __future__ import annotations
@@ -99,7 +100,7 @@ CRITERIA: dict[str, str] = {
     "nei_pm10": "PM10-PRI",
     "nei_pm25": "PM25-PRI",
 }
-# The substances that at least 18 of the 24 confirmed records list in California's own
+# The substances that at least 19 of the 25 confirmed records list in California's own
 # submission for 2023 (ADR 0050), most listed first; not chosen by size or by toxicity.
 TOXICS: dict[str, str] = {
     "nei_vinyl_chloride": "75014",
@@ -224,12 +225,26 @@ def carb_key(county: str, basin: str, district: str, facility_id: str) -> str:
     return f"{int(county):02d}{BASIN_CODES[basin]}{DISTRICT_CODES[district]}{facility_id}"
 
 
-def read_crosswalk(path: Path, carb: pd.DataFrame) -> pd.DataFrame:
+def echo_confirms(echo: pd.DataFrame | None, site_id: str, district: str, facility_id: str) -> bool:
+    """Whether ECHO's crosswalk matches the landfill by address to the air district's own site
+    with this number. A Bay Area air programme id ends in the district's site number, as
+    ``CABAA00006085A9013`` is site A9013 (ADR 0032), and that number is CARB's facility id."""
+    if echo is None or district != "BA":
+        return False
+    rows = echo[(echo["site_id"] == site_id) & echo["confirmed"]]
+    return bool(rows["air_id"].str.endswith(f"A{facility_id}").any())
+
+
+def read_crosswalk(
+    path: Path, carb: pd.DataFrame, echo: pd.DataFrame | None = None
+) -> pd.DataFrame:
     """The hand-kept match of registry sites to NEI records, checked against the CARB match.
 
-    ``carb`` is ``carb_facility_crosswalk.csv`` as ``pollutants.read_crosswalk`` reads it. A
-    match is confirmed only when CARB's record is matched to the landfill by address and the NEI
-    record carries that record's key. An NEI record may belong to one site only.
+    ``carb`` is ``carb_facility_crosswalk.csv`` as ``pollutants.read_crosswalk`` reads it, and
+    ``echo`` is ``echo_crosswalk.csv`` as ``echo.read_crosswalk`` reads it. A match is confirmed
+    only when the NEI record carries the key of the CARB record matched to the landfill, and
+    that record is matched to it by address: in CARB's crosswalk, or in ECHO's under the air
+    district's site with the same number. An NEI record may belong to one site only.
     """
     xw = pd.read_csv(path, dtype=str, keep_default_na=False)
     xw["confirmed"] = xw["confirmed"].str.lower() == "true"
@@ -242,8 +257,11 @@ def read_crosswalk(path: Path, carb: pd.DataFrame) -> pd.DataFrame:
         if r.site_id not in by_site.index or by_site.loc[r.site_id, "carb_facility_id"] == "":
             raise ValueError(f"{r.site_id}: a confirmed NEI match needs a CARB match")
         c = by_site.loc[r.site_id]
-        if not c["confirmed"]:
-            raise ValueError(f"{r.site_id}: its CARB match is not confirmed, so neither is this")
+        by_address = c["confirmed"] or echo_confirms(
+            echo, r.site_id, c["carb_district"], c["carb_facility_id"]
+        )
+        if not by_address:
+            raise ValueError(f"{r.site_id}: its CARB record is not matched by address, so not this")
         key = carb_key(
             c["carb_county"], c["carb_air_basin"], c["carb_district"], c["carb_facility_id"]
         )

@@ -130,7 +130,7 @@ def test_a_file_with_another_layout_is_refused(tmp_path):
 def test_a_confirmed_match_must_be_carbs_address_match_under_its_key(tmp_path):
     xw = _crosswalk(tmp_path)
     assert list(nei.matched(xw)["site_id"]) == ["newby-island", "shoreline"]
-    with pytest.raises(ValueError, match="not confirmed"):
+    with pytest.raises(ValueError, match="not matched by address"):
         _crosswalk(tmp_path, [("shoreline", "9000021", "4313039002", "true")])
     with pytest.raises(ValueError, match="not CARB's key"):
         _crosswalk(tmp_path, [("newby-island", "9000011", "4313039009", "true")])
@@ -144,6 +144,24 @@ def test_a_confirmed_match_must_be_carbs_address_match_under_its_key(tmp_path):
                 ("shoreline", "9000011", "4313039001", "false"),
             ],
         )
+
+
+def test_echos_address_match_of_the_districts_site_also_confirms_a_bay_area_record(tmp_path):
+    rows = [("shoreline", "9000021", "4313039002", "true")]
+    path = _nei_csv(tmp_path / "nei.csv", rows)
+    echo = pd.DataFrame(
+        {
+            "site_id": ["shoreline"],
+            "air_id": ["CABAA00006085A9002"],
+            "confirmed": [True],
+        }
+    )
+    xw = nei.read_crosswalk(path, _carb(tmp_path), echo)
+    assert xw.loc[xw["site_id"] == "shoreline", "confirmed"].item()
+    with pytest.raises(ValueError, match="not matched by address"):
+        nei.read_crosswalk(path, _carb(tmp_path), echo.assign(confirmed=False))
+    with pytest.raises(ValueError, match="not matched by address"):
+        nei.read_crosswalk(path, _carb(tmp_path), echo.assign(air_id="CABAA00006085A9001"))
 
 
 def test_the_file_must_carry_the_agency_id_the_crosswalk_names(tmp_path):

@@ -565,7 +565,11 @@ def write_nei(project: ProjectConfig) -> dict:
     if not path.exists():
         raise FileNotFoundError(f"{path} is missing: the match of landfills to NEI records")
     carb = pollutants.read_crosswalk(registry / "carb_facility_crosswalk.csv")
-    crosswalk = nei.read_crosswalk(path, carb)
+    from methanewatch.ingest import echo
+
+    echo_path = registry / "echo_crosswalk.csv"
+    echo_xw = echo.read_crosswalk(echo_path) if echo_path.exists() else None
+    crosswalk = nei.read_crosswalk(path, carb, echo_xw)
     archive = newest / nei.ARCHIVE
     year = nei.inventory_year(archive)
     rows = nei.read_state(archive)

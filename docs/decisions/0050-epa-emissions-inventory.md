@@ -38,8 +38,8 @@ What was checked live on 2026-12-19:
   concentrations from AP-42 for carbon monoxide and 28 hazardous air pollutants.
   `2023EPA_HAPAug` is "HAP data computed from S/L/T agency criteria pollutant data using HAP/CAP
   EF ratios", and `2023EPA_PMaug` fills in parts of particulate matter. A list such as
-  `2023CARB&2023EPA_HAPAug` mixes the state's figure with EPA's. In the 24 confirmed records,
-  California's own submission is the only data set for 683 of the 1,086 figures.
+  `2023CARB&2023EPA_HAPAug` mixes the state's figure with EPA's. In the 25 confirmed records,
+  California's own submission is the only data set for 718 of the 1,146 figures.
 - **EPA also files its own landfill records.** Four California records carry only EPA's landfill
   estimate and no agency id, at landfills in the registry: Recology Hay Road (2170411),
   American Canyon (2170111), All Purpose (2339211) and Billy Wright (1338611). They are EPA's
@@ -50,6 +50,12 @@ What was checked live on 2026-12-19:
   matter (PM10-PRI and PM25-PRI)", because the filterable and condensable parts are incomplete.
 - **VOC is not methane.** EPA's definition of volatile organic compounds (40 CFR 51.100(s),
   eCFR edition of 2026-12-01) lists methane and ethane among the compounds left out.
+- **Not a copy of CARB's 2024 lists.** For the 25 confirmed records, the state's 2023 NEI
+  figures in pounds were set beside CARB's 2024 toxic figures (ADR 0033) for the same record
+  and substance: 16 of 527 pairs are equal. So the two sources are different years of
+  inventory, not one list shown twice. CARB warns that the toxic figures in its tool "may come
+  from various years"; whether that also holds for what it submits to the NEI is not stated on
+  EPA's pages: check.
 - **Terms.** EPA's disclaimers page (last updated 2026-09-21) says: "These documents may be
   freely distributed and used for non-commercial, scientific and educational purposes." It
   also says permission is needed for "copyrighted items not produced by the EPA". The NEI is
@@ -76,9 +82,13 @@ What was checked live on 2026-12-19:
    them with its data sets, the figures left off pages, and any matched record the file lacks.
    `--offline` rebuilds from the newest pull.
 2. **Landfills are matched in `data/registry/nei_facility_crosswalk.csv`**, one line per registry
-   site with the reason. A match is confirmed only where the NEI record carries the key of the
-   CARB record that ADR 0033 matched to the landfill by address. The step refuses a confirmed
-   row that breaks this. A record matched by name or place is kept as not confirmed: it waits on
+   site with the reason. A match is confirmed only where the NEI record carries the key of a CARB
+   record that is matched to the landfill by address: in `carb_facility_crosswalk.csv` (ADR
+   0033), or, for a Bay Area record, in `echo_crosswalk.csv` under the air district's site with
+   the same number (ECHO's Bay Area programme ids end in the district's site number, ADR 0032).
+   The step refuses a confirmed row that breaks this. The second route confirms one landfill,
+   Kirby Canyon: CARB's address leaves out "Golf", while ECHO gives CalRecycle's full address
+   for site A1812. The notices and LMOP crosswalks confirm none of the others. A record matched by name or place is kept as not confirmed: it waits on
    a hand check and gives no row at all, so it is not shown, even in review copies. EPA's own
    landfill estimate records and other records at the same address (energy plants, a compost
    site, a transfer station) are named in the notes and never added in.
@@ -90,13 +100,13 @@ What was checked live on 2026-12-19:
    `data/interim/site_metrics/epa-nei-criteria.parquet` and `epa-nei-toxics.parquet`:
    - the record itself, as text: name, street, city, EIS id and CARB's key;
    - six criteria pollutants in short tons a year: VOC, CO, NOx, SO2, PM10 and PM2.5 (the
-     primary figures). Ammonia (9 of 24 records) and lead (7, in pounds) are left out to keep
+     primary figures). Ammonia (9 of 25 records) and lead (8, in pounds) are left out to keep
      the list short;
    - seven other substances in pounds a year: vinyl chloride, hydrogen sulfide, hexane,
      perc, ethylbenzene, trichloroethylene and ethylene dichloride. These are the substances
-     that at least 18 of the 24 confirmed records list in the state's own submission (21, 20,
-     19, 19, 18, 18, 18), chosen by how often they are listed, not by amount or toxicity. The
-     next four are listed by 17 each. Benzene, toluene and xylenes are listed by most records,
+     that at least 19 of the 25 confirmed records list in the state's own submission (22, 21,
+     20, 20, 19, 19, 19), chosen by how often they are listed, not by amount or toxicity. The
+     next four are listed by 18 each. Benzene, toluene and xylenes are listed by most records,
      but for many of them EPA added its own estimate, so the state's own figure stands alone in
      only 15, 14 and 13. Hydrogen sulfide is not a hazardous air pollutant; the inventory carries
      it under "other", and its caveat says so.
@@ -121,13 +131,13 @@ What was checked live on 2026-12-19:
 | Inventory year | 2023 |
 | California facility records in the file | 29,743 |
 | Registry sites matched to an NEI record | 36 of 52 |
-| Confirmed (the CARB record matched by address) | 24 |
-| Waiting on a hand check (CARB's match is by name or place, or a name or place match here) | 12 |
+| Confirmed (the CARB record matched by address; one of them through ECHO's match) | 25 |
+| Waiting on a hand check (CARB's match is by name or place, or a name or place match here) | 11 |
 | Matched records not in the file | 0 |
-| Landfills with figures on their page | 24 |
-| Figures in the 24 confirmed records | 1,086 |
-| Of those, the state's own submission alone | 683 |
-| Measure rows written (24 record rows, 267 figures) | 291 |
+| Landfills with figures on their page | 25 |
+| Figures in the 25 confirmed records | 1,146 |
+| Of those, the state's own submission alone | 718 |
+| Measure rows written (25 record rows, 280 figures) | 305 |
 | Figures of the thirteen measures left off because EPA made them | 3 (one each of CO, hexane and ethylbenzene) |
 
 Of the five landfills studied in depth, Newby Island, Acme Fill, Sonoma Central and Potrero
@@ -161,7 +171,7 @@ like the landfill, which CARB's match left open; both wait on a hand check.
   would be unknown there.
 - The rows reach the review copy at the next publish and the public site once a newer copy is
   made public. The public list of sources gains the two NEI lines.
-- To do by hand: the twelve matches waiting on a check (ten follow ADR 0033's open CARB
+- To do by hand: the eleven matches waiting on a check (nine follow ADR 0033's open CARB
   matches; Sacramento City and Harney Lane are new candidates).
 - A newer inventory (2026) is a new address on EPA's page: change `DOWNLOAD` in
   `src/methanewatch/ingest/nei.py`, and the step reads the year from the file.
