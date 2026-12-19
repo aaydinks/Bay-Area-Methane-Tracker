@@ -1,6 +1,6 @@
 # PR #115: The pass table can be made again from saved downloads, with no network
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/115)
+**Status:** merged 2026-12-18 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/115)
 
 ## In one sentence
 
