@@ -3,7 +3,8 @@
 Two questions for each fit, both answered from what is already on disk:
 
 1. Are the passes the fit was made from still the passes in today's pass table? The pass
-   table is rebuilt from the raw pulls by ``mw refresh``, so this ties the fit to them.
+   table is rebuilt from the raw pulls by ``mw refresh``, and by ``mw rebuild`` with no network
+   (ADR 0046), so this ties the fit to them.
 2. Does a refit of those passes, with the fit's own sampler settings and covariates, give
    every stored figure back, digit for digit?
 
