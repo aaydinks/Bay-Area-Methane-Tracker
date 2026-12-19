@@ -313,7 +313,7 @@ One row per (site, instrument, observation day), not per scene. Same-day repeat 
 
 ### Phase 7: Package (`report/`, notebook)
 
-- `make all` rebuilds everything from raw caches. `notebooks/00_end_to_end.ipynb` calls the same functions and renders the key figures.
+- `make all` rebuilds the pass table from raw caches with the network forbidden (`mw rebuild`, ADR 0046) and then repeats the named fits (ADR 0045). `notebooks/00_end_to_end.ipynb` calls the same functions and renders the key figures.
 - The dashboard is described in §10.
 
 ---
@@ -457,6 +457,10 @@ On the real pass schedules (ADR 0039, `mw validate placebo`): a fake date on the
 ---
 
 ### 8.6 Repeat check (`validate reproduce`, ADR 0045)
+
+`make all` first runs `mw rebuild` (ADR 0046), so the pass table the check reads is the one the
+saved downloads give: it is built from `data/raw` with the network forbidden, each download is
+checked against its manifest, and a source whose downloads are missing stops the run.
 
 For each named model run (the official and the screening fit, or `--run-id`):
 - compare the passes the run stored with today's pass table, for its own sites and instruments;
@@ -615,9 +619,18 @@ Total ≈ 109 hours. If behind schedule, cut in this order: S2 quantification be
 ## 15. Definition of done (week 12)
 
 - [ ] `make all` reproduces every published number from cached raw data on a clean checkout.
-  Part done (ADR 0045): `make all` ends with `mw validate reproduce`, which fits each named model
-  run again from its stored passes and requires its figures back exactly. Still open: rebuilding
-  the pass table from the cached raw pulls with no network, for every source.
+  Two parts done. `make all` starts with `mw rebuild` (ADR 0046), which builds the pass table
+  from the saved downloads of every source with the network forbidden, and ends with
+  `mw validate reproduce` (ADR 0045), which fits each named model run again from its stored
+  passes and requires its figures back exactly. On 2026-12-18 the rebuilt pass table equalled
+  the one in use, for the downloads up to 2026-12-17. Still open:
+  - the newest Carbon Mapper download lists scenes under a platform code the build does not
+    know (`tan-2`), so `make all` stops there until that code is decided; `make all
+    THROUGH=2026-12-17` runs to the end;
+  - the context tables from the other sources, and a publication's tables from the fits, are
+    not rebuilt and compared;
+  - the downloads and the named fits are not in the repository, so a clean checkout needs
+    `data/raw` and the named fits (`data/processed/runs` and `site_estimates`) copied in.
 - [ ] Gates 1–5 reports committed under `reports/validation/` with passing status (or documented fallback for Gate 2)
 - [ ] `site_estimates` for all screened sites, with intervals or "insufficient data"
 - [ ] Repair results for every documented repair at the 5 pilots: effect, interval, call, and minimum detectable effect
