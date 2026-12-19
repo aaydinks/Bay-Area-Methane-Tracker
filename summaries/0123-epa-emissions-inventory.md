@@ -1,6 +1,6 @@
 # PR #123: Each landfill's record in EPA's national emissions inventory
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/123)
+**Status:** merged 2026-12-19 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/123)
 
 ## In one sentence
 
