@@ -1,6 +1,6 @@
 # PR #122: Climate TRACE's model of each landfill, shown as another group's figures
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/122)
+**Status:** merged 2026-12-19 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/122)
 
 ## In one sentence
 
