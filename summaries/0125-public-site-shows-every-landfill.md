@@ -1,6 +1,6 @@
 # PR #125: Show every landfill on the public site
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/125)
+**Status:** merged 2026-12-19 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/125)
 
 ## In one sentence
 
