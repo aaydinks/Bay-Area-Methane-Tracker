@@ -565,6 +565,29 @@ def ingest_notices(
         typer.echo(f"{key}: {value}")
 
 
+@ingest_app.command("swis-records")
+def ingest_swis_records(
+    offline: Annotated[
+        bool, typer.Option(help="Rebuild from the newest finished pull on disk, no download")
+    ] = False,
+) -> None:
+    """CalRecycle SWIS records at each landfill: its inspection list, the items inspectors
+    noted, and its landfill details (-> data/interim/swis_records/), yearly inspection counts
+    (-> data/interim/site_metrics/calrecycle-inspections.parquet) and the details as of the pull
+    (-> data/interim/site_metrics/calrecycle-site-details.parquet). SWIS is slow (about 20
+    seconds a call), so a full pull takes hours; a pull that stops is picked up where it
+    stopped. Decision record 0051."""
+    from methanewatch.ingest import pipeline
+
+    project = config.load_project()
+    if offline:
+        counts = _run_or_exit(pipeline.write_swis_records, project)
+    else:
+        counts = _run_or_exit(pipeline.ingest_swis_records, project, log=typer.echo)
+    for key, value in counts.items():
+        typer.echo(f"{key}: {value}")
+
+
 @ingest_app.command("plume-notices")
 def ingest_plume_notices(
     offline: Annotated[
