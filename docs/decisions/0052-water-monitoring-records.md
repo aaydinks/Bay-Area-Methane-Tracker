@@ -12,12 +12,17 @@ records in GeoTracker, under its land disposal program.
 
 What was checked live on 2026-12-19:
 
-- **GeoTracker itself turns away scripts.** `geotracker.waterboards.ca.gov` and the board's
+- **GeoTracker's pages turn away scripts.** `geotracker.waterboards.ca.gov` and the board's
   groundwater site `gamagroundwater.waterboards.ca.gov` answer a script, and a browser opened by
   a script, with a browser check (HTTP 403, "Just a moment..."). This project does not work
   around such a check. So the page that lists GeoTracker's downloads by county could not be
-  read, and the names of its county files of monitoring results are not known: check. A file
-  name guessed from memory is not used. Nothing in this step requests those two hosts.
+  read, and the names of its county files of monitoring results are not known: check. The
+  challenge covers the site's pages: one path tried from memory,
+  `/data_download/GeoTrackerDownload.zip`, answered a header request with a zip file of
+  37,878,883 bytes dated 2026-12-18, and two guessed county file names answered with a short
+  web page, not a zip. That zip's name was not read from the source's own page and the file was not
+  opened, so what it holds is not known (check). A file name guessed from memory is not used.
+  Nothing in this step requests those two hosts.
 - **The board publishes open copies on the state data portal**, `data.ca.gov`, whose API needs
   no login or key (`https://data.ca.gov/api/3/action/`; the portal answers from
   `publish.data.ca.gov`). Two of the board's datasets hold what this step needs. Each file is
@@ -37,10 +42,14 @@ What was checked live on 2026-12-19:
     PFAS substance: `gm_well_id`, `gm_chemical_vvl` (a substance code), `gm_chemical_name`,
     `gm_samp_collection_date`, `src_well_category`, and the result columns `gm_result`,
     `gm_result_modifier`, `gm_reporting_limit` and `src_result`.
-- **PFAS are the only GeoTracker test results in the open copies.** The point names of five
-  matched landfills were looked for in the dataset's other result files (GAMA, Local
-  Groundwater Projects, Department of Water Resources, Irrigated Lands, and the recharge study):
-  none holds a row for them. The dataset's description says results are limited to untreated
+- **PFAS are the only GeoTracker test results found in the open copies.** A search of the
+  portal for "geotracker" finds three datasets: the two above and the board's volumetric report
+  of wastewater and recycled water. None of the board's 61 datasets on the portal is named for
+  GeoTracker's monitoring results. The point names of five matched landfills were looked for in
+  five of the GAMA dataset's other result files (GAMA, Local Groundwater Projects, Department of
+  Water Resources, Irrigated Lands, and the recharge study): none holds a row for them. The
+  drinking-water, USGS, pesticide and Los Angeles replenishment files were not searched, since
+  their points are named by other ids. The dataset's description says results are limited to untreated
   samples, and that "other chemicals have been analyzed for but are not included in GAMA
   downloads". Of the 1,231 points listed under the 52 candidate records, 183 have a PFAS test.
 - **Terms.** Both datasets' pages give "Rights: No Restrictions on Public Use" and name no
@@ -95,7 +104,11 @@ What was checked live on 2026-12-19:
 6. **The source is open for counts** (`confirmed: true`, `derived_publishable: true`,
    `raw_publishable: false`), on the Water Board's public-domain statement and the datasets'
    "No Restrictions on Public Use". The files are the board's own compilation, and only counts
-   made from them are shown, never a row; the rows are not republished.
+   made from them are shown, never a test row; the rows are not republished. This is a
+   judgement: the portal's metadata names no licence, and the same conditions ask anyone using
+   information "not owned or created by" the board to ask its owner, while the test results
+   come from operators' laboratories. Setting `confirmed: false` keeps the counts on review
+   copies only.
 
 ### Why no result, limit or trend
 

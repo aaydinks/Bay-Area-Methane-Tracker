@@ -7,7 +7,8 @@ disposal program. Checked live on 2026-12-19:
 - GeoTracker itself (``geotracker.waterboards.ca.gov``) and the board's groundwater system
   GAMA (``gamagroundwater.waterboards.ca.gov``) answer a script with a browser check (HTTP 403,
   "Just a moment..."). This step does not work around that check and never requests those hosts.
-  So the per-county files of monitoring results that those sites offer are not read.
+  So the per-county files of monitoring results that GeoTracker offers are not read: the page
+  that names them cannot be read.
 - The board publishes three files on the state's open data portal, ``data.ca.gov``, which
   documents its API for scripts at ``/docs/developer-documentation`` (base address
   ``https://publish.data.ca.gov/api/3/action/``, no login, no key):
@@ -41,8 +42,6 @@ from methanewatch.provenance import PullManifest, pull_time
 
 SOURCE = "geotracker"  # the key of this source in config/data_terms.yaml
 API = "https://publish.data.ca.gov/api/3/action/"
-# The portal asks scripts to name themselves; nothing about the project or its owner is sent.
-USER_AGENT = "landfill-records-reader (python-httpx)"
 
 # The three files, by the portal's own resource id and name (read 2026-12-19). A file that no
 # longer carries its name here stops the pull: the id would then point at something else.
@@ -245,7 +244,8 @@ def pull(crosswalk: pd.DataFrame, raw_root: Path, client: httpx.Client | None = 
     ids = sorted(matched(crosswalk)["global_id"])
     manifest = PullManifest.start(SOURCE, API, {"case_type": CASE_TYPE, "global_ids": ids})
     own = client is None
-    client = client or httpx.Client(headers={"User-Agent": USER_AGENT}, follow_redirects=True)
+    # httpx's own client name is sent; nothing about the project or its owner
+    client = client or httpx.Client(follow_redirects=True)
     try:
         files = {key: resource(client, key) for key in RESOURCES}
         parts = {
