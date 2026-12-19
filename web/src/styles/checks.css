@@ -33,3 +33,7 @@
   .only-wide { display: block; }
   .only-narrow { display: none; }
 }
+/* The typewriter face runs wide: a smaller size and a date column that keeps its date on one line. */
+.checks-table { font-size: 0.82rem; }
+.checks-table th, .checks-table td { padding: 0.5rem 0.6rem; }
+.checks-table tbody td:nth-child(2) { min-width: 7.5rem; }

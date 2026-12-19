@@ -146,9 +146,14 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 2rem 0; }
 }
 .site-nav a:hover { color: var(--blue); }
 .site-nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--blue); }
+/* The bar is two lines tall up to about 66rem and one line above it; a jump to a heading leaves
+   room for it. */
 @media (min-width: 48rem) {
   .site-header { position: sticky; top: 0; }
-  html { scroll-padding-top: 6rem; }
+  html { scroll-padding-top: 8.5rem; }
+}
+@media (min-width: 67rem) {
+  html { scroll-padding-top: 5.5rem; }
 }
 
 /* The framing line under the top bar: what the site is, and how far the data reaches. */
