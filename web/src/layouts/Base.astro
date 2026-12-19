@@ -1,6 +1,6 @@
 ---
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/700.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/700.css';
 import '../styles/global.css';
 import Banner from '../components/Banner.astro';
 import DataThrough from '../components/DataThrough.astro';
@@ -82,13 +82,13 @@ const outlines = placeholders === 0 ? '' : placeholders === snapshot.sites.lengt
     {!isHome && (
       <>
         {publication?.provisional && (
-          <Banner>Provisional: {outlines}some instrument detection curves are not yet confirmed. Figures may change in a later update.</Banner>
+          <Banner>Provisional: {outlines}some detection limits are not yet confirmed. Figures may change.</Banner>
         )}
         {carbonMapperHeld && (
-          <Banner>Carbon Mapper data is held back until its publication terms are confirmed. Pass and plume counts on this site cover NASA EMIT and Sentinel-2.</Banner>
+          <Banner>Carbon Mapper data is held back until its terms are confirmed. Counts here cover NASA EMIT and Sentinel-2.</Banner>
         )}
         {carbonMapperDisplayOnly && (
-          <Banner>Figures that use Carbon Mapper data are shown here with its permission, but are not available to download, and Carbon Mapper plumes appear on the map without their rates.</Banner>
+          <Banner>Carbon Mapper figures are shown with its permission. They cannot be downloaded, and its plumes appear without rates.</Banner>
         )}
       </>
     )}
@@ -99,7 +99,14 @@ const outlines = placeholders === 0 ? '' : placeholders === snapshot.sites.lengt
 
     <footer class="site-footer">
       <div class="wrap">
-        <p>Data: {credits.length ? credits.join('; ') : 'credits appear with the first published data update'}.</p>
+        {credits.length ? (
+          <details class="credits">
+            <summary>Data credits ({credits.length} sources)</summary>
+            <p>{credits.join('; ')}.</p>
+          </details>
+        ) : (
+          <p>Data credits appear with the first published data update.</p>
+        )}
         {publication ? (
           <p>
             Publication <span class="mono">{publication.publish_id}</span>
