@@ -13,9 +13,10 @@ const GATES: Record<string, string> = {
   power: 'Power: the smallest drop the test can catch 80% of the time',
   sensitivity: 'Sensitivity: how far the estimates move when an assumed input changes',
   reproduce: 'Repeat: fitting the same passes again gives every stored figure back exactly',
+  'detection-limits': "Detection limits: the assumed limits beside Carbon Mapper's own figures for its scenes",
 };
 // Checks with no pass mark. The database stores their result as dry-run.
-const REPORT_ONLY = new Set(['sensitivity']);
+const REPORT_ONLY = new Set(['sensitivity', 'detection-limits']);
 // The Sentinel-2 cloud model's two checks have their own page (/methods/cloud-model/).
 const results = [...snapshot.validation_results].filter((r) => !r.gate.startsWith('s2_cloud')).sort((a, b) => `${a.gate}${a.created_at}`.localeCompare(`${b.gate}${b.created_at}`));
 function metricText(m: unknown): string {
