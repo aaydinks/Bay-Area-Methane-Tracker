@@ -1,0 +1,344 @@
+[
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10002276721-LCRS-1"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10002276721-MW-10"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10002276721-MW-11"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10002276721-MW-13"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10002276721-MW-2"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10002276721-MW-3"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10002276721-MW-4A"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10002276721-MW-5"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10002276721-MW-6"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10002276721-MW-7"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10002276721-MW-8"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10002276721-MW-9A"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10002276721-R-2"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10006062799-LEACHATE/C"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10006062799-LHT-1/LFG"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10006062799-SUMP A 4"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10006062799-SUMP A-IV"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-EPLEW-AE1"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-EPLEW-AW1"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-EPLEW-B1"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-EPLEW-D1"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-EPS-2"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-G-13"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-G-14"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-G-16"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-G-17"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-G-18"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-G-19"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-G-31"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-MW-122"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-MW-124"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-MW-125"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-MW-133"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-MW-134"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-MW-136"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-PC-10A"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-PC-10B"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-PC-11C"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-PC-11E"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-PC-12B"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-PC-13A"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-PC-22A"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-PC-23A"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-PC-9B"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-SPCD"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-SPCU"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-SPGR-5"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-SSW1"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-SSW2"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-SSW3"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-SWCD"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10008706352-SWCU"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10009561125-CS"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10009561125-CS-DUP"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10009561125-EW-2"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10009561125-EW-3"
+ },
+ {
+  "gm_data_source": "GeoTracker",
+  "gm_dataset_name": "WB_CLEANUP",
+  "gm_well_category": "MONITORING",
+  "gm_well_id": "L10009561125-EW-3-DUP"
+ }
+]

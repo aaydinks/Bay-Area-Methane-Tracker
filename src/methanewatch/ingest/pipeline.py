@@ -28,6 +28,10 @@ new pull and then calls it. ``mw rebuild`` calls only the ``write_*`` steps (ADR
 - EPA landfill gas program (LMOP): EPA's California workbook -> how each matched landfill is
   run, in ``interim/site_metrics/epa-lmop.parquet``, and the EPA landfills in the project's
   counties that no site is matched to in ``interim/lmop_unmatched.csv`` (ADR 0025).
+- Water-monitoring records: the State Water Board's open files of GeoTracker land disposal
+  records, wells and PFAS tests -> ``interim/geotracker/`` and counts for each landfill whose
+  match is confirmed, in ``interim/site_metrics/geotracker.parquet`` (ADR 0052). No test
+  result is read.
 - CalEnviroScreen: the state's geodatabase of census tracts -> the score of the tract each
   landfill sits in and of the tracts around it, in ``interim/site_metrics/calenviroscreen.parquet``
   (ADR 0026). Context only.
@@ -83,6 +87,7 @@ from methanewatch.ingest import (
     carbonmapper_co2,
     carbonmapper_history,
     emit,
+    geotracker,
     ghgrp,
     ghgrp_detail,
     lmop,
@@ -643,6 +648,90 @@ def write_lmop(project: ProjectConfig) -> dict:
         "epa_landfills_unmatched": len(unmatched),
         "matched_but_no_longer_listed": len(gone),
         "rows": len(rows),
+    }
+
+
+def ingest_geotracker(project: ProjectConfig) -> dict:
+    registry = project.resolve(project.paths.registry)
+    crosswalk = geotracker.read_crosswalk(registry / "geotracker_crosswalk.csv")
+    geotracker.pull(crosswalk, project.resolve(project.paths.raw))
+    return write_geotracker(project)
+
+
+def write_geotracker(project: ProjectConfig) -> dict:
+    """Each matched landfill's water-monitoring records, from the newest pull (ADR 0052).
+
+    Rerun this after ``data/registry/geotracker_crosswalk.csv`` changes. Confirming a match
+    needs no download; a newly matched record does, because wells and PFAS tests are pulled
+    only for the records in the match list.
+    """
+    pulls = geotracker.finished_pulls(project.resolve(project.paths.raw))
+    if not pulls:
+        raise FileNotFoundError("no water board files yet; run `mw ingest geotracker`")
+    newest = pulls[-1]
+    registry = project.resolve(project.paths.registry)
+    crosswalk = geotracker.read_crosswalk(registry / "geotracker_crosswalk.csv")
+    asked = set(geotracker.pull_details(newest)["global_ids"])
+    not_pulled = sorted(set(geotracker.matched(crosswalk)["global_id"]) - asked)
+    if not_pulled:
+        raise FileNotFoundError(
+            f"the newest pull holds no wells or tests for {not_pulled}; "
+            "run `mw ingest geotracker` without --offline"
+        )
+    sites = geotracker.sites_table(geotracker.read(newest, "sites"))
+    recs = geotracker.records(sites, crosswalk)
+    points = geotracker.sampling_points(geotracker.read(newest, "wells"), crosswalk)
+    tests = geotracker.pfas_tests(geotracker.read(newest, "pfas"), crosswalk)
+    rows = geotracker.measures(
+        recs, points, tests, period=geotracker.period(newest), pull_id=newest.name
+    )
+
+    interim = project.resolve(project.paths.interim)
+    out = interim / "geotracker"
+    out.mkdir(parents=True, exist_ok=True)
+    recs.to_parquet(out / "records.parquet")
+    points.to_parquet(out / "sampling_points.parquet")
+    tests.to_parquet(out / "pfas_tests.parquet")
+    # land disposal records in the project's counties that no landfill is matched to, and
+    # matched records the file no longer lists or lists differently: both for a hand check
+    in_counties = sites[sites["county"].isin([c.name for c in project.counties])]
+    unmatched = in_counties[~in_counties["global_id"].isin(crosswalk["global_id"])]
+    unmatched.sort_values(["county", "name"]).to_csv(out / "unmatched.csv", index=False)
+    gone = geotracker.not_listed(sites, crosswalk)
+    changed = sorted(recs.loc[~recs["as_matched"], "site_id"])
+    pd.DataFrame(
+        {
+            "site_id": [*gone, *changed],
+            "reason": ["no longer listed"] * len(gone) + ["name or street changed"] * len(changed),
+        }
+    ).to_csv(out / "records_to_check.csv", index=False)
+    (interim / "site_metrics").mkdir(parents=True, exist_ok=True)
+    rows.to_parquet(interim / "site_metrics" / f"{geotracker.SOURCE}.parquet")
+
+    shown = set(rows["site_id"])
+    files = geotracker.pull_details(newest)["files"]
+    return {
+        "pull": newest.name,
+        "period": geotracker.period(newest),
+        "sites_file_dated": (files["sites"]["last_modified"] or "")[:10],
+        "wells_file_dated": (files["wells"]["last_modified"] or "")[:10],
+        "pfas_file_dated": (files["pfas"]["last_modified"] or "")[:10],
+        "land_disposal_records_in_file": len(sites),
+        "land_disposal_records_in_counties": len(in_counties),
+        "landfills_with_a_candidate_record": len(geotracker.matched(crosswalk)),
+        "matches_confirmed_by_address": int(crosswalk["confirmed"].sum()),
+        "matches_awaiting_a_hand_check": int((~geotracker.matched(crosswalk)["confirmed"]).sum()),
+        "matched_but_no_longer_listed": len(gone),
+        "matched_but_changed": len(changed),
+        "landfills_with_figures": len(shown),
+        "landfills_with_sampling_points": int(
+            rows.loc[rows["metric_id"] == geotracker.POINTS, "site_id"].nunique()
+        ),
+        "landfills_with_pfas_tests": int(
+            rows.loc[rows["metric_id"] == geotracker.PFAS_YEAR, "site_id"].nunique()
+        ),
+        "records_in_counties_unmatched": len(unmatched),
+        "measure_rows": len(rows),
     }
 
 
