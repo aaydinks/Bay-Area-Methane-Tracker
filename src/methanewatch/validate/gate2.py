@@ -265,16 +265,7 @@ def clear_shares(passes: pd.DataFrame, store: Store, raw: Path, workers: int) ->
     roots += [d for d in (raw / siteclear.SOURCE).glob(f"{siteclear.SOURCE}-*") if d.is_dir()]
     windows = [d for d in (raw / "s2windows").glob("s2windows-*") if d.is_dir()]
     pull = store.pull_dir / "scl"
-    if store.offline:
-        cached = [
-            any(siteclear.cache_file(r, s, u).exists() for r in [pull, *roots])
-            or any(sc.cache_file(r, s, u).exists() for r in windows)
-            for s, u in zip(p["site_id"], p["product_uri"], strict=True)
-        ]
-        p = p[cached]
-        if p.empty:
-            return pd.Series(dtype=float)
-    df, new = siteclear.run(p, roots, windows, pull, workers=workers)
+    df, new = siteclear.run(p, roots, windows, pull, workers=workers, offline=store.offline)
     store.new += new
     return df.set_index(["site_id", "product_uri"])["valid_frac_site"]
 
