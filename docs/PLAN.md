@@ -650,9 +650,9 @@ Total ≈ 109 hours. If behind schedule, cut in this order: S2 quantification be
   `mw validate reproduce` (ADR 0045), which fits each named model run again from its stored
   passes and requires its figures back exactly. On 2026-12-18 the rebuilt pass table equalled
   the one in use, for the downloads up to 2026-12-17. Still open:
-  - the newest Carbon Mapper download lists scenes under a platform code the build does not
-    know (`tan-2`), so `make all` stops there until that code is decided; `make all
-    THROUGH=2026-12-17` runs to the end;
+  - the platform code `tan-2`, which stopped the build on 2026-12-17, is now read as Tanager
+    (ADR 0049), so `mw rebuild` runs with no cut-off; the two named fits predate its passes
+    and fail the repeat check until they are remade and named again;
   - the context tables from the other sources, and a publication's tables from the fits, are
     not rebuilt and compared;
   - the downloads and the named fits are not in the repository, so a clean checkout needs

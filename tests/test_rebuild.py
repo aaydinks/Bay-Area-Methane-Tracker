@@ -317,10 +317,11 @@ def test_rebuild_gives_the_tables_a_refresh_made_from_the_same_downloads(tmp_pat
 
 
 def test_a_later_pull_the_build_cannot_read_stops_it_and_through_leaves_that_pull_out(tmp_path):
-    # As on 2026-12-17: a pull arrived with a platform code the build does not know
+    # As on 2026-12-17, when "tan-2" first arrived: a pull with a platform code the build
+    # does not know
     project = saved_downloads(tmp_path)
     interim = tmp_path / "interim"
-    later = cm_files(platform="tan-2", scene="tan20261012t185439", when="2026-10-12T18:54:39Z")
+    later = cm_files(platform="tan-9", scene="tan20261012t185439", when="2026-10-12T18:54:39Z")
     save_pull(tmp_path / "raw", "carbonmapper", "carbonmapper-20261218T014302Z", later)
 
     m = rebuild.run(project)

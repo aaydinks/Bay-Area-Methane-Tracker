@@ -55,11 +55,12 @@ def test_a_tanager_scene_counts_under_either_platform_code(tmp_path):
                 _item("t1", "tan", "2025-05-01T19:00:00+00:00"),
                 _item("t2", "tan-1", "2026-07-14T20:24:00+00:00"),
                 _item("t3", "TAN-1", "2026-09-22T20:20:00+00:00"),
+                _item("t4", "tan-2", "2026-10-19T19:05:00+00:00"),  # the second platform
             ]
         )
     )
     fp = carbonmapper.footprints(carbonmapper.load_scenes(tmp_path)).set_index("scene_id")
-    assert fp["instrument"].to_dict() == {"t1": "tanager1", "t2": "tanager1", "t3": "tanager1"}
+    assert fp["instrument"].to_dict() == dict.fromkeys(["t1", "t2", "t3", "t4"], "tanager1")
 
 
 def test_an_unknown_platform_code_stops_the_build_instead_of_dropping_scenes(tmp_path):
@@ -67,12 +68,12 @@ def test_an_unknown_platform_code_stops_the_build_instead_of_dropping_scenes(tmp
         json.dumps(
             [
                 _item("t1", "tan", "2025-05-01T19:00:00+00:00"),
-                _item("x1", "tan-2", "2027-01-01T19:00:00+00:00"),
+                _item("x1", "tan-9", "2027-01-01T19:00:00+00:00"),
             ]
         )
     )
     scenes = carbonmapper.load_scenes(tmp_path)
-    with pytest.raises(ValueError, match=r"unknown Carbon Mapper platform codes.*tan-2"):
+    with pytest.raises(ValueError, match=r"unknown Carbon Mapper platform codes.*tan-9"):
         carbonmapper.footprints(scenes)
 
 
