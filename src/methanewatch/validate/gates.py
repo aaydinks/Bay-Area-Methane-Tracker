@@ -180,6 +180,28 @@ def reproduce(run_id: str | None = None, *, allow_unconfirmed: bool = False) -> 
     return check.report(project, out_root, runs, allow_unconfirmed=allow_unconfirmed).passed
 
 
+def detection_limits(
+    run_id: str | None = None, *, allow_unconfirmed: bool = False, refit: bool = True
+) -> bool:
+    """The assumed detection curves beside Carbon Mapper's per-scene figures (ADR 0047), with
+    a refit of one model run, else of the official and screening fits named in
+    ``config/project.yaml``; ``refit=False`` writes the comparison alone. No pass mark."""
+    from methanewatch.validate import detection_limits as check
+
+    project, out_root = _out_root()
+    runs: dict[str, str] = {}
+    if refit and run_id:
+        runs = {"named": run_id}
+    elif refit:
+        named = {
+            "official": project.publish.official_model_run,
+            "screening": project.publish.screening_model_run,
+        }
+        runs = {role: run for role, run in named.items() if run}
+    check.report(project, out_root, runs, allow_unconfirmed=allow_unconfirmed)
+    return True
+
+
 def placebo(**kwargs) -> str:
     """Gate 5 on the real pass schedules: "pass", "fail" or "not-judged" (ADR 0039).
 

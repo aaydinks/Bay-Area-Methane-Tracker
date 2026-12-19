@@ -317,7 +317,7 @@ One row per (site, instrument, observation day), not per scene. Same-day repeat 
 
 ### Phase 7: Package (`report/`, notebook)
 
-- `make all` rebuilds everything from raw caches. `notebooks/00_end_to_end.ipynb` calls the same functions and renders the key figures.
+- `make all` rebuilds the pass table from raw caches with the network forbidden (`mw rebuild`, ADR 0046) and then repeats the named fits (ADR 0045). `notebooks/00_end_to_end.ipynb` calls the same functions and renders the key figures.
 - The dashboard is described in §10.
 
 ---
@@ -373,7 +373,7 @@ Sampler: 4 chains × 1000 draws after 1000 tuning steps, `target_accept=0.95` (0
 | Daytime / clear-sky sampling bias | Report f as "observable-hours" fraction. Sensitivity run with a diurnal multiplier in simulation |
 | Persistence → autocorrelated overpasses | Same-day collapse (§4.2). Simulation with Markov on/off emitters to measure interval under-coverage |
 | Manual review: some real plumes never released | Sensitivity run with a release probability r_j ∈ {0.7, 0.85, 1.0} multiplying POD |
-| POD curve uncertainty | Rerun with q50 × {0.5, 1, 2}. Report rank stability |
+| POD curve uncertainty | Rerun with q50 × {0.5, 1, 2}. Report rank stability. Set the assumed curves beside Carbon Mapper's own per-scene figures and rerun under them (§8.7) |
 | Neighbor contamination | Only `inside`/`buffer` plumes. Count `ambiguous` per site on the dashboard |
 | Passes nobody searched counted as "saw nothing" | An instrument enters a real fit only once a plume table from one of its sources exists (ADR 0016); the run manifest and site pages name any instrument left out |
 
@@ -462,6 +462,10 @@ On the real pass schedules (ADR 0039, `mw validate placebo`): a fake date on the
 
 ### 8.6 Repeat check (`validate reproduce`, ADR 0045)
 
+`make all` first runs `mw rebuild` (ADR 0046), so the pass table the check reads is the one the
+saved downloads give: it is built from `data/raw` with the network forbidden, each download is
+checked against its manifest, and a source whose downloads are missing stops the run.
+
 For each named model run (the official and the screening fit, or `--run-id`):
 - compare the passes the run stored with today's pass table, for its own sites and instruments;
 - fit the stored passes again with the run's recorded sampler settings and covariates;
@@ -472,6 +476,28 @@ For each named model run (the official and the screening fit, or `--run-id`):
 **Pass:** the passes are unchanged and every figure is equal to the last digit. No tolerance.
 One report per run under `reports/validation/reproduce/`, overall figures only. Run it before a
 model run is named in `config/project.yaml` and before a release is tagged.
+
+### 8.7 Detection limits beside Carbon Mapper's own (`validate detection-limits`, ADR 0047)
+
+Carbon Mapper's newest scene records carry `cm:pod`: the emission rates (kg/h) detected 10%, 50%
+and 90% of the time in that scene. The check reads it from the cached pulls, with no network:
+- join it to the usable passes of the pass table (scene id for aircraft and Tanager, the second
+  of acquisition for EMIT; the lowest 50% rate when a pass has several scenes); a scene under a
+  platform code the pass list does not know is counted and left out;
+- per instrument, give the count, the median, the 5th to 95th percentile, the share of passes
+  above and below the assumed q50, and the median as a multiple of the assumed q50;
+- refit each named model run (or `--run-id`) with its recorded sampler settings and covariates,
+  as configured and with one curve per instrument taken from Carbon Mapper's figures in three
+  ways (`cm-median`, `cm-median-width`, `cm-average`), and compare as in §6.5.
+
+**No pass mark, and no change to config:** the curves in `config/instruments.yaml` stay as they
+are and stay unconfirmed until limits are chosen with a citation. One report per run under
+`reports/validation/detection-limits/`, per-instrument and overall figures only; a group's
+figures are given only with at least 10 passes from at least 5 scenes. `--no-refit` writes the
+comparison alone. First run (2026-12-18): Carbon Mapper's median 50% rate is 1.49 (aircraft),
+2.08 (EMIT) and 4.07 (Tanager) times the assumed q50; under its figures every median annual total
+rises, by at most a factor of 1.88 at a landfill with a detection, and no landfill moves to or
+from insufficient data.
 
 ---
 
@@ -619,9 +645,18 @@ Total ≈ 109 hours. If behind schedule, cut in this order: S2 quantification be
 ## 15. Definition of done (week 12)
 
 - [ ] `make all` reproduces every published number from cached raw data on a clean checkout.
-  Part done (ADR 0045): `make all` ends with `mw validate reproduce`, which fits each named model
-  run again from its stored passes and requires its figures back exactly. Still open: rebuilding
-  the pass table from the cached raw pulls with no network, for every source.
+  Two parts done. `make all` starts with `mw rebuild` (ADR 0046), which builds the pass table
+  from the saved downloads of every source with the network forbidden, and ends with
+  `mw validate reproduce` (ADR 0045), which fits each named model run again from its stored
+  passes and requires its figures back exactly. On 2026-12-18 the rebuilt pass table equalled
+  the one in use, for the downloads up to 2026-12-17. Still open:
+  - the newest Carbon Mapper download lists scenes under a platform code the build does not
+    know (`tan-2`), so `make all` stops there until that code is decided; `make all
+    THROUGH=2026-12-17` runs to the end;
+  - the context tables from the other sources, and a publication's tables from the fits, are
+    not rebuilt and compared;
+  - the downloads and the named fits are not in the repository, so a clean checkout needs
+    `data/raw` and the named fits (`data/processed/runs` and `site_estimates`) copied in.
 - [ ] Gates 1–5 reports committed under `reports/validation/` with passing status (or documented fallback for Gate 2)
   Gate 2: the fallback is documented (ADR 0048, `reports/validation/gate2/`). No local plume was
   reproduced; the method's published plume was. Its rates stay provisional.

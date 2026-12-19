@@ -1,5 +1,9 @@
 """Ingest steps that write raw pulls and the interim tables ``coverage build`` reads.
 
+The three sources of the pass table each have a ``write_*`` step that builds their interim
+tables from the finished pulls under ``data/raw`` and nothing else; ``ingest_*`` downloads a
+new pull and then calls it. ``mw rebuild`` calls only the ``write_*`` steps (ADR 0046).
+
 - EMIT: scene footprints -> ``interim/footprints/emit.parquet``; plume-complex
   outlines (no rates yet) -> ``interim/emit_plume_outlines.parquet``.
 - Sentinel-2: scene footprints -> ``interim/footprints/sentinel2.parquet``.
@@ -58,13 +62,13 @@ scene, so repeated or overlapping pulls are safe.
 from __future__ import annotations
 
 import json
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
 
-from methanewatch import schemas
+from methanewatch import provenance, schemas
 from methanewatch.attribution import attribute_plumes
 from methanewatch.config import ProjectConfig, load_impact
 from methanewatch.ingest import (
@@ -107,22 +111,69 @@ def _write_footprints(frames: list[gpd.GeoDataFrame], out: Path) -> int:
     return len(fp)
 
 
+def _checked(pulls: list[Path], verify: bool) -> int:
+    """Check each pull's files against its manifest when ``verify``; the number checked."""
+    return sum(provenance.verify_pull(p) for p in pulls) if verify else 0
+
+
+def emit_pulls(raw: Path, short_name: str, through: datetime | None = None) -> list[Path]:
+    """Finished EMIT pulls of one collection, oldest first."""
+    return provenance.finished_pulls(raw / "emit", f"emit-{short_name.lower()}-", through)
+
+
+def sentinel2_pulls(raw: Path, through: datetime | None = None) -> list[Path]:
+    """Finished Sentinel-2 scene searches, oldest first."""
+    return provenance.finished_pulls(raw / "sentinel2", "sentinel2-", through)
+
+
+def carbonmapper_pulls(raw: Path, through: datetime | None = None) -> list[Path]:
+    """Finished Carbon Mapper pulls, oldest first."""
+    return provenance.through(carbonmapper.finished_pulls(raw), through)
+
+
 def ingest_emit(project: ProjectConfig, bbox: BBox, start: date, end: date) -> dict[str, int]:
     raw = project.resolve(project.paths.raw)
-    interim = project.resolve(project.paths.interim)
     emit.pull(emit.ENH, bbox, start, end, raw)
     emit.pull(emit.PLM, bbox, start, end, raw)
+    counts = write_emit(project)
+    return {k: counts[k] for k in ("emit_scenes", "emit_plume_complexes")}
 
-    def records(prefix: str) -> list[dict]:
-        pulls = sorted((raw / "emit").glob(f"emit-{prefix.lower()}-*"))
-        return [r for p in pulls for r in emit.load_pull(p)]
+
+def write_emit(
+    project: ProjectConfig, *, through: datetime | None = None, verify: bool = False
+) -> dict:
+    """Interim EMIT footprints and plume-complex outlines from every finished pull on disk.
+
+    Reads ``data/raw/emit`` only. ``through`` keeps the pulls started at or before that time;
+    ``verify`` checks each pull's files against its manifest first.
+    """
+    raw = project.resolve(project.paths.raw)
+    interim = project.resolve(project.paths.interim)
+    pulls = {name: emit_pulls(raw, name, through) for name in (emit.ENH, emit.PLM)}
+    for name, found in pulls.items():
+        if not found:
+            raise FileNotFoundError(
+                f"no saved EMIT pull of {name} under data/raw/emit"
+                + (f" started by {through:%Y-%m-%d %H:%M:%S} UTC" if through else "")
+                + "; run `mw ingest emit`"
+            )
+    checked = _checked([p for found in pulls.values() for p in found], verify)
+
+    def records(name: str) -> list[dict]:
+        return [r for p in pulls[name] for r in emit.load_pull(p)]
 
     n_fp = _write_footprints(
         [emit.footprints(records(emit.ENH))], interim / "footprints" / "emit.parquet"
     )
     outlines = emit.plume_outlines(records(emit.PLM)).drop_duplicates("granule_ur")
     outlines.to_parquet(interim / "emit_plume_outlines.parquet")
-    return {"emit_scenes": n_fp, "emit_plume_complexes": len(outlines)}
+    return {
+        "pulls": sum(len(found) for found in pulls.values()),
+        "newest_pull": max(found[-1].name for found in pulls.values()),
+        "files_checked": checked,
+        "emit_scenes": n_fp,
+        "emit_plume_complexes": len(outlines),
+    }
 
 
 def ingest_carbonmapper(project: ProjectConfig, bbox: BBox, start: date, end: date) -> dict:
@@ -130,11 +181,22 @@ def ingest_carbonmapper(project: ProjectConfig, bbox: BBox, start: date, end: da
     return write_carbonmapper(project)
 
 
-def write_carbonmapper(project: ProjectConfig) -> dict:
-    """Interim footprint and plume tables merged from every finished Carbon Mapper pull."""
-    pulls = carbonmapper.finished_pulls(project.resolve(project.paths.raw))
+def write_carbonmapper(
+    project: ProjectConfig, *, through: datetime | None = None, verify: bool = False
+) -> dict:
+    """Interim footprint and plume tables merged from every finished Carbon Mapper pull.
+
+    Reads ``data/raw/carbonmapper`` only. ``through`` keeps the pulls started at or before
+    that time; ``verify`` checks each pull's files against its manifest first.
+    """
+    pulls = carbonmapper_pulls(project.resolve(project.paths.raw), through)
     if not pulls:
-        raise FileNotFoundError("no Carbon Mapper pull yet; run `mw ingest carbonmapper`")
+        raise FileNotFoundError(
+            "no saved Carbon Mapper pull under data/raw/carbonmapper"
+            + (f" started by {through:%Y-%m-%d %H:%M:%S} UTC" if through else "")
+            + "; run `mw ingest carbonmapper`"
+        )
+    checked = _checked(pulls, verify)
     interim = project.resolve(project.paths.interim)
     fp = carbonmapper.footprints(carbonmapper.merged_scenes(pulls))
     n_fp = _write_footprints([fp], interim / "footprints" / "carbonmapper.parquet")
@@ -145,6 +207,7 @@ def write_carbonmapper(project: ProjectConfig) -> dict:
     return {
         "pulls": len(pulls),
         "newest_pull": pulls[-1].name,
+        "files_checked": checked,
         "scenes": n_fp,
         "scenes_by_instrument": fp["instrument"].value_counts().to_dict(),
         "plumes": len(plumes),
@@ -302,7 +365,6 @@ def ingest_sentinel2(
     project: ProjectConfig, bbox: BBox, start: date, end: date, max_cloud: float = 100.0
 ) -> dict[str, int]:
     raw = project.resolve(project.paths.raw)
-    interim = project.resolve(project.paths.interim)
     items = s2.search_scenes(bbox, start, end, max_cloud=max_cloud)
     manifest = PullManifest.start(
         "sentinel2",
@@ -315,13 +377,39 @@ def ingest_sentinel2(
     path.write_text(json.dumps(items))
     manifest.finish(pull_dir, [path], n_records=len(items))
 
-    frames = [
-        s2.footprints(json.loads((p / "items.json").read_text()))
-        for p in sorted((raw / "sentinel2").iterdir())
-        if (p / "items.json").exists()
-    ]
+    counts = write_sentinel2(project)
+    return {
+        "sentinel2_scenes_this_pull": len(items),
+        "sentinel2_scenes_total": counts["sentinel2_scenes"],
+    }
+
+
+def write_sentinel2(
+    project: ProjectConfig, *, through: datetime | None = None, verify: bool = False
+) -> dict:
+    """Interim Sentinel-2 footprints from every finished scene search on disk.
+
+    Reads ``data/raw/sentinel2`` only. ``through`` keeps the pulls started at or before that
+    time; ``verify`` checks each pull's files against its manifest first.
+    """
+    raw = project.resolve(project.paths.raw)
+    interim = project.resolve(project.paths.interim)
+    pulls = [p for p in sentinel2_pulls(raw, through) if (p / "items.json").exists()]
+    if not pulls:
+        raise FileNotFoundError(
+            "no saved Sentinel-2 scene search under data/raw/sentinel2"
+            + (f" started by {through:%Y-%m-%d %H:%M:%S} UTC" if through else "")
+            + "; run `mw s2 search`"
+        )
+    checked = _checked(pulls, verify)
+    frames = [s2.footprints(json.loads((p / "items.json").read_text())) for p in pulls]
     n = _write_footprints(frames, interim / "footprints" / "sentinel2.parquet")
-    return {"sentinel2_scenes_this_pull": len(items), "sentinel2_scenes_total": n}
+    return {
+        "pulls": len(pulls),
+        "newest_pull": pulls[-1].name,
+        "files_checked": checked,
+        "sentinel2_scenes": n,
+    }
 
 
 def ingest_ghgrp(project: ProjectConfig, year: int) -> dict[str, int]:

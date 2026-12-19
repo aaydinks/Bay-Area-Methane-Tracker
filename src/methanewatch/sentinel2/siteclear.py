@@ -20,7 +20,13 @@ tile figure, and that is marked.
 
 Windows are cached under ``data/raw/s2scl/<pull>/``. The 13-band windows already under
 ``data/raw/s2windows/`` are reused when their SCL covers the scored area. A pass with no L2A
-match is not cached, so a later run asks Earth Search again.
+match has no window to cache, so a later run asks Earth Search again; the answer itself is
+kept, in the pull's ``no_l2a.json``, the first time a pass gets it.
+
+With ``offline`` nothing is asked of Earth Search (``mw rebuild``, ADR 0046). A pass then takes
+its saved window; a pass with no saved window at all that a pull recorded as having no L2A
+match keeps the tile figure, as it did when the table was first built; any other pass with no
+usable saved window stops the step, which names how many there are.
 
 A cached window is reused only while it is the window the pass asks for. The cache is filed by
 site and scene, so when a site's outline changes and its centroid moves, the windows cut around
@@ -41,6 +47,7 @@ import rasterio
 from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
 from methanewatch import schemas
+from methanewatch.offline import NetworkForbidden
 from methanewatch.sentinel2 import sitecloud as sc
 
 SOURCE = "s2scl"
@@ -51,6 +58,12 @@ SITE = schemas.VALID_FRAC_SITE
 NO_L2A = "no-l2a"
 PARTIAL = "partial"
 ERROR = "error"
+NOT_SAVED = "not-saved"  # offline only: no usable saved window and no recorded answer
+NO_L2A_FILE = "no_l2a.json"
+
+
+class WindowsNotSaved(FileNotFoundError):
+    """Sentinel-2 passes whose Sen2Cor window is not among the saved downloads."""
 
 
 @dataclass
@@ -147,6 +160,8 @@ def run(
     *,
     workers: int = 8,
     client=None,
+    offline: bool = False,
+    no_l2a: frozenset[tuple[str, str]] = frozenset(),
 ) -> tuple[pd.DataFrame, list[Path]]:
     """Sen2Cor's share for every pass of ``sitecloud.pass_table``.
 
@@ -155,6 +170,10 @@ def run(
     as they were cut around the pass's own centre (``centred``). New windows are written
     under ``pull_dir``. Earth Search is opened only if a pass needs it.
     Returns one row per pass and the new files.
+
+    With ``offline``, Earth Search is never opened and nothing is written. A pass with no
+    usable saved window is ``NO_L2A`` when ``no_l2a`` holds its (site, product) and no window
+    of it was ever saved, and ``NOT_SAVED`` otherwise.
     """
     lock = threading.Lock()
     opened = [client]
@@ -170,15 +189,18 @@ def run(
             return opened[0]
 
     def get(r) -> tuple[SclWindow | None, Path | None, str, str | None]:
+        saved = False  # a window of this pass is on disk, usable or not
         for root in [pull_dir, *sorted(cache_roots, reverse=True)]:
             p = cache_file(root, r.site_id, r.product_uri)
             if p.exists():
+                saved = True
                 w = SclWindow.load(p)
                 if centred(w.bounds, r.x, r.y):
                     return w, p, "cached", None
         for root in sorted(window_roots, reverse=True):
             p = sc.cache_file(root, r.site_id, r.product_uri)
             if p.exists():
+                saved = True
                 w = _from_window13(p)
                 if (
                     w is not None
@@ -186,8 +208,13 @@ def run(
                     and share(w.scl)["scl_nodata_share"] <= sc.MAX_NODATA_SHARE
                 ):
                     return w, p, "window", None
+        if offline:
+            recorded = not saved and (r.site_id, r.product_uri) in no_l2a
+            return None, None, NO_L2A if recorded else NOT_SAVED, None
         try:
             w = fetch(r.product_uri, r.x, r.y, catalogue())
+        except NetworkForbidden:  # a guard is on: stop, do not list it as a pass that failed
+            raise
         except Exception as exc:  # one pass failing must not stop the others; it is listed
             return None, None, ERROR, f"{type(exc).__name__}: {exc}"
         if w is None:
@@ -221,8 +248,8 @@ def site_shares(df: pd.DataFrame) -> pd.DataFrame:
     df = df.copy()
     full = df["scl_nodata_share"] <= sc.MAX_NODATA_SHARE
     df["site_source"] = np.select(
-        [df["fetch"] == ERROR, df["fetch"] == NO_L2A, ~full],
-        [ERROR, NO_L2A, PARTIAL],
+        [df["fetch"] == ERROR, df["fetch"] == NO_L2A, df["fetch"] == NOT_SAVED, ~full],
+        [ERROR, NO_L2A, NOT_SAVED, PARTIAL],
         default=SITE,
     )
     df["valid_frac_site"] = df["clear_scl"].where(df["site_source"] == SITE)
@@ -256,7 +283,17 @@ def passes_from_footprints(project) -> pd.DataFrame:
     return sc.pass_table(ov, fp, sites)
 
 
-def pull(project, *, workers: int = 8, client=None) -> dict:
+def recorded_no_l2a(pulls: list[Path]) -> frozenset[tuple[str, str]]:
+    """Every (site, product) that a finished pull recorded as having no L2A match."""
+    found = set()
+    for p in pulls:
+        path = p / NO_L2A_FILE
+        if path.exists() and (p / "manifest.json").exists():
+            found |= {(r["site_id"], r["product_uri"]) for r in json.loads(path.read_text())}
+    return frozenset(found)
+
+
+def pull(project, *, workers: int = 8, client=None, offline: bool = False) -> dict:
     """Sen2Cor's share for every Sentinel-2 site-day of the configured tiers, written to
     ``data/interim``.
 
@@ -264,6 +301,13 @@ def pull(project, *, workers: int = 8, client=None) -> dict:
     nothing new writes no pull. The table ``data/interim/s2_site_clear.parquet`` holds every
     pass, with ``valid_frac_site`` where Sen2Cor gives a share and the reason where it does
     not. Passes already cached take about a second in all, so every run covers every pass.
+
+    A pass Earth Search has no L2A match for is listed in the pull's ``no_l2a.json`` the first
+    time it gets that answer, so the answer is among the saved downloads.
+
+    With ``offline`` only saved windows and recorded answers are used, ``data/raw`` is not
+    written to, and the files read are checked against their manifests. If a pass has
+    neither, ``WindowsNotSaved`` is raised and the table is left as it was.
     """
     from methanewatch import provenance
 
@@ -274,17 +318,47 @@ def pull(project, *, workers: int = 8, client=None) -> dict:
         return {"passes": 0}
 
     root = raw / SOURCE
+    prior = [p for p in root.glob(f"{SOURCE}-*") if p.is_dir()]
+    window_roots = [p for p in (raw / "s2windows").glob("s2windows-*") if p.is_dir()]
+    known = recorded_no_l2a(prior)
+    if offline:
+        df, _ = run(passes, prior, window_roots, root / "none", offline=True, no_l2a=known)
+        lost = df[df["fetch"] == NOT_SAVED]
+        if len(lost):
+            examples = ", ".join(lost["overpass_id"].head(3))
+            raise WindowsNotSaved(
+                f"{len(lost)} of {len(df)} Sentinel-2 passes have no usable saved Sen2Cor "
+                f"window under data/raw/{SOURCE} or data/raw/s2windows and no recorded "
+                f"answer (for example {examples}); run `mw s2 site-clear` with network access"
+            )
+        answers = [
+            p / NO_L2A_FILE
+            for p in prior
+            if (p / NO_L2A_FILE).exists() and (p / "manifest.json").exists()
+        ]
+        checked = provenance.verify_files([*(Path(f) for f in df["file"].dropna()), *answers])
+        df.to_parquet(interim / TABLE)
+        counts = df["site_source"].value_counts().to_dict()
+        return {"passes": len(df), "files_checked": checked, **counts}
+
     params = {"window_m": sc.WINDOW_M, "score_px": sc.SCORE_PX, "n_passes": len(passes)}
     man = provenance.PullManifest.start(SOURCE, ENDPOINT, params | {"workers": workers})
     pull_dir = root / man.pull_id
-    prior = [p for p in root.glob(f"{SOURCE}-*") if p.is_dir()]
-    window_roots = [p for p in (raw / "s2windows").glob("s2windows-*") if p.is_dir()]
     df, new = run(passes, prior, window_roots, pull_dir, workers=workers, client=client)
-    if new:
-        man.finish(pull_dir, new, len(new))
+    none = df[df["fetch"] == NO_L2A]
+    if not set(zip(none["site_id"], none["product_uri"], strict=True)) <= known:
+        pull_dir.mkdir(parents=True, exist_ok=True)
+        record = pull_dir / NO_L2A_FILE
+        rows = none[["overpass_id", "site_id", "product_uri"]].to_dict("records")
+        record.write_text(json.dumps(rows, indent=1))
+        files = [*new, record]
+    else:
+        files = new
+    if files:
+        man.finish(pull_dir, files, len(new))
     df.to_parquet(interim / TABLE)
     counts = df["site_source"].value_counts().to_dict()
-    pull_id = man.pull_id if new else None
+    pull_id = man.pull_id if files else None
     return {"passes": len(df), "new_windows": len(new), "pull_id": pull_id, **counts}
 
 

@@ -167,6 +167,62 @@ def _sensitivity(manifest: dict) -> tuple[dict, str]:
     return metrics, note
 
 
+def _detection_limits(manifest: dict) -> tuple[dict, str]:
+    """Overall figures and a plain note for the assumed detection limits set beside Carbon
+    Mapper's own per-scene figures (ADR 0047). Per-instrument multiples and overall results
+    only, as in the report."""
+    comparison = manifest.get("comparison") or {}
+    res = manifest.get("sensitivity") or {}
+    metrics: dict = {
+        "carbon_mapper_median_over_assumed": {
+            _INSTRUMENT_LABEL.get(r["instrument"], r["instrument"]): round(r["ratio_of_medians"], 2)
+            for r in comparison.get("instruments") or []
+            if r.get("ratio_of_medians") is not None
+        }
+    }
+    note = (
+        "Report only, no pass mark, and nothing is changed by it. The detection limits the "
+        "model assumes are set beside the figure Carbon Mapper publishes for each of its own "
+        "scenes: the emission rate detected half the time. The first figures give Carbon "
+        "Mapper's median over the usable passes as a multiple of the assumed limit; above 1 "
+        "means Carbon Mapper rates its scenes as less sensitive than assumed."
+    )
+    if res:
+        usable = [x for x in res.get("scenarios") or [] if x.get("diag_ok")]
+        largest = res.get("largest_change")
+        metrics |= {
+            "refits": res.get("n_usable"),
+            "same_order": res.get("order_held"),
+            "largest_change_factor": None if largest is None else round(largest, 2),
+            "to_or_from_insufficient_data": res.get("status_changes"),
+        }
+        if usable:
+            metrics["lowest_rank_correlation"] = round(
+                min(x["rank_correlation"] for x in usable), 2
+            )
+        if res.get("largest_change_detected") is not None:
+            metrics["largest_change_factor_with_detection"] = round(
+                res["largest_change_detected"], 2
+            )
+        note += " The passes"
+        if manifest.get("model_run"):
+            note += f" of model run {manifest['model_run']}"
+        note += (
+            " are then refitted with curves taken from Carbon Mapper's figures in three ways. "
+            "It counts the refits in which the order of the landfills by annual total stays "
+            "the same, and gives the largest factor by which any landfill's middle estimate "
+            "moves and the most landfills that move between an estimate and insufficient data."
+        )
+        note += _covariates_note(manifest)
+        failed = (res.get("n_scenarios") or 0) - (res.get("n_usable") or 0)
+        if failed:
+            note += f" {failed} refit(s) failed the sampler checks and are not counted."
+    note += " The assumed limits stay in use and stay unconfirmed."
+    if manifest.get("provisional"):
+        note += " Provisional: detection curves not yet confirmed."
+    return metrics, note
+
+
 def _reproduce(manifest: dict) -> tuple[dict, str]:
     """Overall figures and a plain note for the repeat check of one model run (ADR 0045)."""
     res = manifest.get("reproduce") or {}
@@ -555,6 +611,8 @@ def _rows(reports_root: Path) -> list[dict]:
             metrics, note = _reproduce(manifest)
         elif gate == "gate2":
             metrics, note = _gate2(manifest)
+        elif gate == "detection-limits":
+            metrics, note = _detection_limits(manifest)
         else:
             note = text.splitlines()[0].lstrip("# ").strip()
         rows.append(
