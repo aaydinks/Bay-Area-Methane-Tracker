@@ -508,6 +508,26 @@ def ingest_aqi(
     typer.echo("\n".join(f"{k}: {v}" for k, v in counts.items()))
 
 
+@ingest_app.command("climate-trace")
+def ingest_climate_trace(
+    offline: Annotated[
+        bool, typer.Option(help="Rebuild from the newest pull on disk, no download")
+    ] = False,
+) -> None:
+    """Climate TRACE's modelled methane, NMVOC and fine particles for each landfill confirmed in
+    data/registry/climate_trace_crosswalk.csv, for the newest full year of the current release:
+    another group's model, shown as context only (-> data/interim/climate_trace/,
+    data/interim/site_metrics/climate-trace.parquet). Decision record 0053."""
+    from methanewatch.ingest import pipeline
+
+    project = config.load_project()
+    if offline:
+        counts = _run_or_exit(pipeline.write_climate_trace, project)
+    else:
+        counts = _run_or_exit(pipeline.ingest_climate_trace, project)
+    typer.echo("\n".join(f"{k}: {v}" for k, v in counts.items()))
+
+
 @ingest_app.command("webfire")
 def ingest_webfire(
     offline: Annotated[

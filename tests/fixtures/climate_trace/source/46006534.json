@@ -1,0 +1,197 @@
+{
+ "assetType": "Sanitary Landfill",
+ "centroid": {
+  "latitude": 38.29694,
+  "longitude": -122.74222,
+  "srid": 4326
+ },
+ "confidence": [
+  {
+   "activity": "low",
+   "asset_type": "high",
+   "capacity": "high",
+   "capacity_factor": "low",
+   "ch4_emissions": "high",
+   "ch4_emissions_factor": "low",
+   "co2_emissions": "medium",
+   "co2_emissions_factor": "medium",
+   "n2o_emissions": "medium",
+   "n2o_emissions_factor": "medium",
+   "other_gas_emissions": "very low",
+   "other_gas_emissions_factor": "very low",
+   "total_co2e_100yrgwp": "high",
+   "total_co2e_20yrgwp": "high",
+   "year": 2021
+  },
+  {
+   "activity": "high",
+   "asset_type": "high",
+   "capacity": "high",
+   "capacity_factor": "high",
+   "ch4_emissions": "high",
+   "ch4_emissions_factor": "high",
+   "co2_emissions": "medium",
+   "co2_emissions_factor": "medium",
+   "n2o_emissions": "medium",
+   "n2o_emissions_factor": "medium",
+   "other_gas_emissions": "very low",
+   "other_gas_emissions_factor": "very low",
+   "total_co2e_100yrgwp": "high",
+   "total_co2e_20yrgwp": "high",
+   "year": 2022
+  },
+  {
+   "activity": "low",
+   "asset_type": "high",
+   "capacity": "high",
+   "capacity_factor": "low",
+   "ch4_emissions": "high",
+   "ch4_emissions_factor": "low",
+   "co2_emissions": "medium",
+   "co2_emissions_factor": "medium",
+   "n2o_emissions": "medium",
+   "n2o_emissions_factor": "medium",
+   "other_gas_emissions": "very low",
+   "other_gas_emissions_factor": "very low",
+   "total_co2e_100yrgwp": "high",
+   "total_co2e_20yrgwp": "high",
+   "year": 2023
+  },
+  {
+   "activity": "low",
+   "asset_type": "high",
+   "capacity": "high",
+   "capacity_factor": "low",
+   "ch4_emissions": "high",
+   "ch4_emissions_factor": "low",
+   "co2_emissions": "medium",
+   "co2_emissions_factor": "medium",
+   "n2o_emissions": "medium",
+   "n2o_emissions_factor": "medium",
+   "other_gas_emissions": "very low",
+   "other_gas_emissions_factor": "very low",
+   "total_co2e_100yrgwp": "high",
+   "total_co2e_20yrgwp": "high",
+   "year": 2024
+  },
+  {
+   "activity": "low",
+   "asset_type": "high",
+   "capacity": "high",
+   "capacity_factor": "low",
+   "ch4_emissions": "high",
+   "ch4_emissions_factor": "low",
+   "co2_emissions": "medium",
+   "co2_emissions_factor": "medium",
+   "n2o_emissions": "medium",
+   "n2o_emissions_factor": "medium",
+   "other_gas_emissions": "very low",
+   "other_gas_emissions_factor": "very low",
+   "total_co2e_100yrgwp": "high",
+   "total_co2e_20yrgwp": "high",
+   "year": 2025
+  }
+ ],
+ "country": "USA",
+ "emissions": [
+  {
+   "activity": 107920319.67338759,
+   "activityUnits": "t of waste",
+   "capacity": 548812.4071428572,
+   "capacityFactor": 196.6433671483955,
+   "capacityUnits": "m2",
+   "emissionsFactor": 1.9817120691196227e-05,
+   "emissionsFactorUnits": "t of CH4 per t of waste",
+   "emissionsQuantity": 2138.6700000000005,
+   "gas": "ch4",
+   "year": 2021
+  },
+  {
+   "activity": 107920319.67338759,
+   "activityUnits": "t of waste",
+   "capacity": 548812.4071428572,
+   "capacityFactor": 196.6433671483955,
+   "capacityUnits": "m2",
+   "emissionsFactor": 2.135001088741374e-05,
+   "emissionsFactorUnits": "t of CH4 per t of waste",
+   "emissionsQuantity": 2304.0999999999963,
+   "gas": "ch4",
+   "year": 2022
+  },
+  {
+   "activity": 107920319.67338759,
+   "activityUnits": "t of waste",
+   "capacity": 548812.4071428572,
+   "capacityFactor": 196.6433671483955,
+   "capacityUnits": "m2",
+   "emissionsFactor": 3.982206514034045e-05,
+   "emissionsFactorUnits": "t of CH4 per t of waste",
+   "emissionsQuantity": 4297.610000000005,
+   "gas": "ch4",
+   "year": 2023
+  },
+  {
+   "activity": 107920319.67338759,
+   "activityUnits": "t of waste",
+   "capacity": 548812.4071428572,
+   "capacityFactor": 196.6433671483955,
+   "capacityUnits": "m2",
+   "emissionsFactor": 3.982206514034045e-05,
+   "emissionsFactorUnits": "t of CH4 per t of waste",
+   "emissionsQuantity": 4297.610000000005,
+   "gas": "ch4",
+   "year": 2024
+  },
+  {
+   "activity": 107920319.67338759,
+   "activityUnits": "t of waste",
+   "capacity": 548812.4071428572,
+   "capacityFactor": 196.6433671483955,
+   "capacityUnits": "m2",
+   "emissionsFactor": 3.982206514034045e-05,
+   "emissionsFactorUnits": "t of CH4 per t of waste",
+   "emissionsQuantity": 4297.610000000005,
+   "gas": "ch4",
+   "year": 2025
+  }
+ ],
+ "id": 46006534,
+ "name": "Sonoma County Central Disposal Site",
+ "owners": null,
+ "sector": "waste",
+ "sourceType": "point-source",
+ "subsector": "solid-waste-disposal",
+ "subsectorRanks": [
+  {
+   "rank": 1372,
+   "year": 2021
+  },
+  {
+   "rank": 1282,
+   "year": 2022
+  },
+  {
+   "rank": 624,
+   "year": 2023
+  },
+  {
+   "rank": 634,
+   "year": 2024
+  },
+  {
+   "rank": 641,
+   "year": 2025
+  }
+ ],
+ "totals": {
+  "activity": 539601598.3669379,
+  "activityUnits": "t of waste",
+  "capacity": 2744062.035714286,
+  "capacityFactor": 196.6433671483955,
+  "capacityUnits": "m2",
+  "emissionsFactor": 3.212666539992626e-05,
+  "emissionsFactorUnits": "t of CH4 per t of waste",
+  "emissionsQuantity": 17335.60000000001,
+  "gas": "ch4"
+ }
+}

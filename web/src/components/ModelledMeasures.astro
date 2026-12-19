@@ -1,0 +1,85 @@
+---
+// Another group's modelled figures for one landfill (ADR 0053), one list per source for its
+// newest year: measure and figure, in the source's units. The section says first whose figures
+// these are, that they are a model and not a measurement, and that they are not this project's
+// estimate. Nothing here is compared with the project's estimate or the operator's figures,
+// coloured or ranked. A measure without a figure reads "not listed", never zero. Labels and
+// caveats come from the published catalogue; the credit line comes from the source's terms.
+import TableWrap from './TableWrap.astro';
+import { MODELLED } from '../config';
+import { modelledMeasuresFor, snapshot, type MetricEntry, type SiteMetric } from '../lib/data';
+import { num } from '../lib/format';
+
+interface Props { siteId: string }
+const { siteId } = Astro.props;
+const groups = modelledMeasuresFor(siteId);
+
+/** A figure as the source publishes it, to three significant figures, so a small amount never
+ *  reads as 0; a name, a release or a label as written. */
+function figure(cell: SiteMetric, m: MetricEntry): string {
+  if (cell.value == null) return cell.value_text ?? '';
+  return `${num(cell.value, 3)} ${m.unit}`;
+}
+const credit = (source: string): string | null =>
+  snapshot.data_terms.find((d) => d.source === source)?.credit_line ?? null;
+const terms = (source: string): string | null =>
+  snapshot.data_terms.find((d) => d.source === source)?.terms_url ?? null;
+/** The licence each source's credit line names, linked as the licence asks. */
+const LICENCE: Record<string, string> = { 'climate-trace': 'https://creativecommons.org/licenses/by/4.0/' };
+const releaseOf = (g: (typeof groups)[number], period: string): string | null =>
+  g.cell(period, 'ct_release')?.value_text ?? null;
+---
+{groups.map((g) => (
+  <div data-testid="modelled-measures" data-source={g.source}>
+    <h3>{g.sourceName}</h3>
+    <p data-testid="modelled-note">{MODELLED[g.source]}</p>
+    {g.periods.length ? (
+      <>
+        <TableWrap label={`${g.sourceName}, ${g.periods[0]}`}>
+          <table class="year-list">
+            <caption>
+              {`Climate TRACE's figures for ${g.periods[0]}${releaseOf(g, g.periods[0]) ? `, from its data release ${releaseOf(g, g.periods[0])}` : ''}, in its units. "Not listed" means Climate TRACE gives no figure. It does not mean zero.`}
+            </caption>
+            <thead>
+              <tr><th scope="col">Measure</th><th scope="col">As Climate TRACE publishes it</th></tr>
+            </thead>
+            <tbody>
+              {g.entries.map((m) => {
+                const cell = g.cell(g.periods[0], m.metric_id);
+                return (
+                  <tr>
+                    <th scope="row">{m.label}</th>
+                    {cell ? <td>{figure(cell, m)}</td> : <td class="muted">not listed</td>}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </TableWrap>
+        <ul class="muted">
+          {g.entries.filter((m) => m.caveat).map((m) => <li>{m.label}: {m.caveat}</li>)}
+        </ul>
+        {g.unchecked && (
+          <p class="muted" data-testid="outline-provisional">This landfill's outline is provisional, so the match to Climate TRACE's record may change once the outline is drawn.</p>
+        )}
+        {credit(g.source) && (
+          <p class="muted" data-testid="modelled-credit">
+            Source: {credit(g.source)}
+            {LICENCE[g.source] && <> Licence: <a href={LICENCE[g.source]}>Creative Commons Attribution 4.0</a>.</>}
+            {terms(g.source) && <> <a href={terms(g.source)}>Climate TRACE's terms of use</a>.</>}
+          </p>
+        )}
+        {g.url && <p class="muted"><a href={g.url}>The landfill's page at Climate TRACE</a></p>}
+      </>
+    ) : (
+      <p class="muted" data-testid="modelled-none">No Climate TRACE record has been matched to this landfill yet. A match is shown only once its point lies inside the landfill's outline and the names agree, or a person has checked it against the record.</p>
+    )}
+  </div>
+))}
+
+<style>
+  table.year-list { width: 100%; table-layout: fixed; }
+  table.year-list th[scope="col"] { min-width: 0; max-width: none; }
+  table.year-list th[scope="row"], table.year-list td { white-space: normal; overflow-wrap: anywhere; }
+  table.year-list thead th:first-child { width: 55%; }
+</style>

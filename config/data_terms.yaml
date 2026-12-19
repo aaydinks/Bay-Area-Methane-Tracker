@@ -142,6 +142,28 @@ sources:
     checked_on: 2026-12-04
     terms_url: "https://www.satpm.org/v6-gl-03"
     credit_line: "Atmospheric Composition Analysis Group, Washington University in St. Louis, SatPM V6.GL.03 (Shen et al. 2024), CC BY 4.0"
+  climate-trace:
+    display_name: "Climate TRACE, modelled landfill emissions"
+    instruments: []
+    # Licence, read 2026-12-19. Climate TRACE's terms page (https://climatetrace.org/terms) says
+    # its emissions data is "made available via Climate TRACE under the Creative Commons
+    # Attribution 4.0 International License", which lets anyone share and adapt it with credit
+    # and a note of any changes. Its exceptions cover country-level totals taken from other
+    # inventories (for solid waste, EDGAR), not the landfill-level figures read here. The release
+    # guide (About the data, v5.13.0) gives the citation: "Climate TRACE (2026), Climate TRACE
+    # Emissions Inventory v5.13.0, https://climatetrace.org [Date Accessed]".
+    raw_publishable: true
+    derived_publishable: true
+    # Not confirmed, so the rows stay in review copies only (ADR 0053). The reason is not the
+    # licence. Climate TRACE's solid-waste method (v5.12.0) scales a landfill's estimate to fit
+    # plumes seen by Carbon Mapper's instruments and others where there are plumes in at least
+    # five months, and neither its API nor its download files say which landfills were scaled.
+    # Carbon Mapper's figures are display-only for this project (ADR 0017). Confirm once Climate
+    # TRACE says which landfills used plume data (or that the terms allow showing them).
+    confirmed: false
+    checked_on: 2026-12-19
+    terms_url: "https://climatetrace.org/terms"
+    credit_line: "Climate TRACE Emissions Inventory (climatetrace.org), CC BY 4.0. This project shows one year per landfill and rounds the figures."
   epa-aqi:
     display_name: "US EPA AirData, yearly Air Quality Index by county"
     instruments: []

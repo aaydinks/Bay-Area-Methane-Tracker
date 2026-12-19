@@ -250,6 +250,30 @@ county_aqi = pa.DataFrameSchema(
     unique=["county", "year"],
 )
 
+# Climate TRACE's California landfills for one release and year (ADR 0053): one row per source,
+# figures in tonnes a year as Climate TRACE publishes them. The confidence label is Climate
+# TRACE's own for the methane figure, filled in only for sources near a landfill.
+_tonnes = pa.Column(float, pa.Check.ge(0))
+climate_trace_sources = pa.DataFrameSchema(
+    {
+        "source_id": pa.Column(str, pa.Check.str_matches(r"^\d+$"), unique=True),
+        "name": pa.Column(str, pa.Check.str_length(min_value=1)),
+        "asset_type": pa.Column(str, nullable=True),
+        "lon": pa.Column(float, pa.Check.in_range(-180, 180)),
+        "lat": pa.Column(float, pa.Check.in_range(-90, 90)),
+        "ct_ch4": _tonnes,
+        "ct_nmvoc": _tonnes,
+        "ct_pm25": _tonnes,
+        "ct_ch4_confidence": pa.Column(
+            str, pa.Check.isin(["very low", "low", "medium", "high", "very high"]), nullable=True
+        ),
+        "year": pa.Column(int, pa.Check.in_range(2015, 2100)),
+        "release": pa.Column(str, pa.Check.str_matches(r"^v\d+\.\d+\.\d+$")),
+    },
+    strict=True,
+    coerce=True,
+)
+
 # EPA WebFIRE landfill reports (ADR 0028), as the operator filed them. ``filings`` has one row
 # per reporting period in a filed report; a filing with no copy of EPA's template has no period.
 WEBFIRE_LIMIT_KINDS = ["surface", "wellhead-temperature", "wellhead-pressure", "other"]
