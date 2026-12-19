@@ -2,43 +2,47 @@
 .map-layout { display: grid; gap: 0.75rem; grid-template-columns: 1fr; }
 
 /* The timeline under the map: play, step size, slider, and what is shown. */
-.timeline { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); padding: 0.75rem 1rem; display: grid; gap: 0.6rem; }
+.timeline { border: 1px solid var(--border); background: var(--bg); padding: 0.75rem 1rem; display: grid; gap: 0.6rem; }
 .timeline-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+/* Play is the one control that moves the map on its own, and only after it is pressed. */
 .timeline .play {
-  display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.5rem 1.1rem; border-radius: 999px; cursor: pointer;
-  border: 1.5px solid var(--red); background: var(--red); color: var(--white); font: inherit;
+  display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.75rem; padding: 0.5rem 1.1rem; border-radius: var(--radius-button); cursor: pointer;
+  border: 1.5px solid var(--blue); background: var(--blue); color: var(--white); font: inherit; text-transform: uppercase; letter-spacing: 0.03em; font-size: 0.88rem;
 }
-.timeline .play:hover { background: var(--red-dark); border-color: var(--red-dark); }
-.timeline .play[aria-pressed="true"] { background: var(--white); color: var(--red-dark); }
+.timeline .play:hover { background: var(--blue-deep); border-color: var(--blue-deep); }
+.timeline .play[aria-pressed="true"] { background: var(--white); color: var(--blue-deep); }
 .timeline .play:disabled { opacity: 0.5; cursor: not-allowed; }
 .timeline .play svg { width: 1rem; height: 1rem; }
 .step-choice { display: inline-flex; flex-wrap: wrap; gap: 0.25rem; border: 0; margin: 0; padding: 0; }
 .step-choice label {
-  display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.75rem; border-radius: 999px;
-  border: 1px solid var(--border); background: var(--bg); cursor: pointer; font-size: 0.95rem;
+  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.5rem; padding: 0.3rem 0.75rem;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; font-size: 0.88rem;
 }
-.step-choice label.is-on { background: var(--green); border-color: var(--green-line); }
+.step-choice label:hover { border-color: var(--blue); color: var(--blue); }
+.step-choice label.is-on { background: var(--pale-blue); border-color: var(--blue); color: var(--ink); }
+.step-choice label:focus-within { outline: 3px solid var(--focus); outline-offset: 2px; }
 .step-choice input { margin: 0; }
 /* The region choice above the map: the same pills, with its name in front. */
 .region-choice { align-items: center; }
-.region-choice legend { float: left; padding: 0; margin-right: 0.5rem; font-size: 0.95rem; color: var(--muted); }
+.region-choice legend { float: left; padding: 0; margin-right: 0.5rem; font-size: 0.88rem; color: var(--muted); }
 .timeline-slider { width: 100%; margin: 0; }
-.timeline-label { margin: 0; font-size: 1.15rem; }
+.timeline-label { margin: 0; font-size: 1.05rem; color: var(--heading); }
 .timeline-label strong { font-weight: 700; }
 .timeline-count { color: var(--muted); }
 .timeline-note { margin: 0; font-size: 0.9rem; color: var(--muted); }
 
 .map-more { margin-top: 0.25rem; }
-.map-more-heading { font-size: 1rem; margin: 1rem 0 0.25rem; }
+.map-more-heading { font-size: 0.95rem; margin: 1rem 0 0.25rem; }
 .map-controls { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); align-items: start; }
-.map-controls fieldset { border: 1px solid var(--border); border-radius: var(--radius); padding: 0.6rem 0.85rem 0.75rem; margin: 0; background: var(--surface); }
+.map-controls fieldset { border: 1px solid var(--border); padding: 0.6rem 0.85rem 0.75rem; margin: 0; background: var(--bg); }
+.map-controls legend { color: var(--heading); }
 .map-controls legend { padding: 0 0.3rem; }
-.map-controls label { display: flex; align-items: center; gap: 0.45rem; font-size: 0.95rem; padding: 0.15rem 0; }
+.map-controls label { display: flex; align-items: center; gap: 0.45rem; font-size: 0.88rem; padding: 0.15rem 0; min-height: 2rem; }
 .map-controls input[type="range"] { width: 100%; }
 .map-controls .range-labels { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); }
 
 .map-stage { position: relative; }
-.map-canvas { width: 100%; height: min(65vh, 600px); min-height: 340px; border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; background: var(--surface); }
+.map-canvas { width: 100%; height: min(65vh, 600px); min-height: 340px; border: 1px solid var(--border); overflow: hidden; background: var(--pale-blue); }
 .map-canvas:focus-visible { outline: 3px solid var(--focus); }
 
 .site-marker {
@@ -59,23 +63,26 @@
 .site-marker.grey { color: var(--result-grey); }
 .site-marker.is-selected { outline: 3px solid var(--focus); outline-offset: 2px; }
 
+/* The summary that opens over the map: one of the small pop-up boxes, so it is rounded. */
 .map-panel {
   position: absolute; right: 0.75rem; top: 0.75rem; width: min(20rem, calc(100% - 1.5rem));
-  background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 0.85rem 1rem;
+  background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-popup); padding: 0.85rem 1rem;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18); font-size: 0.95rem; z-index: 2;
 }
 .map-panel h3 { margin: 0 0.5rem 0.25rem 0; }
-.map-panel .close { position: absolute; right: 0.5rem; top: 0.5rem; border: 0; background: transparent; color: var(--text); font-size: 1.2rem; cursor: pointer; }
+.map-panel h3 { font-size: 0.95rem; }
+.map-panel .close { position: absolute; right: 0.25rem; top: 0.25rem; width: 2.5rem; height: 2.5rem; border: 0; border-radius: var(--radius-button); background: transparent; color: var(--heading); font: inherit; font-size: 1.3rem; cursor: pointer; }
+.map-panel .close:hover { color: var(--blue); }
 .map-panel dl { margin: 0.5rem 0; }
 
-.map-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0; padding: 0; list-style: none; font-size: 0.9rem; color: var(--muted); }
+.map-legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: 0; padding: 0; list-style: none; font-size: 0.85rem; color: var(--text); }
 .map-legend li { display: inline-flex; align-items: center; gap: 0.4rem; }
 .map-legend .swatch { width: 14px; height: 14px; border-radius: 3px; display: inline-block; border: 1px solid var(--border); }
 /* These match the layer colours in MethaneMap.tsx. */
 .map-legend .swatch.heat { background: linear-gradient(90deg, rgba(143, 197, 156, 0.45), #e5707f, #9b0d22); }
 .map-legend .swatch.plume { border-radius: 999px; background: #c8102e; }
 .map-legend .swatch.ambiguous { border-radius: 999px; border: 2px solid #c8102e; background: transparent; }
-.map-legend .swatch.new { border-radius: 999px; background: #c8102e; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--black); }
+.map-legend .swatch.new { border-radius: 999px; background: #c8102e; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px #111111; }
 .map-legend .swatch.pass { border-radius: 999px; background: rgba(17, 17, 17, 0.12); border-color: #111111; }
 .map-legend .swatch.outline { background: rgba(143, 197, 156, 0.35); border: 2px dashed var(--green-ink); }
 .map-legend .swatch.neighbour { border-radius: 2px; background: #111111; }
@@ -91,18 +98,25 @@
 .maplibregl-ctrl-attrib { font-size: 0.75rem; }
 
 .map-placeholder {
-  min-height: 24rem; display: grid; place-content: center; gap: 0.75rem; text-align: center;
-  border: 1px dashed var(--border); border-radius: var(--radius); background: var(--surface); padding: 1rem;
+  min-height: 24rem; display: grid; place-content: center; justify-items: center; gap: 0.75rem; text-align: center;
+  border: 1px dashed var(--border); background: var(--pale-blue); padding: 1rem;
 }
+.map-placeholder button {
+  display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0.5rem 1.2rem; border-radius: var(--radius-button);
+  border: 1.5px solid var(--blue); background: var(--blue); color: var(--white); font: inherit; font-size: 0.88rem;
+  text-transform: uppercase; letter-spacing: 0.03em; cursor: pointer;
+}
+.map-placeholder button:hover { background: var(--blue-deep); border-color: var(--blue-deep); }
 .map-placeholder p { margin: 0; color: var(--muted); }
 
 /* The fine-particle layer's key (ADR 0036): under the map, never over it, so it covers no
    control on a small screen and its text sits on white. */
-.air-legend { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); padding: 0.75rem 1rem; display: grid; gap: 0.35rem; }
+.air-legend { border: 1px solid var(--border); background: var(--bg); padding: 0.75rem 1rem; display: grid; gap: 0.35rem; }
 .air-legend p { margin: 0; }
-.air-legend-title { font-size: 1.05rem; margin: 0; }
+.air-legend-title { font-size: 0.95rem; margin: 0; }
 .air-legend-unit, .air-legend-note, .air-legend-credit { font-size: 0.9rem; color: var(--muted); }
 .air-legend-note:first-of-type { margin-top: 0.25rem; }
 .air-scale { position: relative; max-width: 22rem; padding-bottom: 1.3rem; margin: 0.15rem 0.6rem 0; }
 .air-scale-bar { display: block; height: 14px; border-radius: 3px; border: 1px solid var(--border); }
 .air-scale-ticks span { position: absolute; top: 16px; transform: translateX(-50%); font-size: 0.85rem; color: var(--text); }
+.map-more > summary { text-transform: uppercase; letter-spacing: 0.02em; }

@@ -1,6 +1,6 @@
 ---
-// The Bay from Sentinel-2 with the landfills studied in depth marked, and a satellite swath sweeping over
-// it. The picture is real; the swath is decorative and stops under reduced motion.
+// The Bay from Sentinel-2 with the landfills studied in depth marked. The picture is real and
+// nothing on it moves.
 import { Picture } from 'astro:assets';
 import bay from '../assets/imagery/bay.jpg';
 import imagery from '../assets/imagery/imagery.json';
@@ -30,7 +30,6 @@ const when = new Date(`${imagery.bay.date}T00:00:00Z`).toLocaleDateString('en-US
       fetchpriority="high"
       class="bay-image"
     />
-    <div class="bay-swath" aria-hidden="true"></div>
     <ul class="bay-marks" aria-hidden="true">
       {marks.map((m) => (
         <li class:list={['bay-mark', LABEL_AT[m.id]]} style={`left: ${(m.at.x * 100).toFixed(2)}%; top: ${(m.at.y * 100).toFixed(2)}%`}>

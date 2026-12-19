@@ -157,6 +157,25 @@ test('the home page has one main next step and no moving carousels', async ({ pa
   await expect(page.locator('.carousel')).toHaveCount(0);
 });
 
+test('the home page has one dark stretch, nothing that moves, and no font from another host', async ({ page }) => {
+  const hosts = new Set<string>();
+  page.on('request', (r) => { if (/\.(woff2?|ttf|otf)(\?|$)/.test(r.url())) hosts.add(new URL(r.url()).host); });
+  // The runs use reduced motion; this test asks for full motion, so anything animated would show.
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  await expect(page.locator('main .set-dark')).toHaveCount(1);
+  for (const set of ['.set-white', '.set-blue', '.set-green']) await expect(page.locator(`main ${set}`).first()).toBeVisible();
+  // Every count card links to the page behind its figure.
+  const cards = page.locator('.stats .stat');
+  expect(await cards.count()).toBeGreaterThan(0);
+  for (const href of await cards.evaluateAll((els) => els.map((e) => e.getAttribute('href')))) expect(href).toMatch(/^\//);
+  // No decorative step numbers, no animation running anywhere on the page.
+  await expect(page.locator('.step-number')).toHaveCount(0);
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain('IBM Plex Mono');
+  expect([...hosts].every((h) => h === '127.0.0.1:4321')).toBe(true);
+});
+
 test('the map steps through plumes month by month', async ({ page }) => {
   await page.goto('/map/');
   const load = page.getByRole('button', { name: 'Load the map now' });
