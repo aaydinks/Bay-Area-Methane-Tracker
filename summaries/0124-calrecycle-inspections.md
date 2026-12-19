@@ -1,6 +1,6 @@
 # PR #124: CalRecycle's inspection records and landfill details
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/124)
+**Status:** merged 2026-12-19 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/124)
 
 ## In one sentence
 
