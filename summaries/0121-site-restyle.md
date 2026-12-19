@@ -1,6 +1,6 @@
 # PR #121: A plainer look for the website
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/121)
+**Status:** merged 2026-12-19 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/121)
 
 ## In one sentence
 
