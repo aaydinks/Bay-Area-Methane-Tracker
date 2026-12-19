@@ -1058,7 +1058,7 @@ def write_swis_records(project: ProjectConfig) -> dict:
     items.to_parquet(out / "items.parquet")
     years = swis_records.covered_years(swis_records.pull_date(newest))
     counts = swis_records.measures(newest, inspections, items, years)
-    details = swis_records.detail_measures(newest, inspections)
+    details = swis_records.detail_measures(newest)
     interim = project.resolve(project.paths.interim)
     (interim / "site_metrics").mkdir(parents=True, exist_ok=True)
     counts.to_parquet(interim / "site_metrics" / f"{swis_records.SOURCE}.parquet")
@@ -1066,9 +1066,12 @@ def write_swis_records(project: ProjectConfig) -> dict:
         part = details[details["source"] == source].reset_index(drop=True)
         part.to_parquet(interim / "site_metrics" / f"{source}.parquet")
 
-    landfill = inspections[inspections["landfill"]]
-    published = landfill[landfill["status"] == swis_records.PUBLISHED]
-    in_years = published[published["date"].dt.year.isin(years)]
+    on_file = swis_records.read_on_file(newest)
+    in_years = inspections[
+        inspections["landfill"]
+        & (inspections["status"] == swis_records.PUBLISHED)
+        & inspections["date"].dt.year.isin(years)
+    ]
     gas = set(items.loc[items["gas_related"], "inspection_id"])
     return {
         "newest_pull": newest.name,
@@ -1080,14 +1083,13 @@ def write_swis_records(project: ProjectConfig) -> dict:
             sites.loc[(sites["listed"] == 1) & (sites["landfill_activities"] == 0), "site_id"]
         )
         or "none",
-        "inspections_listed": len(inspections),
-        "of_the_landfill_activity": len(landfill),
-        "of_which_published": len(published),
-        "landfills_with_an_inspection": int(published["site_id"].nunique()),
-        "first_inspection": str(published["date"].min().date()) if len(published) else "none",
-        "newest_inspection": str(published["date"].max().date()) if len(published) else "none",
+        "inspections_on_file": int(on_file["on_file"].sum()),
+        "landfills_with_an_inspection_on_file": int((on_file["on_file"] > 0).sum()),
+        "oldest_on_file": str(on_file["oldest"].min().date()) if len(on_file) else "none",
+        "newest_on_file": str(on_file["newest"].max().date()) if len(on_file) else "none",
         "years_counted_for_pages": ", ".join(map(str, years)),
         "inspections_in_those_years": len(in_years),
+        "landfills_with_one_in_those_years": int(in_years["site_id"].nunique()),
         "of_which_not_met_noted": int(in_years["not_met"].sum()),
         "of_which_concern_noted": int(in_years["concern"].sum()),
         "of_which_gas_item_noted": int(in_years["inspection_id"].isin(gas).sum()),

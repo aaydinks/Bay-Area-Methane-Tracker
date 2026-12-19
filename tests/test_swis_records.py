@@ -8,6 +8,7 @@ item text is kept in the repository: the inspection records' terms of reuse are 
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from urllib.parse import parse_qs
 
@@ -151,6 +152,7 @@ def write_pull(raw: Path) -> Path:
             "matches": [SITE_A],
             "activities": [ACTIVITY_A],
             "inspections": INSPECTIONS_A,
+            "on_file": {"total": 6, "oldest": INSPECTIONS_A[7], "newest": INSPECTIONS_A[6]},
             "items": ITEMS,
         },
         "site-b": {"swis_number": "02-AA-0002", "matches": [SITE_B], "activities": [ACTIVITY_B]},
@@ -273,7 +275,7 @@ def test_an_inspection_whose_items_were_not_read_stops_the_counts(tmp_path):
 
 def test_details_are_facts_as_of_the_day_read_with_their_units(tmp_path):
     pull_dir = write_pull(tmp_path)
-    rows = swis.detail_measures(pull_dir, swis.read_inspections(pull_dir))
+    rows = swis.detail_measures(pull_dir)
     assert set(rows["period"]) == {"2026-12-19"}
     got = rows.set_index("metric_id")
     assert got.loc[swis.D_THROUGHPUT, "value_text"] == "1,200 tons per day"
@@ -297,7 +299,7 @@ def test_a_figure_with_no_unit_listed_is_left_out(tmp_path):
     pull_dir = write_pull(tmp_path)
     page = pull_dir / swis.PAGES_DIR / "site-a-101.html"
     page.write_text(activity_page(**{"Volume Unit Type": "--"}))
-    rows = swis.detail_measures(pull_dir, swis.read_inspections(pull_dir))
+    rows = swis.detail_measures(pull_dir)
     assert swis.D_THROUGHPUT not in set(rows["metric_id"])
 
 
@@ -334,6 +336,22 @@ def test_the_published_text_for_these_sources_passes_the_wording_check():
 # --- the pull, against a made-up SWIS
 
 
+def _filtered(rows: list[dict], text: str) -> list[dict]:
+    """What SWIS's inspection table gives for the filters this step sends."""
+    assert f"Activity~eq~'{swis.LANDFILL}'" in text and "InspectionStatus~eq~'Published'" in text
+    keep = [
+        r for r in rows if r["Activity"] == swis.LANDFILL and r["InspectionStatus"] == "Published"
+    ]
+    for op, day in re.findall(r"InspectionDate~(gte|lt)~datetime'(\d{4}-\d{2}-\d{2})T", text):
+        bound = _ms(day)
+        keep = [r for r in keep if (_n(r["InspectionDate"]) >= _n(bound)) == (op == "gte")]
+    return keep
+
+
+def _n(stamp: str) -> int:
+    return int(stamp[6:-2])
+
+
 def _fake_swis(calls: list[tuple[str, dict]]):
     def handler(request: httpx.Request) -> httpx.Response:
         form = {k: v[0] for k, v in parse_qs(request.content.decode()).items()}
@@ -347,10 +365,10 @@ def _fake_swis(calls: list[tuple[str, dict]]):
         elif path == swis.INSPECTION_GRID:
             assert form["siteID"] == "11"
             page, size = int(form["page"]), int(form["pageSize"])
-            rows = INSPECTIONS_A[(page - 1) * size : page * size]
-            return httpx.Response(
-                200, json={"Data": rows, "Total": len(INSPECTIONS_A), "Errors": None}
-            )
+            listed = _filtered(INSPECTIONS_A, form["filter"])
+            listed.sort(key=lambda r: r["InspectionDate"], reverse=form["sort"].endswith("desc"))
+            rows = listed[(page - 1) * size : page * size]
+            return httpx.Response(200, json={"Data": rows, "Total": len(listed), "Errors": None})
         elif path in (swis.NOT_MET_GRID, swis.CONCERN_GRID):
             kind = swis.NOT_MET if path == swis.NOT_MET_GRID else swis.CONCERN
             rows = ITEMS.get(form["id"], {}).get(kind, [])
@@ -375,7 +393,15 @@ def test_the_pull_asks_for_items_only_in_the_years_counted(tmp_path, monkeypatch
     assert len(lookups) == 1 and "~or~" in lookups[0]["filter"]  # one lookup for all three
     asked = sorted(int(form["id"]) for path, form in calls if "Inspection" in path and "id" in form)
     assert asked == [1, 2, 3]  # not 6 (other activity), 7 (2026) or 8 (2019)
-    assert sum(path == swis.INSPECTION_GRID for path, _ in calls) == 3
+    # the years counted come in two pages of three; then one row each for the oldest and newest
+    listing = [form for path, form in calls if path == swis.INSPECTION_GRID]
+    assert len(listing) == 4
+    assert "datetime'2020-12-31T00-00-00'" in listing[0]["filter"]
+    assert "datetime'2026-01-02T00-00-00'" in listing[0]["filter"]
+    on_file = swis.read_on_file(pull_dir).set_index("site_id")
+    assert on_file.loc["site-a", "on_file"] == 6
+    assert str(on_file.loc["site-a", "oldest"].date()) == "2019-01-01"
+    assert str(on_file.loc["site-a", "newest"].date()) == "2026-08-08"
     sites_read = swis.read_sites(pull_dir).set_index("site_id")
     assert sites_read.loc["site-c", "listed"] == 0
     assert not any(

@@ -24,8 +24,13 @@ their tables from.
 
 Facts that shape the choice:
 
-- **SWIS is slow.** Every answer took about 20 seconds on the day, whatever its size (a page of
-  10 rows 21 s, of 500 rows 34 s). SWIS's own inspection table asks for 100 rows a page.
+- **SWIS is slow, and fails deep in a long list.** In the morning every answer took about 20
+  seconds, whatever its size (a page of 10 rows 21 s, of 500 rows 34 s); later the same calls
+  took under 5 seconds. SWIS's own inspection table asks for 100 rows a page. Asked for rows
+  far down a long list, it answers with a server error after about 30 seconds: Altamont lists
+  1,437 inspections, and every page after its first 100 rows failed, with or without sorting.
+  The inspection table takes a `filter` on activity, status and date, which keeps each list
+  short. The first full read stopped twice on that error before the filter was used.
 - **The internal id is not in the registry**, but one lookup per 20 SWIS numbers finds it.
   Spot checks: Newby Island 3388, Acme Fill 217, Sonoma Central 3621, Shoreline 3374, Potrero
   Hills 3591, the ids found on 2026-12-01.
@@ -80,18 +85,21 @@ Facts that shape the choice:
 
 1. **One hand-run pull, `mw ingest swis-records`.**
    - It reads every landfill in `data/interim/sites.parquet` that has a SWIS number: one site
-     lookup per 20 numbers, then per site its activities, its landfill activity's page, its
-     inspection list, and the items of each inspection of the landfill activity in the years
-     counted. One call at a time, a pause of a second between calls, a plain client name.
+     lookup per 20 numbers, then per site its activities, its landfill activity's page, the
+     landfill activity's published inspections in the years counted (filtered by SWIS, with a
+     day's margin at each end), two one-row calls for the number on file with the oldest and
+     newest, and the items of each inspection in the years counted. One call at a time, a pause
+     of a second between calls, a plain client name, and up to eight tries with a growing wait
+     when SWIS answers with an error.
    - Each landfill is saved under `data/raw/calrecycle-inspections/<pull>/sites/` as soon as it
      is read. A pull that stops is picked up where it stopped by the next run; only a pull with
      a manifest is ever read.
    - `--offline` rebuilds the tables from the newest finished pull.
-   - It writes `data/interim/swis_records/sites.parquet`, `inspections.parquet` (every activity)
-     and `items.parquet`. The inspector's name and the item's free text are never read into a
+   - It writes `data/interim/swis_records/sites.parquet`, `inspections.parquet` (the landfill
+     activity's published inspections in the years counted) and `items.parquet`. The inspector's name and the item's free text are never read into a
      table.
 2. **Only the landfill activity counts.** Inspections of another activity on the same site are
-   kept in the table and never counted. A site with no activity named "Solid Waste Landfill"
+   not read. A site with no activity named "Solid Waste Landfill"
    gets no rows; a site with two stops the build until someone chooses.
 3. **Yearly counts on the landfill's page** (`calrecycle-inspections`):
    - inspections of the landfill listed;

@@ -609,7 +609,8 @@ swis_sites = pa.DataFrameSchema(
     coerce=True,
 )
 
-# One row per inspection SWIS lists at a landfill's site, for every activity there. The
+# One row per inspection read at a landfill: its landfill activity's published inspections in
+# the years counted (ADR 0051). The
 # inspector's name is never kept, and ``strict`` refuses any column not listed here.
 # ``not_met`` and ``concern`` are SWIS's two yes-or-no columns: the inspector noted a state
 # standard as not met, or an area of concern.

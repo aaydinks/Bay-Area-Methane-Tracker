@@ -14,7 +14,10 @@ read their tables from. Each answer took about 20 seconds on that day, whatever 
   is expected to cease.
 - ``POST /SiteInspection/_GridRead`` with ``siteID``: one row per inspection, with its date,
   the activity inspected, the agency that inspected, and two yes-or-no columns: whether the
-  inspector noted a state standard as not met, and whether an area of concern was noted.
+  inspector noted a state standard as not met, and whether an area of concern was noted. It
+  takes a ``filter`` on activity, status and date. SWIS fails (a server error after about 30
+  seconds) when asked for rows far down a long list, so only the years counted are listed,
+  and the number on file with the oldest and newest are read with two one-row calls.
 - ``POST /SiteInspection/_SiteInspectionViolationsGridRead`` and
   ``.../_SiteInspectionAreasofConcernGridRead`` with ``id=<inspection id>``: the items an
   inspector noted at one inspection, each with the state standard it falls under
@@ -39,7 +42,7 @@ import html
 import json
 import re
 import time
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -211,6 +214,21 @@ def pull_date(pull_dir: Path) -> date:
     return pull_time(pull_dir.name).date()
 
 
+def _swis_datetime(day: date) -> str:
+    return f"datetime'{day:%Y-%m-%d}T00-00-00'"
+
+
+def inspection_filter(start: date | None = None, end: date | None = None) -> str:
+    """The filter SWIS's inspection table takes for the landfill activity's published
+    inspections, from a day before ``start`` to a day after ``end`` (exclusive) when given."""
+    parts = [f"Activity~eq~'{LANDFILL}'", f"InspectionStatus~eq~'{PUBLISHED}'"]
+    if start is not None:
+        parts.append(f"InspectionDate~gte~{_swis_datetime(start - timedelta(days=1))}")
+    if end is not None:
+        parts.append(f"InspectionDate~lt~{_swis_datetime(end + timedelta(days=1))}")
+    return "(" + "~and~".join(parts) + ")"
+
+
 def lookup_filter(numbers: list[str]) -> str:
     """The filter SWIS's site table takes for several SWIS numbers at once."""
     for number in numbers:
@@ -246,9 +264,38 @@ def _pull_site(
             page, encoding="utf-8"
         )
         time.sleep(pause_s)
+    # Only the landfill's published inspections in the years counted are listed: SWIS fails
+    # (a server error after about 30 seconds) when asked for rows far down a long list, and
+    # some sites list well over a thousand inspections. The filter has a day's margin at each
+    # end; the exact years are kept when the pull is read.
     got["inspections"] = _grid(
-        client, INSPECTION_GRID, pause_s, siteID=swis_id, sort="InspectionDate-desc"
+        client,
+        INSPECTION_GRID,
+        pause_s,
+        siteID=swis_id,
+        sort="InspectionDate-desc",
+        filter=inspection_filter(date(years[0], 1, 1), date(years[-1] + 1, 1, 1)),
     )
+    # What is on file in every year: how many, and the oldest and newest, each one short call
+    got["on_file"] = {}
+    for key, order in (("oldest", "asc"), ("newest", "desc")):
+        body = _request(
+            client,
+            "POST",
+            INSPECTION_GRID,
+            data={
+                "page": 1,
+                "pageSize": 1,
+                "siteID": swis_id,
+                "sort": f"InspectionDate-{order}",
+                "filter": inspection_filter(),
+            },
+        ).json()
+        time.sleep(pause_s)
+        if body.get("Errors"):
+            raise ValueError(f"SWIS answered {INSPECTION_GRID} with an error: {body['Errors']}")
+        got["on_file"]["total"] = body["Total"]
+        got["on_file"][key] = body["Data"][0] if body["Data"] else None
     first, last = date(years[0], 1, 1), date(years[-1], 12, 31)
     items: dict[str, dict] = {}
     for row in got["inspections"]:
@@ -275,7 +322,8 @@ def pull(
     log=None,
 ) -> Path:
     """Save what SWIS lists for each landfill: its site record and activities, its landfill
-    activity's page, its inspection list, and the items noted at the landfill's inspections in
+    activity's page, its published inspections in the years counted with the number on file, and
+    the items noted at those inspections in
     the years counted for pages.
 
     ``sites`` maps each registry ``site_id`` to its SWIS number. A number SWIS does not list
@@ -382,7 +430,8 @@ def read_sites(pull_dir: Path) -> pd.DataFrame:
 
 
 def read_inspections(pull_dir: Path) -> pd.DataFrame:
-    """One row per inspection SWIS lists for a landfill's site, for every activity there.
+    """One row per inspection read for a landfill: its landfill activity's published
+    inspections in the years counted, with a day's margin at each end.
 
     The date is the day in California. ``items_read`` is true when the pull asked SWIS for the
     inspection's items. The inspector's name is not read.
@@ -414,6 +463,28 @@ def read_inspections(pull_dir: Path) -> pd.DataFrame:
         out[column] = pd.to_datetime(out[column])
     out = out.sort_values(["site_id", "date", "inspection_id"]).reset_index(drop=True)
     return schemas.swis_inspections.validate(out)
+
+
+def read_on_file(pull_dir: Path) -> pd.DataFrame:
+    """One row per landfill with a landfill activity: how many published inspections of it
+    SWIS has on file in every year, and the dates of the oldest and newest."""
+    rows = []
+    for site_id, got in _site_files(pull_dir).items():
+        if "on_file" not in got:
+            continue
+        oldest, newest = got["on_file"].get("oldest"), got["on_file"].get("newest")
+        rows.append(
+            {
+                "site_id": site_id,
+                "on_file": int(got["on_file"]["total"]),
+                "oldest": swis_date(oldest["InspectionDate"]) if oldest else None,
+                "newest": swis_date(newest["InspectionDate"]) if newest else None,
+            }
+        )
+    out = pd.DataFrame(rows, columns=["site_id", "on_file", "oldest", "newest"])
+    for column in ("oldest", "newest"):
+        out[column] = pd.to_datetime(out[column])
+    return out
 
 
 def gas_related(regulation: str | None, title: str | None) -> bool:
@@ -510,7 +581,7 @@ def _amount(text: str | None, unit: str | None) -> str | None:
     return f"{text} {unit.lower()}"
 
 
-def detail_measures(pull_dir: Path, inspections: pd.DataFrame) -> pd.DataFrame:
+def detail_measures(pull_dir: Path) -> pd.DataFrame:
     """``site_metrics`` rows of each landfill's details, under the day SWIS was read.
 
     Statuses, dates and frequencies are written as SWIS lists them. Throughput and capacity are
@@ -543,8 +614,7 @@ def detail_measures(pull_dir: Path, inspections: pd.DataFrame) -> pd.DataFrame:
             }
         )
 
-    counted = inspections[inspections["landfill"] & (inspections["status"] == PUBLISHED)]
-    on_file = counted.groupby("site_id")["date"].agg(["size", "min", "max"])
+    on_file = read_on_file(pull_dir).set_index("site_id")
     for d in read_details(pull_dir).to_dict("records"):
         site_id = d["site_id"]
         url = BASE + ACTIVITY_PAGE.format(
@@ -566,12 +636,14 @@ def detail_measures(pull_dir: Path, inspections: pd.DataFrame) -> pd.DataFrame:
             add(site_id, D_REMAINING_DATE, url, text=_page_date(d.get(L_REMAINING_DATE)))
         add(site_id, D_TOTAL_ACRES, url, _number(d.get(L_TOTAL_ACRES)))
         add(site_id, D_DISPOSAL_ACRES, url, _number(d.get(L_DISPOSAL_ACRES)))
-        if site_id in on_file.index:
+        if site_id in on_file.index and on_file.loc[site_id, "on_file"] > 0:
             got = on_file.loc[site_id]
             listing = BASE + INSPECTION_LIST.format(site=int(swis.loc[site_id, "swis_site_id"]))
-            add(site_id, D_ON_FILE, listing, float(got["size"]))
-            add(site_id, D_FIRST, listing, text=str(got["min"].date()))
-            add(site_id, D_NEWEST, listing, text=str(got["max"].date()))
+            add(site_id, D_ON_FILE, listing, float(got["on_file"]))
+            if pd.notna(got["oldest"]):
+                add(site_id, D_FIRST, listing, text=str(got["oldest"].date()))
+            if pd.notna(got["newest"]):
+                add(site_id, D_NEWEST, listing, text=str(got["newest"].date()))
     out = pd.DataFrame(rows, columns=[*schemas.site_metrics.columns, "pull_id"])
     return schemas.site_metrics.validate(out)
 
