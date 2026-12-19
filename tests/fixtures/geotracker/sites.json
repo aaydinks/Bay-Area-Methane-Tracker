@@ -1,0 +1,86 @@
+[
+ {
+  "BUSINESS_NAME": "NEWBY ISLAND LANDFILL",
+  "CASE_TYPE": "Land Disposal Site",
+  "CITY": "MILPITAS",
+  "COUNTY": "Santa Clara",
+  "GLOBAL_ID": "L10002276721",
+  "LEAD_AGENCY": "SAN FRANCISCO BAY RWQCB (REGION 2)",
+  "STATUS": "Open - Operating",
+  "STATUS_DATE": "1965-01-01T00:00:00.000",
+  "STREET_NAME": "DIXON LANDING",
+  "STREET_NUMBER": "1601"
+ },
+ {
+  "BUSINESS_NAME": "ACME FILL LAND DISPOSAL - SW1",
+  "CASE_TYPE": "Land Disposal Site",
+  "CITY": "MARTINEZ",
+  "COUNTY": "Contra Costa",
+  "GLOBAL_ID": "L10008706352",
+  "LEAD_AGENCY": "SAN FRANCISCO BAY RWQCB (REGION 2)",
+  "STATUS": "Open - Operating",
+  "STATUS_DATE": "1976-04-21T00:00:00.000",
+  "STREET_NAME": "950 WATERBIRD WAY",
+  "STREET_NUMBER": "NA"
+ },
+ {
+  "BUSINESS_NAME": "SHORELINE REGIONAL PARK",
+  "CASE_TYPE": "Land Disposal Site",
+  "CITY": "MOUNTAIN VIEW",
+  "COUNTY": "Santa Clara",
+  "GLOBAL_ID": "L10009561125",
+  "LEAD_AGENCY": "SAN FRANCISCO BAY RWQCB (REGION 2)",
+  "STATUS": "Open",
+  "STATUS_DATE": "1965-01-01T00:00:00.000",
+  "STREET_NAME": "NORTH END OF N SHORELINE BLVD",
+  "STREET_NUMBER": "NA"
+ },
+ {
+  "BUSINESS_NAME": "Zanker Materials Processing Facility (Old Owens Corning Landfill)",
+  "CASE_TYPE": "Land Disposal Site",
+  "CITY": "SAN JOSE",
+  "COUNTY": "Santa Clara",
+  "GLOBAL_ID": "L10007272651",
+  "LEAD_AGENCY": "SAN FRANCISCO BAY RWQCB (REGION 2)",
+  "STATUS": "Open - Operating",
+  "STATUS_DATE": "2001-01-01T00:00:00.000",
+  "STREET_NAME": "LOS ESTEROS ROAD",
+  "STREET_NUMBER": "675"
+ },
+ {
+  "BUSINESS_NAME": "Recology Pacheco Pass Closed Landfill",
+  "CASE_TYPE": "Land Disposal Site",
+  "CITY": "GILROY",
+  "COUNTY": "Santa Clara",
+  "GLOBAL_ID": "L10006062799",
+  "LEAD_AGENCY": "CENTRAL COAST RWQCB (REGION 3)",
+  "STATUS": "Open - Closed/with Monitoring",
+  "STATUS_DATE": "2012-05-31T00:00:00.000",
+  "STREET_NAME": "3675 PACHECO PASS HWY",
+  "STREET_NUMBER": "NA"
+ },
+ {
+  "BUSINESS_NAME": "Albany Landfill",
+  "CASE_TYPE": "Land Disposal Site",
+  "CITY": "ALBANY",
+  "COUNTY": "Alameda",
+  "GLOBAL_ID": "L10009838494",
+  "LEAD_AGENCY": "SAN FRANCISCO BAY RWQCB (REGION 2)",
+  "STATUS": "Open - Inactive",
+  "STATUS_DATE": "2009-10-31T00:00:00.000",
+  "STREET_NAME": "BUCHANAN STREET EXTENSION",
+  "STREET_NUMBER": "NA"
+ },
+ {
+  "BUSINESS_NAME": "IT CORP VINE HILL",
+  "CASE_TYPE": "Land Disposal Site",
+  "CITY": "MARTINEZ",
+  "COUNTY": "Contra Costa",
+  "GLOBAL_ID": "L10003305286",
+  "LEAD_AGENCY": "SAN FRANCISCO BAY RWQCB (REGION 2)",
+  "STATUS": "Open - Verification Monitoring",
+  "STATUS_DATE": "2001-01-01T00:00:00.000",
+  "STREET_NAME": "896 WATERBIRD WAY",
+  "STREET_NUMBER": "NA"
+ }
+]

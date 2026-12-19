@@ -629,6 +629,40 @@ test("CARB's plume notices are counted by year, with the operator's answers as i
   await expect(page.locator(carb)).toContainText("CARB's dashboard lists no plume at this landfill. That does not mean there was none");
 });
 
+test("water-monitoring records are counts of what is on file, with \"none listed\" for a gap", async ({ page }) => {
+  // In the fixture, Newby Island has every figure; Sonoma Central lists wells but no PFAS test;
+  // Shoreline has no confirmed match, so its page has a note and no table.
+  const water = '#reported [data-source="geotracker"]';
+  const row = (name: string) => page.locator(`${water} tbody tr`).filter({ has: page.getByRole('rowheader', { name, exact: true }) });
+  await page.goto('/sites/newby-island/');
+  await page.locator('#reported summary').click();
+  await expect(page.locator(`${water} h3`)).toHaveText('Water-monitoring records filed with the State Water Board (GeoTracker)');
+  await expect(page.locator(water)).toContainText('No test result is shown, and nothing here is compared with any limit or standard');
+  await expect(page.locator(`${water} caption`)).toContainText('as read in Dec 2026');
+  await expect(page.locator(`${water} caption`)).toContainText('PFAS only');
+  await expect(page.locator(`${water} tbody tr`)).toHaveCount(6);
+  await expect(row('Case status')).toContainText('Open - Operating');
+  await expect(row('Wells and sampling points listed')).toHaveText(/1,234$/);
+  await expect(row('Newest year with a PFAS test on file')).toHaveText(/2019$/); // a year, so no comma
+  await expect(row('PFAS substances tested for that year')).toHaveText(/24$/);
+  await expect(page.locator(`${water} a`)).toHaveText(['land disposal records', 'wells and PFAS tests']);
+  await expect(page.locator(`${water} a`).first()).toHaveAttribute('href', /data\.ca\.gov\//);
+  const results = await new AxeBuilder({ page }).include('#reported').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id)).toEqual([]);
+
+  await page.goto('/sites/sonoma-central/');
+  await page.locator('#reported summary').click();
+  await expect(row('Wells and sampling points listed')).toHaveText(/91$/);
+  await expect(row('Newest year with a PFAS test on file')).toContainText('none listed');
+  await expect(row('PFAS samples on file for that year')).toContainText('none listed');
+  await expect(page.locator(`${water} a`)).toHaveText(['land disposal records', 'wells and PFAS tests']);
+
+  await page.goto('/sites/shoreline/');
+  await page.locator('#reported summary').click();
+  await expect(page.locator(`${water} table`)).toHaveCount(0);
+  await expect(page.locator(water)).toContainText('No figures from this source are on file for this landfill');
+});
+
 test('figures about the area around a landfill are shown as context, never as its doing', async ({ page }) => {
   // In the fixture, Newby Island has every figure; the state gives Sonoma Central's own tract no
   // score; Kiefer has a provisional outline; Shoreline has nothing on file.
@@ -684,8 +718,9 @@ test('the nearest air monitors are listed with their distance and year, as conte
   await expect(row('Nitrogen dioxide monitor: year of its figure')).toHaveText(/2022$/);
   await expect(row('Nitrogen dioxide (NO2) at that monitor, average over that year')).toHaveText(/9\.5 ppb$/);
   await expect(page.locator(`${aqs} [data-testid="outline-provisional"]`)).toHaveCount(0);
-  // a reading at a monitor is never placed among the landfill's own figures
-  await expect(page.locator('#reported, #observed').locator('text=monitor')).toHaveCount(0);
+  // a reading at a monitor is never placed among the landfill's own figures (the landfill's own
+  // water-monitoring records may say "monitoring")
+  await expect(page.locator('#reported, #observed').getByText(/\bmonitors?\b/i)).toHaveCount(0);
   const results = await new AxeBuilder({ page }).include('#context').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id)).toEqual([]);
 

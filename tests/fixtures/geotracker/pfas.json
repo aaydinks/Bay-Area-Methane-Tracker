@@ -1,0 +1,2382 @@
+[
+ {
+  "gm_chemical_name": "Perfluorotetradecanoic acid (PFTeDA)",
+  "gm_chemical_vvl": "PFTEDA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanoic acid (PFHxA)",
+  "gm_chemical_vvl": "PFHA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentane sulfonoic acid (PFPeS)",
+  "gm_chemical_vvl": "PFPES",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctanoic acid (PFOA)",
+  "gm_chemical_vvl": "PFOA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "Perfluorobutane sulfonic acid (PFBS)",
+  "gm_chemical_vvl": "PFBSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "6:2 Fluorotelomer sulfonic acid (1H,1H,2H,2H-Perfluorooctanesulfonic acid) (6:2 FTS)",
+  "gm_chemical_vvl": "6:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptane sulfonic acid (PFHpS)",
+  "gm_chemical_vvl": "PFHPSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "4:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorohexanesulfonic acid) (4:2 FTS)",
+  "gm_chemical_vvl": "4:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonamide (PFOSAm)",
+  "gm_chemical_vvl": "PFOSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "N-Ethyl perfluorooctane sulfonamidoacetic acid (NEtFOSAA)",
+  "gm_chemical_vvl": "NETFOSAA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanesulfonic acid (PFHxS)",
+  "gm_chemical_vvl": "PFHXSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "Perfluorobutyric acid (PFBA)",
+  "gm_chemical_vvl": "PFBTA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "8:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorodecanesulfonic acid) (8:2 FTS)",
+  "gm_chemical_vvl": "8:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptanoic acid (PFHpA)",
+  "gm_chemical_vvl": "PFHPA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "Perfluorododecanoic acid (PFDoDA)",
+  "gm_chemical_vvl": "PFDOA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentanoic acid (PFPeA)",
+  "gm_chemical_vvl": "PFPA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonate (PFOS)",
+  "gm_chemical_vvl": "PFOS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "Perfluoroundecanoic acid (PFUnDA)",
+  "gm_chemical_vvl": "PFUNDCA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "Perfluorotridecanoic acid (PFTrDA)",
+  "gm_chemical_vvl": "PFTRIDA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "N-Methyl perfluorooctane sulfonamidoacetic acid (NMeFOSAA)",
+  "gm_chemical_vvl": "NMEFOSAA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecane sulfonic acid (PFDS)",
+  "gm_chemical_vvl": "PFDSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "Perfluorononane sulfonic acid (PFNS)",
+  "gm_chemical_vvl": "PFNS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "Perfluorononanoic acid (PFNA)",
+  "gm_chemical_vvl": "PFNA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecanoic acid (PFDA)",
+  "gm_chemical_vvl": "PFNDCA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-LCRS-1",
+  "src_well_category": "Leachate Sampling Point"
+ },
+ {
+  "gm_chemical_name": "Perfluorononane sulfonic acid (PFNS)",
+  "gm_chemical_vvl": "PFNS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "8:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorodecanesulfonic acid) (8:2 FTS)",
+  "gm_chemical_vvl": "8:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanesulfonic acid (PFHxS)",
+  "gm_chemical_vvl": "PFHXSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanoic acid (PFHxA)",
+  "gm_chemical_vvl": "PFHA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "4:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorohexanesulfonic acid) (4:2 FTS)",
+  "gm_chemical_vvl": "4:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Methyl perfluorooctane sulfonamidoacetic acid (NMeFOSAA)",
+  "gm_chemical_vvl": "NMEFOSAA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "6:2 Fluorotelomer sulfonic acid (1H,1H,2H,2H-Perfluorooctanesulfonic acid) (6:2 FTS)",
+  "gm_chemical_vvl": "6:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorobutyric acid (PFBA)",
+  "gm_chemical_vvl": "PFBTA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorobutane sulfonic acid (PFBS)",
+  "gm_chemical_vvl": "PFBSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorotetradecanoic acid (PFTeDA)",
+  "gm_chemical_vvl": "PFTEDA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecane sulfonic acid (PFDS)",
+  "gm_chemical_vvl": "PFDSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorododecanoic acid (PFDoDA)",
+  "gm_chemical_vvl": "PFDOA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorononanoic acid (PFNA)",
+  "gm_chemical_vvl": "PFNA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorotridecanoic acid (PFTrDA)",
+  "gm_chemical_vvl": "PFTRIDA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentanoic acid (PFPeA)",
+  "gm_chemical_vvl": "PFPA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroundecanoic acid (PFUnDA)",
+  "gm_chemical_vvl": "PFUNDCA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptane sulfonic acid (PFHpS)",
+  "gm_chemical_vvl": "PFHPSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonate (PFOS)",
+  "gm_chemical_vvl": "PFOS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctanoic acid (PFOA)",
+  "gm_chemical_vvl": "PFOA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentane sulfonoic acid (PFPeS)",
+  "gm_chemical_vvl": "PFPES",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecanoic acid (PFDA)",
+  "gm_chemical_vvl": "PFNDCA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptanoic acid (PFHpA)",
+  "gm_chemical_vvl": "PFHPA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Ethyl perfluorooctane sulfonamidoacetic acid (NEtFOSAA)",
+  "gm_chemical_vvl": "NETFOSAA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonamide (PFOSAm)",
+  "gm_chemical_vvl": "PFOSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-10",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptanoic acid (PFHpA)",
+  "gm_chemical_vvl": "PFHPA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "4:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorohexanesulfonic acid) (4:2 FTS)",
+  "gm_chemical_vvl": "4:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorobutyric acid (PFBA)",
+  "gm_chemical_vvl": "PFBTA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonamide (PFOSAm)",
+  "gm_chemical_vvl": "PFOSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorobutane sulfonic acid (PFBS)",
+  "gm_chemical_vvl": "PFBSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctanoic acid (PFOA)",
+  "gm_chemical_vvl": "PFOA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptane sulfonic acid (PFHpS)",
+  "gm_chemical_vvl": "PFHPSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Ethyl perfluorooctane sulfonamidoacetic acid (NEtFOSAA)",
+  "gm_chemical_vvl": "NETFOSAA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorododecanoic acid (PFDoDA)",
+  "gm_chemical_vvl": "PFDOA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Methyl perfluorooctane sulfonamidoacetic acid (NMeFOSAA)",
+  "gm_chemical_vvl": "NMEFOSAA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanoic acid (PFHxA)",
+  "gm_chemical_vvl": "PFHA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentanoic acid (PFPeA)",
+  "gm_chemical_vvl": "PFPA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonate (PFOS)",
+  "gm_chemical_vvl": "PFOS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecane sulfonic acid (PFDS)",
+  "gm_chemical_vvl": "PFDSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecanoic acid (PFDA)",
+  "gm_chemical_vvl": "PFNDCA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "6:2 Fluorotelomer sulfonic acid (1H,1H,2H,2H-Perfluorooctanesulfonic acid) (6:2 FTS)",
+  "gm_chemical_vvl": "6:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroundecanoic acid (PFUnDA)",
+  "gm_chemical_vvl": "PFUNDCA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorononanoic acid (PFNA)",
+  "gm_chemical_vvl": "PFNA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanesulfonic acid (PFHxS)",
+  "gm_chemical_vvl": "PFHXSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorononane sulfonic acid (PFNS)",
+  "gm_chemical_vvl": "PFNS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentane sulfonoic acid (PFPeS)",
+  "gm_chemical_vvl": "PFPES",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorotetradecanoic acid (PFTeDA)",
+  "gm_chemical_vvl": "PFTEDA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorotridecanoic acid (PFTrDA)",
+  "gm_chemical_vvl": "PFTRIDA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "8:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorodecanesulfonic acid) (8:2 FTS)",
+  "gm_chemical_vvl": "8:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-11",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanoic acid (PFHxA)",
+  "gm_chemical_vvl": "PFHA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorononane sulfonic acid (PFNS)",
+  "gm_chemical_vvl": "PFNS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentane sulfonoic acid (PFPeS)",
+  "gm_chemical_vvl": "PFPES",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptanoic acid (PFHpA)",
+  "gm_chemical_vvl": "PFHPA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorotetradecanoic acid (PFTeDA)",
+  "gm_chemical_vvl": "PFTEDA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorononanoic acid (PFNA)",
+  "gm_chemical_vvl": "PFNA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecane sulfonic acid (PFDS)",
+  "gm_chemical_vvl": "PFDSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "6:2 Fluorotelomer sulfonic acid (1H,1H,2H,2H-Perfluorooctanesulfonic acid) (6:2 FTS)",
+  "gm_chemical_vvl": "6:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctanoic acid (PFOA)",
+  "gm_chemical_vvl": "PFOA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentanoic acid (PFPeA)",
+  "gm_chemical_vvl": "PFPA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Ethyl perfluorooctane sulfonamidoacetic acid (NEtFOSAA)",
+  "gm_chemical_vvl": "NETFOSAA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecanoic acid (PFDA)",
+  "gm_chemical_vvl": "PFNDCA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroundecanoic acid (PFUnDA)",
+  "gm_chemical_vvl": "PFUNDCA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "4:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorohexanesulfonic acid) (4:2 FTS)",
+  "gm_chemical_vvl": "4:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptane sulfonic acid (PFHpS)",
+  "gm_chemical_vvl": "PFHPSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonamide (PFOSAm)",
+  "gm_chemical_vvl": "PFOSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorotridecanoic acid (PFTrDA)",
+  "gm_chemical_vvl": "PFTRIDA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanesulfonic acid (PFHxS)",
+  "gm_chemical_vvl": "PFHXSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Methyl perfluorooctane sulfonamidoacetic acid (NMeFOSAA)",
+  "gm_chemical_vvl": "NMEFOSAA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "8:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorodecanesulfonic acid) (8:2 FTS)",
+  "gm_chemical_vvl": "8:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorobutyric acid (PFBA)",
+  "gm_chemical_vvl": "PFBTA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorobutane sulfonic acid (PFBS)",
+  "gm_chemical_vvl": "PFBSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonate (PFOS)",
+  "gm_chemical_vvl": "PFOS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorododecanoic acid (PFDoDA)",
+  "gm_chemical_vvl": "PFDOA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-3",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanesulfonic acid (PFHxS)",
+  "gm_chemical_vvl": "PFHXSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Ethyl perfluorooctane sulfonamidoacetic acid (NEtFOSAA)",
+  "gm_chemical_vvl": "NETFOSAA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Methyl perfluorooctane sulfonamidoacetic acid (NMeFOSAA)",
+  "gm_chemical_vvl": "NMEFOSAA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "6:2 Fluorotelomer sulfonic acid (1H,1H,2H,2H-Perfluorooctanesulfonic acid) (6:2 FTS)",
+  "gm_chemical_vvl": "6:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonate (PFOS)",
+  "gm_chemical_vvl": "PFOS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecanoic acid (PFDA)",
+  "gm_chemical_vvl": "PFNDCA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Methyl perfluorooctane sulfonamidoacetic acid (NMeFOSAA)",
+  "gm_chemical_vvl": "NMEFOSAA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptane sulfonic acid (PFHpS)",
+  "gm_chemical_vvl": "PFHPSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Ethyl perfluorooctane sulfonamidoacetic acid (NEtFOSAA)",
+  "gm_chemical_vvl": "NETFOSAA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorotetradecanoic acid (PFTeDA)",
+  "gm_chemical_vvl": "PFTEDA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanoic acid (PFHxA)",
+  "gm_chemical_vvl": "PFHA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonamide (PFOSAm)",
+  "gm_chemical_vvl": "PFOSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroundecanoic acid (PFUnDA)",
+  "gm_chemical_vvl": "PFUNDCA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorododecanoic acid (PFDoDA)",
+  "gm_chemical_vvl": "PFDOA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorododecanoic acid (PFDoDA)",
+  "gm_chemical_vvl": "PFDOA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorobutyric acid (PFBA)",
+  "gm_chemical_vvl": "PFBTA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonate (PFOS)",
+  "gm_chemical_vvl": "PFOS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentane sulfonoic acid (PFPeS)",
+  "gm_chemical_vvl": "PFPES",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptanoic acid (PFHpA)",
+  "gm_chemical_vvl": "PFHPA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecanoic acid (PFDA)",
+  "gm_chemical_vvl": "PFNDCA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptanoic acid (PFHpA)",
+  "gm_chemical_vvl": "PFHPA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentanoic acid (PFPeA)",
+  "gm_chemical_vvl": "PFPA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentanoic acid (PFPeA)",
+  "gm_chemical_vvl": "PFPA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorononane sulfonic acid (PFNS)",
+  "gm_chemical_vvl": "PFNS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctanoic acid (PFOA)",
+  "gm_chemical_vvl": "PFOA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecane sulfonic acid (PFDS)",
+  "gm_chemical_vvl": "PFDSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecane sulfonic acid (PFDS)",
+  "gm_chemical_vvl": "PFDSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorotridecanoic acid (PFTrDA)",
+  "gm_chemical_vvl": "PFTRIDA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorotetradecanoic acid (PFTeDA)",
+  "gm_chemical_vvl": "PFTEDA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "8:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorodecanesulfonic acid) (8:2 FTS)",
+  "gm_chemical_vvl": "8:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorotridecanoic acid (PFTrDA)",
+  "gm_chemical_vvl": "PFTRIDA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorobutane sulfonic acid (PFBS)",
+  "gm_chemical_vvl": "PFBSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorononane sulfonic acid (PFNS)",
+  "gm_chemical_vvl": "PFNS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanoic acid (PFHxA)",
+  "gm_chemical_vvl": "PFHA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorononanoic acid (PFNA)",
+  "gm_chemical_vvl": "PFNA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorononanoic acid (PFNA)",
+  "gm_chemical_vvl": "PFNA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorobutane sulfonic acid (PFBS)",
+  "gm_chemical_vvl": "PFBSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorobutyric acid (PFBA)",
+  "gm_chemical_vvl": "PFBTA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroundecanoic acid (PFUnDA)",
+  "gm_chemical_vvl": "PFUNDCA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentane sulfonoic acid (PFPeS)",
+  "gm_chemical_vvl": "PFPES",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "6:2 Fluorotelomer sulfonic acid (1H,1H,2H,2H-Perfluorooctanesulfonic acid) (6:2 FTS)",
+  "gm_chemical_vvl": "6:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "4:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorohexanesulfonic acid) (4:2 FTS)",
+  "gm_chemical_vvl": "4:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanesulfonic acid (PFHxS)",
+  "gm_chemical_vvl": "PFHXSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptane sulfonic acid (PFHpS)",
+  "gm_chemical_vvl": "PFHPSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "8:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorodecanesulfonic acid) (8:2 FTS)",
+  "gm_chemical_vvl": "8:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "4:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorohexanesulfonic acid) (4:2 FTS)",
+  "gm_chemical_vvl": "4:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonamide (PFOSAm)",
+  "gm_chemical_vvl": "PFOSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctanoic acid (PFOA)",
+  "gm_chemical_vvl": "PFOA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-4A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "4:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorohexanesulfonic acid) (4:2 FTS)",
+  "gm_chemical_vvl": "4:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonamide (PFOSAm)",
+  "gm_chemical_vvl": "PFOSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Ethyl perfluorooctane sulfonamidoacetic acid (NEtFOSAA)",
+  "gm_chemical_vvl": "NETFOSAA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "6:2 Fluorotelomer sulfonic acid (1H,1H,2H,2H-Perfluorooctanesulfonic acid) (6:2 FTS)",
+  "gm_chemical_vvl": "6:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentane sulfonoic acid (PFPeS)",
+  "gm_chemical_vvl": "PFPES",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptane sulfonic acid (PFHpS)",
+  "gm_chemical_vvl": "PFHPSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorononanoic acid (PFNA)",
+  "gm_chemical_vvl": "PFNA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanesulfonic acid (PFHxS)",
+  "gm_chemical_vvl": "PFHXSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorotridecanoic acid (PFTrDA)",
+  "gm_chemical_vvl": "PFTRIDA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorononane sulfonic acid (PFNS)",
+  "gm_chemical_vvl": "PFNS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorododecanoic acid (PFDoDA)",
+  "gm_chemical_vvl": "PFDOA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonate (PFOS)",
+  "gm_chemical_vvl": "PFOS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorobutyric acid (PFBA)",
+  "gm_chemical_vvl": "PFBTA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroundecanoic acid (PFUnDA)",
+  "gm_chemical_vvl": "PFUNDCA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanoic acid (PFHxA)",
+  "gm_chemical_vvl": "PFHA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "8:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorodecanesulfonic acid) (8:2 FTS)",
+  "gm_chemical_vvl": "8:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Methyl perfluorooctane sulfonamidoacetic acid (NMeFOSAA)",
+  "gm_chemical_vvl": "NMEFOSAA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecanoic acid (PFDA)",
+  "gm_chemical_vvl": "PFNDCA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecane sulfonic acid (PFDS)",
+  "gm_chemical_vvl": "PFDSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorobutane sulfonic acid (PFBS)",
+  "gm_chemical_vvl": "PFBSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctanoic acid (PFOA)",
+  "gm_chemical_vvl": "PFOA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptanoic acid (PFHpA)",
+  "gm_chemical_vvl": "PFHPA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorotetradecanoic acid (PFTeDA)",
+  "gm_chemical_vvl": "PFTEDA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentanoic acid (PFPeA)",
+  "gm_chemical_vvl": "PFPA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-7",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroundecanoic acid (PFUnDA)",
+  "gm_chemical_vvl": "PFUNDCA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "4:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorohexanesulfonic acid) (4:2 FTS)",
+  "gm_chemical_vvl": "4:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorononane sulfonic acid (PFNS)",
+  "gm_chemical_vvl": "PFNS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonate (PFOS)",
+  "gm_chemical_vvl": "PFOS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptanoic acid (PFHpA)",
+  "gm_chemical_vvl": "PFHPA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorononanoic acid (PFNA)",
+  "gm_chemical_vvl": "PFNA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorobutane sulfonic acid (PFBS)",
+  "gm_chemical_vvl": "PFBSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecane sulfonic acid (PFDS)",
+  "gm_chemical_vvl": "PFDSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentane sulfonoic acid (PFPeS)",
+  "gm_chemical_vvl": "PFPES",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonamide (PFOSAm)",
+  "gm_chemical_vvl": "PFOSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanoic acid (PFHxA)",
+  "gm_chemical_vvl": "PFHA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorotetradecanoic acid (PFTeDA)",
+  "gm_chemical_vvl": "PFTEDA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Ethyl perfluorooctane sulfonamidoacetic acid (NEtFOSAA)",
+  "gm_chemical_vvl": "NETFOSAA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentanoic acid (PFPeA)",
+  "gm_chemical_vvl": "PFPA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptane sulfonic acid (PFHpS)",
+  "gm_chemical_vvl": "PFHPSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "8:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorodecanesulfonic acid) (8:2 FTS)",
+  "gm_chemical_vvl": "8:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorobutyric acid (PFBA)",
+  "gm_chemical_vvl": "PFBTA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanesulfonic acid (PFHxS)",
+  "gm_chemical_vvl": "PFHXSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorotridecanoic acid (PFTrDA)",
+  "gm_chemical_vvl": "PFTRIDA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Methyl perfluorooctane sulfonamidoacetic acid (NMeFOSAA)",
+  "gm_chemical_vvl": "NMEFOSAA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecanoic acid (PFDA)",
+  "gm_chemical_vvl": "PFNDCA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctanoic acid (PFOA)",
+  "gm_chemical_vvl": "PFOA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "6:2 Fluorotelomer sulfonic acid (1H,1H,2H,2H-Perfluorooctanesulfonic acid) (6:2 FTS)",
+  "gm_chemical_vvl": "6:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorododecanoic acid (PFDoDA)",
+  "gm_chemical_vvl": "PFDOA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-8",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Ethyl perfluorooctane sulfonamidoacetic acid (NEtFOSAA)",
+  "gm_chemical_vvl": "NETFOSAA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecanoic acid (PFDA)",
+  "gm_chemical_vvl": "PFNDCA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorododecanoic acid (PFDoDA)",
+  "gm_chemical_vvl": "PFDOA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentanoic acid (PFPeA)",
+  "gm_chemical_vvl": "PFPA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorobutyric acid (PFBA)",
+  "gm_chemical_vvl": "PFBTA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorotetradecanoic acid (PFTeDA)",
+  "gm_chemical_vvl": "PFTEDA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorobutane sulfonic acid (PFBS)",
+  "gm_chemical_vvl": "PFBSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Methyl perfluorooctane sulfonamidoacetic acid (NMeFOSAA)",
+  "gm_chemical_vvl": "NMEFOSAA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "8:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorodecanesulfonic acid) (8:2 FTS)",
+  "gm_chemical_vvl": "8:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptanoic acid (PFHpA)",
+  "gm_chemical_vvl": "PFHPA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "6:2 Fluorotelomer sulfonic acid (1H,1H,2H,2H-Perfluorooctanesulfonic acid) (6:2 FTS)",
+  "gm_chemical_vvl": "6:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecane sulfonic acid (PFDS)",
+  "gm_chemical_vvl": "PFDSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroundecanoic acid (PFUnDA)",
+  "gm_chemical_vvl": "PFUNDCA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorononanoic acid (PFNA)",
+  "gm_chemical_vvl": "PFNA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentane sulfonoic acid (PFPeS)",
+  "gm_chemical_vvl": "PFPES",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonate (PFOS)",
+  "gm_chemical_vvl": "PFOS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "4:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorohexanesulfonic acid) (4:2 FTS)",
+  "gm_chemical_vvl": "4:2FTS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctanoic acid (PFOA)",
+  "gm_chemical_vvl": "PFOA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorononane sulfonic acid (PFNS)",
+  "gm_chemical_vvl": "PFNS",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanoic acid (PFHxA)",
+  "gm_chemical_vvl": "PFHA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorotridecanoic acid (PFTrDA)",
+  "gm_chemical_vvl": "PFTRIDA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptane sulfonic acid (PFHpS)",
+  "gm_chemical_vvl": "PFHPSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonamide (PFOSAm)",
+  "gm_chemical_vvl": "PFOSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanesulfonic acid (PFHxS)",
+  "gm_chemical_vvl": "PFHXSA",
+  "gm_samp_collection_date": "2019-10-17",
+  "gm_well_id": "L10002276721-MW-9A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Methyl perfluorooctane sulfonamidoacetic acid (NMeFOSAA)",
+  "gm_chemical_vvl": "NMEFOSAA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-EPLEW-D1",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorotetradecanoic acid (PFTeDA)",
+  "gm_chemical_vvl": "PFTEDA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-EPLEW-D1",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonamide (PFOSAm)",
+  "gm_chemical_vvl": "PFOSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-EPLEW-D1",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorononane sulfonic acid (PFNS)",
+  "gm_chemical_vvl": "PFNS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-EPLEW-D1",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorononanoic acid (PFNA)",
+  "gm_chemical_vvl": "PFNA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-EPLEW-D1",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "6:2 Fluorotelomer sulfonic acid (1H,1H,2H,2H-Perfluorooctanesulfonic acid) (6:2 FTS)",
+  "gm_chemical_vvl": "6:2FTS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-EPLEW-D1",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "N-Ethyl perfluorooctane sulfonamidoacetic acid (NEtFOSAA)",
+  "gm_chemical_vvl": "NETFOSAA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-EPLEW-D1",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecane sulfonic acid (PFDS)",
+  "gm_chemical_vvl": "PFDSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-EPLEW-D1",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonate (PFOS)",
+  "gm_chemical_vvl": "PFOS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-EPLEW-D1",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanoic acid (PFHxA)",
+  "gm_chemical_vvl": "PFHA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-EPLEW-D1",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorododecanoic acid (PFDoDA)",
+  "gm_chemical_vvl": "PFDOA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-EPLEW-D1",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptane sulfonic acid (PFHpS)",
+  "gm_chemical_vvl": "PFHPSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-EPLEW-D1",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptanoic acid (PFHpA)",
+  "gm_chemical_vvl": "PFHPA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-EPLEW-D1",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanesulfonic acid (PFHxS)",
+  "gm_chemical_vvl": "PFHXSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-EPLEW-D1",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctanoic acid (PFOA)",
+  "gm_chemical_vvl": "PFOA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-EPLEW-D1",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorotridecanoic acid (PFTrDA)",
+  "gm_chemical_vvl": "PFTRIDA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-EPLEW-D1",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluoroundecanoic acid (PFUnDA)",
+  "gm_chemical_vvl": "PFUNDCA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-EPLEW-D1",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecanoic acid (PFDA)",
+  "gm_chemical_vvl": "PFNDCA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-EPLEW-D1",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentane sulfonoic acid (PFPeS)",
+  "gm_chemical_vvl": "PFPES",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-EPLEW-D1",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "8:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorodecanesulfonic acid) (8:2 FTS)",
+  "gm_chemical_vvl": "8:2FTS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-EPLEW-D1",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorononane sulfonic acid (PFNS)",
+  "gm_chemical_vvl": "PFNS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-13",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctanoic acid (PFOA)",
+  "gm_chemical_vvl": "PFOA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-13",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanoic acid (PFHxA)",
+  "gm_chemical_vvl": "PFHA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-13",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "6:2 Fluorotelomer sulfonic acid (1H,1H,2H,2H-Perfluorooctanesulfonic acid) (6:2 FTS)",
+  "gm_chemical_vvl": "6:2FTS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-13",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptanoic acid (PFHpA)",
+  "gm_chemical_vvl": "PFHPA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-13",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptane sulfonic acid (PFHpS)",
+  "gm_chemical_vvl": "PFHPSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-13",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorododecanoic acid (PFDoDA)",
+  "gm_chemical_vvl": "PFDOA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-13",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentane sulfonoic acid (PFPeS)",
+  "gm_chemical_vvl": "PFPES",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-13",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Ethyl perfluorooctane sulfonamidoacetic acid (NEtFOSAA)",
+  "gm_chemical_vvl": "NETFOSAA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-13",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentanoic acid (PFPeA)",
+  "gm_chemical_vvl": "PFPA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-13",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroundecanoic acid (PFUnDA)",
+  "gm_chemical_vvl": "PFUNDCA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-13",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecanoic acid (PFDA)",
+  "gm_chemical_vvl": "PFNDCA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-13",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonate (PFOS)",
+  "gm_chemical_vvl": "PFOS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-13",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "8:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorodecanesulfonic acid) (8:2 FTS)",
+  "gm_chemical_vvl": "8:2FTS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-13",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonamide (PFOSAm)",
+  "gm_chemical_vvl": "PFOSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-13",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorotridecanoic acid (PFTrDA)",
+  "gm_chemical_vvl": "PFTRIDA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-13",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanesulfonic acid (PFHxS)",
+  "gm_chemical_vvl": "PFHXSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-13",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "4:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorohexanesulfonic acid) (4:2 FTS)",
+  "gm_chemical_vvl": "4:2FTS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-13",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Methyl perfluorooctane sulfonamidoacetic acid (NMeFOSAA)",
+  "gm_chemical_vvl": "NMEFOSAA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-13",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecane sulfonic acid (PFDS)",
+  "gm_chemical_vvl": "PFDSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-13",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorononanoic acid (PFNA)",
+  "gm_chemical_vvl": "PFNA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-13",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorotetradecanoic acid (PFTeDA)",
+  "gm_chemical_vvl": "PFTEDA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-13",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorononanoic acid (PFNA)",
+  "gm_chemical_vvl": "PFNA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-16",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Methyl perfluorooctane sulfonamidoacetic acid (NMeFOSAA)",
+  "gm_chemical_vvl": "NMEFOSAA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-16",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorotetradecanoic acid (PFTeDA)",
+  "gm_chemical_vvl": "PFTEDA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-16",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroundecanoic acid (PFUnDA)",
+  "gm_chemical_vvl": "PFUNDCA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-16",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorobutane sulfonic acid (PFBS)",
+  "gm_chemical_vvl": "PFBSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-16",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "8:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorodecanesulfonic acid) (8:2 FTS)",
+  "gm_chemical_vvl": "8:2FTS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-16",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecane sulfonic acid (PFDS)",
+  "gm_chemical_vvl": "PFDSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-16",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Ethyl perfluorooctane sulfonamidoacetic acid (NEtFOSAA)",
+  "gm_chemical_vvl": "NETFOSAA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-16",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctanoic acid (PFOA)",
+  "gm_chemical_vvl": "PFOA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-16",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptane sulfonic acid (PFHpS)",
+  "gm_chemical_vvl": "PFHPSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-16",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptanoic acid (PFHpA)",
+  "gm_chemical_vvl": "PFHPA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-16",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentane sulfonoic acid (PFPeS)",
+  "gm_chemical_vvl": "PFPES",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-16",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanoic acid (PFHxA)",
+  "gm_chemical_vvl": "PFHA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-16",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorononane sulfonic acid (PFNS)",
+  "gm_chemical_vvl": "PFNS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-16",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "6:2 Fluorotelomer sulfonic acid (1H,1H,2H,2H-Perfluorooctanesulfonic acid) (6:2 FTS)",
+  "gm_chemical_vvl": "6:2FTS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-16",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanesulfonic acid (PFHxS)",
+  "gm_chemical_vvl": "PFHXSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-16",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonamide (PFOSAm)",
+  "gm_chemical_vvl": "PFOSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-16",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorododecanoic acid (PFDoDA)",
+  "gm_chemical_vvl": "PFDOA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-16",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecanoic acid (PFDA)",
+  "gm_chemical_vvl": "PFNDCA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-16",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonate (PFOS)",
+  "gm_chemical_vvl": "PFOS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-16",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorotridecanoic acid (PFTrDA)",
+  "gm_chemical_vvl": "PFTRIDA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-G-16",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentane sulfonoic acid (PFPeS)",
+  "gm_chemical_vvl": "PFPES",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-MW-134",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonamide (PFOSAm)",
+  "gm_chemical_vvl": "PFOSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-MW-134",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecanoic acid (PFDA)",
+  "gm_chemical_vvl": "PFNDCA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-MW-134",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "6:2 Fluorotelomer sulfonic acid (1H,1H,2H,2H-Perfluorooctanesulfonic acid) (6:2 FTS)",
+  "gm_chemical_vvl": "6:2FTS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-MW-134",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorononanoic acid (PFNA)",
+  "gm_chemical_vvl": "PFNA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-MW-134",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorotridecanoic acid (PFTrDA)",
+  "gm_chemical_vvl": "PFTRIDA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-MW-134",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorononane sulfonic acid (PFNS)",
+  "gm_chemical_vvl": "PFNS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-MW-134",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorotetradecanoic acid (PFTeDA)",
+  "gm_chemical_vvl": "PFTEDA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-MW-134",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonate (PFOS)",
+  "gm_chemical_vvl": "PFOS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-MW-134",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptanoic acid (PFHpA)",
+  "gm_chemical_vvl": "PFHPA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-MW-134",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecane sulfonic acid (PFDS)",
+  "gm_chemical_vvl": "PFDSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-MW-134",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctanoic acid (PFOA)",
+  "gm_chemical_vvl": "PFOA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-MW-134",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanoic acid (PFHxA)",
+  "gm_chemical_vvl": "PFHA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-MW-134",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptane sulfonic acid (PFHpS)",
+  "gm_chemical_vvl": "PFHPSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-MW-134",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "8:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorodecanesulfonic acid) (8:2 FTS)",
+  "gm_chemical_vvl": "8:2FTS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-MW-134",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanesulfonic acid (PFHxS)",
+  "gm_chemical_vvl": "PFHXSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-MW-134",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorobutane sulfonic acid (PFBS)",
+  "gm_chemical_vvl": "PFBSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-MW-134",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Ethyl perfluorooctane sulfonamidoacetic acid (NEtFOSAA)",
+  "gm_chemical_vvl": "NETFOSAA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-MW-134",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroundecanoic acid (PFUnDA)",
+  "gm_chemical_vvl": "PFUNDCA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-MW-134",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Methyl perfluorooctane sulfonamidoacetic acid (NMeFOSAA)",
+  "gm_chemical_vvl": "NMEFOSAA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-MW-134",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorododecanoic acid (PFDoDA)",
+  "gm_chemical_vvl": "PFDOA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-MW-134",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentane sulfonoic acid (PFPeS)",
+  "gm_chemical_vvl": "PFPES",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-PC-22A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorododecanoic acid (PFDoDA)",
+  "gm_chemical_vvl": "PFDOA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-PC-22A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanoic acid (PFHxA)",
+  "gm_chemical_vvl": "PFHA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-PC-22A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctanoic acid (PFOA)",
+  "gm_chemical_vvl": "PFOA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-PC-22A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptanoic acid (PFHpA)",
+  "gm_chemical_vvl": "PFHPA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-PC-22A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecane sulfonic acid (PFDS)",
+  "gm_chemical_vvl": "PFDSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-PC-22A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonamide (PFOSAm)",
+  "gm_chemical_vvl": "PFOSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-PC-22A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorononanoic acid (PFNA)",
+  "gm_chemical_vvl": "PFNA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-PC-22A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanesulfonic acid (PFHxS)",
+  "gm_chemical_vvl": "PFHXSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-PC-22A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecanoic acid (PFDA)",
+  "gm_chemical_vvl": "PFNDCA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-PC-22A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonate (PFOS)",
+  "gm_chemical_vvl": "PFOS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-PC-22A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorononane sulfonic acid (PFNS)",
+  "gm_chemical_vvl": "PFNS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-PC-22A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "8:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorodecanesulfonic acid) (8:2 FTS)",
+  "gm_chemical_vvl": "8:2FTS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-PC-22A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorobutyric acid (PFBA)",
+  "gm_chemical_vvl": "PFBTA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-PC-22A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroundecanoic acid (PFUnDA)",
+  "gm_chemical_vvl": "PFUNDCA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-PC-22A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorotridecanoic acid (PFTrDA)",
+  "gm_chemical_vvl": "PFTRIDA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-PC-22A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorobutane sulfonic acid (PFBS)",
+  "gm_chemical_vvl": "PFBSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-PC-22A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Ethyl perfluorooctane sulfonamidoacetic acid (NEtFOSAA)",
+  "gm_chemical_vvl": "NETFOSAA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-PC-22A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptane sulfonic acid (PFHpS)",
+  "gm_chemical_vvl": "PFHPSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-PC-22A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "6:2 Fluorotelomer sulfonic acid (1H,1H,2H,2H-Perfluorooctanesulfonic acid) (6:2 FTS)",
+  "gm_chemical_vvl": "6:2FTS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-PC-22A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "N-Methyl perfluorooctane sulfonamidoacetic acid (NMeFOSAA)",
+  "gm_chemical_vvl": "NMEFOSAA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-PC-22A",
+  "src_well_category": "Remediation/Groundwater Monitoring Well"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanoic acid (PFHxA)",
+  "gm_chemical_vvl": "PFHA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-SPGR-5",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorotridecanoic acid (PFTrDA)",
+  "gm_chemical_vvl": "PFTRIDA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-SPGR-5",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluoroundecanoic acid (PFUnDA)",
+  "gm_chemical_vvl": "PFUNDCA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-SPGR-5",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorododecanoic acid (PFDoDA)",
+  "gm_chemical_vvl": "PFDOA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-SPGR-5",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorotetradecanoic acid (PFTeDA)",
+  "gm_chemical_vvl": "PFTEDA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-SPGR-5",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptanoic acid (PFHpA)",
+  "gm_chemical_vvl": "PFHPA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-SPGR-5",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonate (PFOS)",
+  "gm_chemical_vvl": "PFOS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-SPGR-5",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorohexanesulfonic acid (PFHxS)",
+  "gm_chemical_vvl": "PFHXSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-SPGR-5",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "8:2 Fluorotelomer sulfonic acid (1H, 1H, 2H, 2H-Perfluorodecanesulfonic acid) (8:2 FTS)",
+  "gm_chemical_vvl": "8:2FTS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-SPGR-5",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluoroheptane sulfonic acid (PFHpS)",
+  "gm_chemical_vvl": "PFHPSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-SPGR-5",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "N-Methyl perfluorooctane sulfonamidoacetic acid (NMeFOSAA)",
+  "gm_chemical_vvl": "NMEFOSAA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-SPGR-5",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctanoic acid (PFOA)",
+  "gm_chemical_vvl": "PFOA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-SPGR-5",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluoropentane sulfonoic acid (PFPeS)",
+  "gm_chemical_vvl": "PFPES",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-SPGR-5",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorononane sulfonic acid (PFNS)",
+  "gm_chemical_vvl": "PFNS",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-SPGR-5",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecane sulfonic acid (PFDS)",
+  "gm_chemical_vvl": "PFDSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-SPGR-5",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "N-Ethyl perfluorooctane sulfonamidoacetic acid (NEtFOSAA)",
+  "gm_chemical_vvl": "NETFOSAA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-SPGR-5",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorononanoic acid (PFNA)",
+  "gm_chemical_vvl": "PFNA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-SPGR-5",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorooctane sulfonamide (PFOSAm)",
+  "gm_chemical_vvl": "PFOSA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-SPGR-5",
+  "src_well_category": "Monitoring Well in Leachate"
+ },
+ {
+  "gm_chemical_name": "Perfluorodecanoic acid (PFDA)",
+  "gm_chemical_vvl": "PFNDCA",
+  "gm_samp_collection_date": "2020-02-03",
+  "gm_well_id": "L10008706352-SPGR-5",
+  "src_well_category": "Monitoring Well in Leachate"
+ }
+]
