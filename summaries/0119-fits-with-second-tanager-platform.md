@@ -1,6 +1,6 @@
 # PR #119: The two fits are remade with the new Tanager passes and named
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/119)
+**Status:** merged 2026-12-19 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/119)
 
 ## In one sentence
 
