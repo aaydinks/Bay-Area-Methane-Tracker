@@ -1089,6 +1089,42 @@ def validate_reproduce(
         raise typer.Exit(code=1) from exc
 
 
+@validate_app.command("detection-limits")
+def validate_detection_limits(
+    run_id: Annotated[
+        str | None,
+        typer.Option(
+            help="Model run to refit. Default: the official and the screening fit named in "
+            "config/project.yaml."
+        ),
+    ] = None,
+    allow_unconfirmed: Annotated[bool, typer.Option()] = False,
+    refit: Annotated[
+        bool, typer.Option(help="--no-refit writes the comparison alone, with no model fit.")
+    ] = True,
+) -> None:
+    """Set the assumed detection curves beside Carbon Mapper's own per-scene figures, then
+    refit a model run with curves taken from those figures and report how far the estimates
+    move (no threshold).
+
+    Reads the cached Carbon Mapper pulls and the pass table; four fits per model run
+    (decision record 0047). Nothing in config changes. The public report gives per-instrument
+    and overall figures only; the rows per pass and per landfill stay in data/processed.
+    """
+    from methanewatch.model.run import ConfigNotReadyError
+    from methanewatch.validate import gates
+
+    try:
+        _gate(
+            _run_or_exit(
+                gates.detection_limits, run_id, allow_unconfirmed=allow_unconfirmed, refit=refit
+            )
+        )
+    except ConfigNotReadyError as exc:
+        typer.secho(str(exc), fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=1) from exc
+
+
 @validate_app.command("repair-synthetic")
 def validate_repair_synthetic(
     worlds: Annotated[int, typer.Option(help="Independent simulated worlds.")] = 40,

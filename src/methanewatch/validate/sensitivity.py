@@ -60,6 +60,37 @@ def scenario_inputs(
     return changed, rel
 
 
+def fit_once(
+    det: pd.DataFrame,
+    name: str,
+    *,
+    grid: LogRateGrid,
+    curves: dict[str, PodCurve],
+    release: dict[str, float],
+    meas_sigma_log: dict[str, float | None],
+    cfg: ModelConfig,
+    sampler: Sampler,
+    allow_unconfirmed: bool = False,
+    covariates: Covariates | None = None,
+) -> pd.DataFrame:
+    """Fit the passes once with the curves and release probabilities given. One
+    ``site_estimates`` row per site, with ``scenario`` (``name``) and ``diag_ok`` added."""
+    data = persistence.prepare(
+        det,
+        grid,
+        curves,
+        release=release,
+        meas_sigma_log=meas_sigma_log,
+        allow_unconfirmed=allow_unconfirmed,
+    )
+    model = persistence.build_model(data, cfg.priors, covariates, beta_sd=cfg.covariates.beta_sd)
+    idata = persistence.fit(model, sampler)
+    diag = persistence.diagnostics(idata, cfg)
+    est = summarize(idata, data, diag, cfg, run_id=name, provisional=allow_unconfirmed)
+    print(f"{name}: fitted, diagnostics {'ok' if diag.ok else 'FAILED'}")
+    return est.assign(scenario=name, diag_ok=diag.ok)
+
+
 def run(
     det: pd.DataFrame,
     *,
@@ -78,22 +109,20 @@ def run(
     out = []
     for s in scenarios:
         c, r = scenario_inputs(curves, release, s)
-        data = persistence.prepare(
-            det,
-            grid,
-            c,
-            release=r,
-            meas_sigma_log=meas_sigma_log,
-            allow_unconfirmed=allow_unconfirmed,
+        out.append(
+            fit_once(
+                det,
+                s.name,
+                grid=grid,
+                curves=c,
+                release=r,
+                meas_sigma_log=meas_sigma_log,
+                cfg=cfg,
+                sampler=sampler,
+                allow_unconfirmed=allow_unconfirmed,
+                covariates=covariates,
+            )
         )
-        model = persistence.build_model(
-            data, cfg.priors, covariates, beta_sd=cfg.covariates.beta_sd
-        )
-        idata = persistence.fit(model, sampler)
-        diag = persistence.diagnostics(idata, cfg)
-        est = summarize(idata, data, diag, cfg, run_id=s.name, provisional=allow_unconfirmed)
-        out.append(est.assign(scenario=s.name, diag_ok=diag.ok))
-        print(f"{s.name}: fitted, diagnostics {'ok' if diag.ok else 'FAILED'}")
     return pd.concat(out, ignore_index=True)
 
 
