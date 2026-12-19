@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Callable
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Annotated, Any
 
@@ -188,6 +188,56 @@ def config_check() -> None:
         typer.secho("unconfirmed (outputs will be provisional):", fg=typer.colors.YELLOW)
         for p in pending:
             typer.echo(f"  - {p}")
+
+
+def _through(text: str | None) -> datetime | None:
+    """``--through`` as a UTC time; a bare date means the end of that day."""
+    if not text:
+        return None
+    try:
+        if len(text) == 10:
+            day = date.fromisoformat(text)
+            return datetime(day.year, day.month, day.day, 23, 59, 59, tzinfo=UTC)
+        when = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise typer.BadParameter(f"not a date or a time: {text!r}") from exc
+    return when.replace(tzinfo=UTC) if when.tzinfo is None else when.astimezone(UTC)
+
+
+@app.command()
+def rebuild(
+    through: Annotated[
+        str | None,
+        typer.Option(
+            help="Read only downloads started by this UTC date (YYYY-MM-DD, to the end of "
+            "that day) or time (YYYY-MM-DDTHH:MM:SSZ). Default: every finished download."
+        ),
+    ] = None,
+) -> None:
+    """Rebuild the pass table from the downloads saved under data/raw. Never uses the network.
+
+    Builds the site table, each source's scene footprints, Sen2Cor's clear shares, the pass
+    table and the detections (decision record 0046). Exit 2 when a source's downloads are not
+    on disk, 1 when a step fails or tries to connect; the pass table is then not written.
+    """
+    from methanewatch import rebuild as rebuild_mod
+
+    manifest = rebuild_mod.run(config.load_project(), through=_through(through))
+    for name, result in manifest["steps"].items():
+        outcome = result["outcome"]
+        if outcome != rebuild_mod.OK:
+            label = {
+                rebuild_mod.MISSING: "MISSING",
+                rebuild_mod.NETWORK: "FAILED (network use is forbidden)",
+                rebuild_mod.NOT_RUN: "not run:",
+            }.get(outcome, "FAILED")
+            colour = typer.colors.YELLOW if outcome == rebuild_mod.NOT_RUN else typer.colors.RED
+            typer.secho(f"{name}: {label} {result['error']}", fg=colour, err=True)
+            continue
+        detail = {k: v for k, v in result.items() if k != "outcome"}
+        typer.echo(f"{name}: ok " + ", ".join(f"{k}={v}" for k, v in detail.items()))
+    typer.echo(f"manifest: data/interim/rebuild/{manifest['run_id']}.json")
+    raise typer.Exit(code=rebuild_mod.exit_code(manifest))
 
 
 @sites_app.command("screen")

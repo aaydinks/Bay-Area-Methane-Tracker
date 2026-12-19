@@ -19,6 +19,9 @@ give the same tables whenever it runs on the same downloads:
 
 Raw downloads are in ``data/raw/`` and the tables in ``data/interim/``; both are
 git-ignored. Annual sources (EPA GHGRP, CalRecycle) are not part of a refresh.
+
+``methanewatch.rebuild`` (``mw rebuild``) runs the same build steps with the downloads left
+out and the network forbidden (ADR 0046).
 """
 
 from __future__ import annotations
