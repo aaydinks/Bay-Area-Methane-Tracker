@@ -60,7 +60,8 @@ had already been refreshed from the network.
 ## What was found on the real downloads
 
 Run on 2026-12-18 in a checkout with no interim tables, against the 121 scene-list downloads
-on disk (62 EMIT, 29 Sentinel-2, 30 Carbon Mapper) and 2,049 saved Sen2Cor windows:
+on disk (62 EMIT, 29 Sentinel-2, 30 Carbon Mapper) and the 2,049 saved Sen2Cor windows the
+passes use:
 
 - **Every file matched its manifest**: all 384 scene-list files and the 2,049 windows read.
 - **With every download: the Carbon Mapper step fails, by design.** The newest download
@@ -70,8 +71,14 @@ on disk (62 EMIT, 29 Sentinel-2, 30 Carbon Mapper) and 2,049 saved Sen2Cor windo
   table in use was built from the downloads before that one.
 - **With `--through 2026-12-17`: the rebuilt tables equal the ones in use.** The pass table
   (3,677 passes, 2,230 usable) and the detections (135) are the same files byte for byte. The
-  scene tables, attributed plumes, unmatched plumes, Sen2Cor shares, site table and site
-  traits are equal in every row and column.
+  three scene tables, Carbon Mapper's plumes, the attributed and the unmatched plumes, the
+  EMIT plume outlines, the site table and the site traits are equal in every row and column.
+- **The table of Sen2Cor shares differs only in its two bookkeeping columns.** All 2,049
+  passes take the same saved window and get the same share. The column that says how the
+  window was come by reads "read from the catalogue" for one pass in the table in use (the
+  refresh that built it had just downloaded that window) and "saved" in the rebuilt one. The
+  column with the window's file path carries each checkout's own folder; past that folder
+  the paths are the same. Neither column is read by the pass table.
 - **For the two named fits** (aircraft, EMIT and Tanager passes): the official fit's five
   landfills have 188 passes, 95 usable, and the screening fit's 52 landfills 1,628 passes, 909
   usable, identical in the rebuilt table and the one in use. The repeat check then passed for
