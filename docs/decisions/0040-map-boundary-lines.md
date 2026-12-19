@@ -47,7 +47,8 @@ What was checked on 2026-12-05:
 3. **Confirmed terms only.** A file loads only when its source in `config/data_terms.yaml` is
    confirmed and publishable: `census-boundaries` (confirmed) and `carb-air-districts` (not
    confirmed). There is no override flag; turning the district line on is an edit to that file.
-   Today the command loads the nine Bay Area county lines (86 KB).
+   When this was decided the command loaded the nine Bay Area county lines (86 KB). Since
+   2026-12-19 the scope holds both regions (0055) and it loads fourteen county lines (145 KB).
 4. **Simplified for display only.** District outlines are simplified here with a 50 m coverage
    tolerance in UTM zone 10N, so shared edges stay shared. A line that would move more than 150 m
    is refused. The committed full-detail files are not changed; the registry still reads them.

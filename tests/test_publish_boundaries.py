@@ -20,6 +20,7 @@ PROJECT = config.load_project()
 TERMS = config.load_data_terms()
 FOLDER = PROJECT.resolve(PROJECT.paths.datasets) / "boundaries"
 BAY_FIPS = ["001", "013", "041", "055", "075", "081", "085", "095", "097"]
+NORTH_VALLEY_FIPS = ["047", "067", "077", "099", "113"]
 
 
 def _scope(*regions: str) -> PublicScope:
@@ -76,9 +77,28 @@ def test_district_line_loads_once_its_terms_are_confirmed():
     assert plan.skipped == ()
 
 
-def test_north_valley_lines_wait_for_their_outlines():
+def test_committed_scope_loads_the_counties_of_both_regions():
+    plan = bnd.plan(PROJECT, config.load_public_scope(), TERMS, FOLDER)
+    assert plan.regions == ("bay-area", "north-valley")
+    assert [o.boundary_id for o in plan.outlines] == [
+        f"county-06{f}" for f in sorted(BAY_FIPS + NORTH_VALLEY_FIPS)
+    ]
+    assert {o.kind for o in plan.outlines} == {"county"}
+
+
+def test_county_outlines_do_not_overlap():
+    file = gpd.read_file(FOLDER / bnd.COUNTY_FILE).to_crs(PROJECT.crs_metric)
+    assert len(file) == len(BAY_FIPS + NORTH_VALLEY_FIPS)
+    assert sum(g.area for g in file.geometry) == pytest.approx(
+        shapely.union_all(file.geometry.values).area, rel=1e-9
+    )
+
+
+def test_a_county_missing_from_the_file_stops(tmp_path):
+    file = gpd.read_file(FOLDER / bnd.COUNTY_FILE)
+    file[file["COUNTYFP"].isin(BAY_FIPS)].to_file(tmp_path / bnd.COUNTY_FILE, driver="GeoJSON")
     with pytest.raises(bnd.MissingOutlines, match="047"):
-        bnd.plan(PROJECT, _scope("bay-area", "north-valley"), TERMS, FOLDER)
+        bnd.county_outlines(tmp_path / bnd.COUNTY_FILE, BAY_FIPS + NORTH_VALLEY_FIPS, "test")
 
 
 def test_nothing_in_scope_loads_nothing():
@@ -155,17 +175,9 @@ def test_feature_matches_what_the_view_and_build_write():
 
 def test_cli_dry_run_lists_and_writes_nothing(monkeypatch):
     monkeypatch.delenv("SUPABASE_DB_URL", raising=False)
-    monkeypatch.setattr(config, "load_public_scope", lambda: _scope("bay-area"))
     result = CliRunner().invoke(app, ["publish", "boundaries"])
     assert result.exit_code == 0, result.output
     assert "county-06085" in result.output and "Santa Clara County" in result.output
+    assert "county-06077" in result.output and "San Joaquin County" in result.output
     assert "carb-air-districts" in result.output
     assert "dry run: nothing was written" in result.output
-
-
-def test_cli_stops_while_a_region_in_the_scope_has_no_outline(monkeypatch):
-    # The committed scope holds the North Valley (ADR 0055); its counties are not in the file yet.
-    monkeypatch.delenv("SUPABASE_DB_URL", raising=False)
-    result = CliRunner().invoke(app, ["publish", "boundaries"])
-    assert result.exit_code == 2, result.output
-    assert "047" in result.output and "dry run" not in result.output
