@@ -94,9 +94,9 @@ def build_carbonmapper(raw: Path, out: Path) -> dict[str, int]:
         df["datetime"] = df["datetime"].dt.strftime("%Y-%m-%dT%H:%M:%SZ")
         df.to_csv(out / f"plumes_{name}.csv", index=False)
         counts[f"carbonmapper_plumes_{name}"] = len(df)
-    items = json.loads((pull / f"scenes_{carbonmapper.SCENE_COLLECTION}.json").read_text())
-    scenes = carbonmapper.scenes_table(items)
-    _geojson(scenes, out / f"scenes_{carbonmapper.SCENE_COLLECTION}.geojson")
+    # every scene collection in the pull, one row per scene (the list grows with each version)
+    scenes = carbonmapper.load_scenes(pull).sort_values(["acquired_utc", "scene_id"])
+    _geojson(scenes.reset_index(drop=True), out / "scenes.geojson")
     _copy_manifests([pull], out)
     counts["carbonmapper_scenes"] = len(scenes)
     return counts

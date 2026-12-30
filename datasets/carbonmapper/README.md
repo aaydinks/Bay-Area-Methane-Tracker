@@ -14,7 +14,7 @@ uv run mw datasets build --only carbonmapper
 |---|---|---|
 | `plumes_solid-waste.csv` | `/api/v1/catalog/plume-csv`, `sectors=6A` | Methane plumes labelled solid-waste disposal |
 | `plumes_all-sectors.csv` | `/api/v1/catalog/plume-csv`, no sector filter | Every methane plume, so plumes with a missing or wrong sector label are not lost before attribution |
-| `scenes_l2b-ch4-mfa-v3e.geojson` | `/api/v1/stac/search`, collection `l2b-ch4-mfa-v3e` | Scene outline, time, platform, and Carbon Mapper's detection limits for that scene (`pod10/50/90_kg_hr`) |
+| `scenes.geojson` | `/api/v1/stac/search`, every collection named `l2b-ch4-*` that `/api/v1/stac/collections` lists on the day of the pull | Scene outline, time, platform, processing version, and Carbon Mapper's detection limits for that scene where it gives them (`pod10/50/90_kg_hr`) |
 
 Both plume pulls ask for `plume_gas=CH4`, the nine-county box, `datetime` from
 2022-08-01, and leave `instruments` unset. Asset links (signed image URLs) are dropped
