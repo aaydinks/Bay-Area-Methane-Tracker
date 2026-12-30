@@ -15,7 +15,8 @@ searched them for plumes.
   are only in version 003.
 - **Simply adding them would have been wrong.** The estimates treat a clear pass with no plume as
   "looked and saw nothing". NASA's reviewed list of plumes also ends on August 31, so nobody the
-  project reads has looked at the newer scenes. An outside list reports plumes on two of those days.
+  project reads has looked at the newer scenes. An outside list, not rechecked here,
+  reports plumes on two of those days.
 
 ## What it adds
 
@@ -35,12 +36,13 @@ searched them for plumes.
   to the one in use. No pass is added and no estimate moves.
 - **An older gap came to light.** 73 clear EMIT passes between August 23, 2025 and August 21, 2026
   rest on NASA's plume list alone, and that list does not feed the estimates. For one of them, at
-  Kiefer on April 18, 2026, NASA lists a plume while the project's table says none.
-- **NASA has withdrawn plumes.** Its list for the project's area went from 43 to 18 in early
-  December 2026. The project's table still has all 43.
+  Kiefer on April 18, 2026, NASA lists a plume outline touching the landfill or its 500 m margin,
+  while the project's table says no plume.
+- **NASA's plume list got shorter.** Its list for the project's area went from 43 to 18 in early
+  December 2026. Why is not known. The project's table still has all 43.
 
 ## Still to do
 
 - **Find a plume search for the newer scenes:** a new NASA plume list, Carbon Mapper resuming its
   EMIT work, or another reviewed list. Each needs its own decision.
-- **Decide what to do about the 73 older passes and the withdrawn plumes.** Neither is changed here.
+- **Decide what to do about the 73 older passes and the plumes no longer listed.** Neither is changed here.

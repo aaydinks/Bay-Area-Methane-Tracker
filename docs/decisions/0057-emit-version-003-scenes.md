@@ -18,14 +18,15 @@ Checked live against NASA's catalogue (CMR, no login) on 2026-12-30, for the pro
 | Reviewed plumes, `EMITL2BCH4PLM` | 002 | 2026-08-31 23:59 UTC | none after 2026-08-31, in the box or anywhere |
 
 - **Version 003 does not replace version 002 for earlier dates.** In a slightly larger box
-  (-123.64, 36.7, -120.0, 39.0) it held 381 scenes up to 2026-08-31 against 481 in version 002.
+  (-123.64, 36.7, -120.0, 39.0) it held 381 scenes up to 2026-08-31 against 481 in version 002. One of
+  the 381, on 2023-04-04, is not in version 002; it is not read either.
 - **There is no version 003 plume product.** Carbon Mapper's own list of EMIT scenes, in the
   project's downloads, ends on 2025-08-22.
 - **So nothing the project reads has searched the later scenes for plumes.** A usable pass with
   no plume enters the model as "looked and saw nothing" (decision 0016). For these scenes nobody
   the project reads has looked. An outside list (UNEP's, read 2026-12-29 and not rechecked for
   this record) reports EMIT plumes at one landfill on 2026-09-26 and 2026-10-04, two of the six
-  days, so some of them do hold plumes.
+  days, so some of them may hold plumes.
 
 Counted as passes, the 20 scenes would add 67 passes, 41 of them usable, at 26 landfills, all
 of them recorded as passes with no plume.
@@ -85,6 +86,6 @@ of them recorded as passes with no plume.
   plume. For one, at Kiefer on 2026-04-18, NASA lists a plume outline that touches the landfill or
   its 500 m margin. These passes are left as they were; whether they should count needs its own
   decision.
-- **NASA has withdrawn plume outlines.** The catalogue listed 43 in the project's box until
-  2026-11-30 and 18 since 2026-12-07. The project keeps every outline it ever downloaded, so its
+- **NASA's catalogue no longer lists 25 of 43 plume outlines** in the project's box: 43 until
+  2026-11-30, 18 since 2026-12-07. Why is not known. The project keeps every outline it ever downloaded, so its
   table still has all 43.

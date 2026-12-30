@@ -35,8 +35,8 @@ VERSION = "002"
 VERSION_003 = "003"
 # The last day scenes are read from version 002; later ones come from version 003. From NASA's
 # catalogue (CMR), checked 2026-12-30: the version 002 scene collection ends
-# 2026-08-31T01:26Z and has no later scene. Version 003 also lists earlier scenes, but in the
-# project's box only some of those version 002 has, so it is never read for them.
+# 2026-08-31T01:26Z and has no later scene. Version 003 also lists earlier scenes, but far
+# fewer than version 002 around the project's counties, so it is never read for them.
 VERSION_002_THROUGH = date(2026, 8, 31)
 
 
