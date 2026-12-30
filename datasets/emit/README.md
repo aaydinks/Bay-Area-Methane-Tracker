@@ -11,7 +11,9 @@ are archived at NASA's LP DAAC.
 
 **Why version 002.** Version 1 kept enhancement data only for scenes with a plume.
 Version 2 keeps every scene, plume or not, and those no-plume scenes are the denominator
-of the pass table. The code refuses any granule that is not version 002.
+of the pass table. NASA ended version 002 on 2026-08-31. Later scenes are read from version
+003, but no plume search covers them, so they are held back from the pass table and are not in
+`scenes.geojson` (decision record 0057). Any other version stops the build.
 
 **Counts (pulled 2026-10-17):** 309 scenes in the nine-county box (156 in the pilot box),
 from 2022-08-10 to 2026-08-21, and 7 plume complexes. Only the 2024-08-07 complex

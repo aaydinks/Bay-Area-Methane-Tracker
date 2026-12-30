@@ -50,6 +50,13 @@ paths:
 ingest:
   start: 2022-08-01 # EMIT's first methane scenes are from 2022-08-10
   sentinel2_bbox: [-122.8, 37.3, -121.8, 38.4] # around the five pilot sites; scenes are many
+  # The last day a plume search covers EMIT's scenes. Later scenes are recorded in
+  # data/interim/emit_scenes_not_searched.parquet and never become passes, since a pass with
+  # no plume counts as "looked and saw nothing" (ADR 0016, ADR 0057).
+  # Source: NASA's catalogue (CMR), checked 2026-12-30. The reviewed plume product
+  # EMITL2BCH4PLM (version 002, the only one) ends 2026-08-31T23:59Z. Move this date only
+  # when a plume search covers the later scenes, with its own decision record.
+  emit_plume_search_through: 2026-08-31
 
 attribution:
   buffer_m: 500 # plume origin within polygon + buffer -> attributed to the site

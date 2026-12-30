@@ -4,8 +4,10 @@ The three sources of the pass table each have a ``write_*`` step that builds the
 tables from the finished pulls under ``data/raw`` and nothing else; ``ingest_*`` downloads a
 new pull and then calls it. ``mw rebuild`` calls only the ``write_*`` steps (ADR 0046).
 
-- EMIT: scene footprints -> ``interim/footprints/emit.parquet``; plume-complex
-  outlines (no rates yet) -> ``interim/emit_plume_outlines.parquet``.
+- EMIT: scene footprints -> ``interim/footprints/emit.parquet``; scenes after the last day a
+  plume search covers -> ``interim/emit_scenes_not_searched.parquet``, which no later step
+  reads (ADR 0057); plume-complex outlines (no rates yet) ->
+  ``interim/emit_plume_outlines.parquet``.
 - Sentinel-2: scene footprints -> ``interim/footprints/sentinel2.parquet``.
 - Carbon Mapper: aircraft and Tanager scene footprints ->
   ``interim/footprints/carbonmapper.parquet``; plumes with rates ->
@@ -153,18 +155,30 @@ def carbonmapper_pulls(raw: Path, through: datetime | None = None) -> list[Path]
     return provenance.through(carbonmapper.finished_pulls(raw), through)
 
 
+# What `mw ingest emit` and a refresh report; the reason is there only when scenes are held back
+EMIT_COUNTS = (
+    "emit_scenes",
+    "emit_scenes_held_back",
+    "held_back_because",
+    "emit_plume_complexes",
+)
+
+
 def ingest_emit(project: ProjectConfig, bbox: BBox, start: date, end: date) -> dict[str, int]:
     raw = project.resolve(project.paths.raw)
     emit.pull(emit.ENH, bbox, start, end, raw)
     emit.pull(emit.PLM, bbox, start, end, raw)
     counts = write_emit(project)
-    return {k: counts[k] for k in ("emit_scenes", "emit_plume_complexes")}
+    return {k: counts[k] for k in EMIT_COUNTS if k in counts}
 
 
 def write_emit(
     project: ProjectConfig, *, through: datetime | None = None, verify: bool = False
 ) -> dict:
     """Interim EMIT footprints and plume-complex outlines from every finished pull on disk.
+
+    Scenes dated after ``ingest.emit_plume_search_through`` go to their own table instead of
+    the footprints, so they never become passes (ADR 0057).
 
     Reads ``data/raw/emit`` only. ``through`` keeps the pulls started at or before that time;
     ``verify`` checks each pull's files against its manifest first.
@@ -184,9 +198,16 @@ def write_emit(
     def records(name: str) -> list[dict]:
         return [r for p in pulls[name] for r in emit.load_pull(p)]
 
-    n_fp = _write_footprints(
-        [emit.footprints(records(emit.ENH))], interim / "footprints" / "emit.parquet"
+    through_day = project.ingest.emit_plume_search_through
+    searched, held = emit.split_scenes(records(emit.ENH), through_day)
+    n_fp = _write_footprints([emit.footprints(searched)], interim / "footprints" / "emit.parquet")
+    # Written even when empty, so an earlier run's table is never left behind
+    n_held = _write_footprints(
+        [emit.footprints(held)], interim / "emit_scenes_not_searched.parquet"
     )
+    held_back: dict = {"emit_scenes_held_back": n_held}
+    if n_held:
+        held_back["held_back_because"] = f"no plume search covers scenes after {through_day}"
     outlines = emit.plume_outlines(records(emit.PLM)).drop_duplicates("granule_ur")
     outlines.to_parquet(interim / "emit_plume_outlines.parquet")
     return {
@@ -194,6 +215,7 @@ def write_emit(
         "newest_pull": max(found[-1].name for found in pulls.values()),
         "files_checked": checked,
         "emit_scenes": n_fp,
+        **held_back,
         "emit_plume_complexes": len(outlines),
     }
 

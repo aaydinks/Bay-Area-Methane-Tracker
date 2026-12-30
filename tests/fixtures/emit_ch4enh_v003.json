@@ -1,0 +1,156 @@
+[
+ {
+  "umm": {
+   "TemporalExtent": {
+    "RangeDateTime": {
+     "BeginningDateTime": "2026-09-26T20:38:57Z",
+     "EndingDateTime": "2026-09-26T20:39:09Z"
+    }
+   },
+   "GranuleUR": "EMIT_L2B_CH4ENH_003_20260926T203857",
+   "CloudCover": 94,
+   "SpatialExtent": {
+    "HorizontalSpatialDomain": {
+     "Geometry": {
+      "GPolygons": [
+       {
+        "Boundary": {
+         "Points": [
+          {
+           "Longitude": -122.23609355479326,
+           "Latitude": 36.47912714316811
+          },
+          {
+           "Longitude": -122.87592591779097,
+           "Latitude": 37.029706344309965
+          },
+          {
+           "Longitude": -123.55702348133956,
+           "Latitude": 36.54029898096742
+          },
+          {
+           "Longitude": -122.91614415533395,
+           "Latitude": 35.99366249938308
+          },
+          {
+           "Longitude": -122.23609355479326,
+           "Latitude": 36.47912714316811
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "CollectionReference": {
+    "ShortName": "EMITL2BCH4ENH",
+    "Version": "003"
+   },
+   "RelatedUrls": [
+    {
+     "URL": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/EMITL2BCH4ENH.003/EMIT_L2B_CH4ENH_003_20260926T203857/EMIT_L2B_CH4ENH_003_20260926T203857.tif",
+     "Description": "Download EMIT_L2B_CH4ENH_003_20260926T203857.tif",
+     "Type": "GET DATA"
+    },
+    {
+     "URL": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/EMITL2BCH4ENH.003/EMIT_L2B_CH4ENH_003_20260926T203857/EMIT_L2B_CH4ENHD1_003_20260926T203857.tif",
+     "Description": "Download EMIT_L2B_CH4ENHD1_003_20260926T203857.tif",
+     "Type": "GET DATA"
+    },
+    {
+     "URL": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/EMITL2BCH4ENH.003/EMIT_L2B_CH4ENH_003_20260926T203857/EMIT_L2B_CH4ENHD2_003_20260926T203857.tif",
+     "Description": "Download EMIT_L2B_CH4ENHD2_003_20260926T203857.tif",
+     "Type": "GET DATA"
+    },
+    {
+     "URL": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/EMITL2BCH4ENH.003/EMIT_L2B_CH4ENH_003_20260926T203857/EMIT_L2B_CH4SENS_003_20260926T203857.tif",
+     "Description": "Download EMIT_L2B_CH4SENS_003_20260926T203857.tif",
+     "Type": "GET DATA"
+    },
+    {
+     "URL": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/EMITL2BCH4ENH.003/EMIT_L2B_CH4ENH_003_20260926T203857/EMIT_L2B_CH4UNCERT_003_20260926T203857.tif",
+     "Description": "Download EMIT_L2B_CH4UNCERT_003_20260926T203857.tif",
+     "Type": "GET DATA"
+    }
+   ]
+  }
+ },
+ {
+  "umm": {
+   "TemporalExtent": {
+    "RangeDateTime": {
+     "BeginningDateTime": "2026-10-11T21:49:28Z",
+     "EndingDateTime": "2026-10-11T21:49:40Z"
+    }
+   },
+   "GranuleUR": "EMIT_L2B_CH4ENH_003_20261011T214928",
+   "CloudCover": 3,
+   "SpatialExtent": {
+    "HorizontalSpatialDomain": {
+     "Geometry": {
+      "GPolygons": [
+       {
+        "Boundary": {
+         "Points": [
+          {
+           "Longitude": -122.27363330999265,
+           "Latitude": 36.85328222404141
+          },
+          {
+           "Longitude": -121.73549932931827,
+           "Latitude": 37.46246650649461
+          },
+          {
+           "Longitude": -122.43524518340172,
+           "Latitude": 37.94504415259446
+          },
+          {
+           "Longitude": -122.97079745017386,
+           "Latitude": 37.331007527646115
+          },
+          {
+           "Longitude": -122.27363330999265,
+           "Latitude": 36.85328222404141
+          }
+         ]
+        }
+       }
+      ]
+     }
+    }
+   },
+   "CollectionReference": {
+    "ShortName": "EMITL2BCH4ENH",
+    "Version": "003"
+   },
+   "RelatedUrls": [
+    {
+     "URL": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/EMITL2BCH4ENH.003/EMIT_L2B_CH4ENH_003_20261011T214928/EMIT_L2B_CH4ENH_003_20261011T214928.tif",
+     "Description": "Download EMIT_L2B_CH4ENH_003_20261011T214928.tif",
+     "Type": "GET DATA"
+    },
+    {
+     "URL": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/EMITL2BCH4ENH.003/EMIT_L2B_CH4ENH_003_20261011T214928/EMIT_L2B_CH4ENHD1_003_20261011T214928.tif",
+     "Description": "Download EMIT_L2B_CH4ENHD1_003_20261011T214928.tif",
+     "Type": "GET DATA"
+    },
+    {
+     "URL": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/EMITL2BCH4ENH.003/EMIT_L2B_CH4ENH_003_20261011T214928/EMIT_L2B_CH4ENHD2_003_20261011T214928.tif",
+     "Description": "Download EMIT_L2B_CH4ENHD2_003_20261011T214928.tif",
+     "Type": "GET DATA"
+    },
+    {
+     "URL": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/EMITL2BCH4ENH.003/EMIT_L2B_CH4ENH_003_20261011T214928/EMIT_L2B_CH4SENS_003_20261011T214928.tif",
+     "Description": "Download EMIT_L2B_CH4SENS_003_20261011T214928.tif",
+     "Type": "GET DATA"
+    },
+    {
+     "URL": "https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/EMITL2BCH4ENH.003/EMIT_L2B_CH4ENH_003_20261011T214928/EMIT_L2B_CH4UNCERT_003_20261011T214928.tif",
+     "Description": "Download EMIT_L2B_CH4UNCERT_003_20261011T214928.tif",
+     "Type": "GET DATA"
+    }
+   ]
+  }
+ }
+]

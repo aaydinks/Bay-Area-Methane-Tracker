@@ -1,11 +1,15 @@
-"""NASA EMIT v2 methane products (docs/PLAN.md section 5, phase 2b).
+"""NASA EMIT methane products (docs/PLAN.md section 5, phase 2b).
 
-Collections (LP DAAC, version 002; version 1 was decommissioned March 26, 2026):
+Collections (LP DAAC; version 1 was decommissioned March 26, 2026):
 - ``EMITL2BCH4ENH``: per-scene methane enhancement. Its granule footprints are
-  EMIT's overpasses, available from CMR metadata without a login.
-- ``EMITL2BCH4PLM``: reviewed plume complexes. The footprint and time are in CMR
-  metadata; per-plume details are in a ``CH4PLMMETA`` JSON file that needs an
-  Earthdata login (``~/.netrc``).
+  EMIT's overpasses, available from CMR metadata without a login. Version 002 up to
+  its last day, version 003 after it (decision record 0057).
+- ``EMITL2BCH4PLM``: reviewed plume complexes, version 002 only; NASA has published no
+  version 003. The footprint and time are in CMR metadata; per-plume details are in a
+  ``CH4PLMMETA`` JSON file that needs an Earthdata login (``~/.netrc``).
+
+A scene is a pass only if a plume search covers its day. ``split_scenes`` holds back the
+scenes after ``ingest.emit_plume_search_through`` (config/project.yaml).
 
 Plumes are manually reviewed before release, so a scene with no plume is not
 proof of no leak. The model handles that through the detection curve and the
@@ -16,7 +20,7 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import geopandas as gpd
@@ -28,6 +32,12 @@ from methanewatch.provenance import PullManifest
 ENH = "EMITL2BCH4ENH"
 PLM = "EMITL2BCH4PLM"
 VERSION = "002"
+VERSION_003 = "003"
+# The last day scenes are read from version 002; later ones come from version 003. From NASA's
+# catalogue (CMR), checked 2026-12-30: the version 002 scene collection ends
+# 2026-08-31T01:26Z and has no later scene. Version 003 also lists earlier scenes, but in the
+# project's box only some of those version 002 has, so it is never read for them.
+VERSION_002_THROUGH = date(2026, 8, 31)
 
 
 def _polygon(umm: dict) -> Polygon:
@@ -41,6 +51,23 @@ def _time(umm: dict) -> str:
     return t["RangeDateTime"]["BeginningDateTime"] if "RangeDateTime" in t else t["SingleDateTime"]
 
 
+def _day(umm: dict) -> date:
+    return date.fromisoformat(_time(umm)[:10])  # CMR times are UTC
+
+
+def _version(umm: dict) -> str:
+    """The granule's collection version; raises on one the build does not expect."""
+    version = umm["CollectionReference"].get("Version", VERSION)
+    if version not in (VERSION, VERSION_003):
+        raise ValueError(f"refusing EMIT granule version {version}: {umm['GranuleUR']}")
+    if version == VERSION_003 and _day(umm) <= VERSION_002_THROUGH:
+        raise ValueError(
+            f"refusing EMIT granule version {version} dated {_day(umm)}: scenes up to "
+            f"{VERSION_002_THROUGH} are read from version {VERSION}: {umm['GranuleUR']}"
+        )
+    return version
+
+
 def _attr(umm: dict, name: str) -> str | None:
     for a in umm.get("AdditionalAttributes", []):
         if a["Name"] == name:
@@ -49,14 +76,18 @@ def _attr(umm: dict, name: str) -> str | None:
 
 
 def search_granules(
-    short_name: str, bbox: tuple[float, float, float, float], start: date, end: date
+    short_name: str,
+    bbox: tuple[float, float, float, float],
+    start: date,
+    end: date,
+    version: str = VERSION,
 ) -> list[dict]:
     """CMR search; returns raw UMM-G records (metadata only, no login needed)."""
     import earthaccess
 
     results = earthaccess.search_data(
         short_name=short_name,
-        version=VERSION,
+        version=version,
         bounding_box=bbox,
         temporal=(start.isoformat(), end.isoformat()),
         count=-1,
@@ -71,24 +102,47 @@ def pull(
     end: date,
     raw_root: Path,
 ) -> Path:
+    """Save one collection's scene list. For scenes, version 003 is asked too, for the days
+    after version 002's last one, and both answers go into the same file."""
+    params = {
+        "short_name": short_name,
+        "version": VERSION,
+        "bbox": bbox,
+        "start": start.isoformat(),
+        "end": end.isoformat(),
+    }
     records = search_granules(short_name, bbox, start, end)
-    manifest = PullManifest.start(
-        f"emit-{short_name.lower()}",
-        "earthaccess.search_data",
-        {
-            "short_name": short_name,
-            "version": VERSION,
-            "bbox": bbox,
-            "start": start.isoformat(),
-            "end": end.isoformat(),
-        },
-    )
+    if short_name == ENH and end > VERSION_002_THROUGH:
+        start_003 = max(start, VERSION_002_THROUGH + timedelta(days=1))
+        params["version_003_start"] = start_003.isoformat()
+        later = search_granules(short_name, bbox, start_003, end, VERSION_003)
+        # A search also returns a scene that began just before midnight on the day before
+        records += [r for r in later if _day(r["umm"]) >= start_003]
+    manifest = PullManifest.start(f"emit-{short_name.lower()}", "earthaccess.search_data", params)
     pull_dir = raw_root / "emit" / manifest.pull_id
     pull_dir.mkdir(parents=True, exist_ok=True)
     path = pull_dir / "granules.json"
     path.write_text(json.dumps(records, indent=1, default=str))
     manifest.finish(pull_dir, [path], n_records=len(records))
     return pull_dir
+
+
+def split_scenes(records: list[dict], searched_through: date) -> tuple[list[dict], list[dict]]:
+    """Scene records a plume search covers, and those held back because none does.
+
+    A scene is held back when it is dated after ``searched_through``, whichever version it
+    came from: counted as a pass it would read as "looked and saw nothing" (decision records
+    0016 and 0057). The two versions name a scene differently but give it the same start
+    time, so a version 003 record with a version 002 record's start time is dropped.
+    """
+    in_002 = {_time(r["umm"]) for r in records if _version(r["umm"]) == VERSION}
+    searched, held = [], []
+    for r in records:
+        u = r["umm"]
+        if _version(u) == VERSION_003 and _time(u) in in_002:
+            continue
+        (searched if _day(u) <= searched_through else held).append(r)
+    return searched, held
 
 
 def footprints(records: list[dict]) -> gpd.GeoDataFrame:
@@ -101,9 +155,7 @@ def footprints(records: list[dict]) -> gpd.GeoDataFrame:
     rows = []
     for r in records:
         u = r["umm"]
-        version = r["umm"]["CollectionReference"].get("Version", VERSION)
-        if version != VERSION:
-            raise ValueError(f"refusing EMIT granule version {version}: {u['GranuleUR']}")
+        _version(u)  # stops on a version the build does not expect
         cloud = u.get("CloudCover")
         rows.append(
             {
@@ -114,7 +166,8 @@ def footprints(records: list[dict]) -> gpd.GeoDataFrame:
                 "geometry": _polygon(u),
             }
         )
-    gdf = gpd.GeoDataFrame(rows, geometry="geometry", crs="EPSG:4326")
+    columns = ["scene_id", "instrument", "acquired_utc", "valid_frac", "geometry"]
+    gdf = gpd.GeoDataFrame(rows, columns=columns, geometry="geometry", crs="EPSG:4326")
     gdf["acquired_utc"] = pd.to_datetime(gdf["acquired_utc"], utc=True, format="ISO8601")
     return gdf
 
@@ -158,7 +211,7 @@ def data_urls(record: dict) -> dict[str, str]:
         url = u["URL"]
         if u.get("Type") == "GET DATA" and url.startswith("https://"):
             name = url.rsplit("/", 1)[-1]
-            part = name.split("_")[2]  # EMIT_L2B_<part>_002_...
+            part = name.split("_")[2]  # EMIT_L2B_<part>_<version>_...
             urls[part] = url
     return urls
 
