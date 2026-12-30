@@ -33,7 +33,8 @@ live in `tests/fixtures/`, so CI never touches the network.
 - The pilot area has 4 plume complexes: 2023-08-18, 2023-08-22, 2024-08-03 and
   2024-08-07. The last one is centred near Newby Island. Attribution waits for
   the site polygons.
-- The code refuses any granule whose collection version is not 002.
+- The code refuses any granule whose collection version is not 002. *(Changed by decision
+  0057: scenes after 2026-08-31 are read from version 003, and held back from the pass table.)*
 
 ### Sentinel-2 (Earth Search STAC, `sentinel-2-l1c`)
 

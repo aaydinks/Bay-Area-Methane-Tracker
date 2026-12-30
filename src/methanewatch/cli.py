@@ -628,7 +628,10 @@ def ingest_emit(
     end: Annotated[str | None, typer.Option(help="YYYY-MM-DD, default today")] = None,
     bbox: BBoxOpt = None,
 ) -> None:
-    """EMIT v2 scene footprints and plume-complex outlines (CMR metadata, no login)."""
+    """EMIT scene footprints and plume-complex outlines (CMR metadata, no login).
+
+    Scenes after the last day a plume search covers are recorded apart and are not passes.
+    """
     from methanewatch.ingest import pipeline
 
     project = config.load_project()

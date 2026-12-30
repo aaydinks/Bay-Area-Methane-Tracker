@@ -7,7 +7,7 @@ built from: the endpoint, the query, the time, and a sha256 hash of each raw fil
 
 | Folder | Source | What is here | Committed? |
 |---|---|---|---|
-| [`emit/`](emit/) | NASA EMIT, LP DAAC, version 002 | Scene outlines (every EMIT look, plume or not) and plume-complex outlines | Yes |
+| [`emit/`](emit/) | NASA EMIT, LP DAAC, version 002 | Scene outlines (every EMIT look up to 2026-08-31, plume or not) and plume-complex outlines | Yes |
 | [`carbonmapper/`](carbonmapper/) | Carbon Mapper data API | Plume list (solid waste and all sectors) and scene outlines with detection limits | **No.** Only the README and manifests. The data are non-commercial and not for redistribution |
 | [`sentinel2/`](sentinel2/) | ESA Copernicus Sentinel-2 Level-1C | Scene list, and small band crops around the pilot sites on plume days and reference days | Yes |
 | [`census/`](census/) | US Census 2020 blocks (TIGER/Line) | Block population for the nine Bay Area counties, block outlines near the pilot sites | Yes |

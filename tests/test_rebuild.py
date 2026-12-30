@@ -30,6 +30,7 @@ from methanewatch.sentinel2 import siteclear, sitecloud
 FX = Path(__file__).parent / "fixtures"
 LON, LAT = -121.9, 37.3  # inside the recorded Sentinel-2 tile and EMIT scenes
 ULX, ULY = 499980.0, 4200000.0  # a tile grid for the stand-in Sen2Cor windows
+HELD_BACK = "emit_scenes_not_searched"
 TABLES = ("overpasses", "detections", "plumes_attributed", "unmatched_plumes", "s2_site_clear")
 
 
@@ -269,9 +270,10 @@ def test_rebuild_gives_the_tables_a_refresh_made_from_the_same_downloads(tmp_pat
     recorded = {emit.ENH: "emit_ch4enh.json", emit.PLM: "emit_ch4plm.json"}
     calls = []
 
-    def granules(short_name, bbox, start, end):
+    def granules(short_name, bbox, start, end, version="002"):
         calls.append("emit")
-        return json.loads((FX / recorded[short_name]).read_text())
+        name = "emit_ch4enh_v003.json" if version == "003" else recorded[short_name]
+        return json.loads((FX / name).read_text())
 
     def scenes(bbox, start, end, *, max_cloud=100.0):
         calls.append("sentinel2")
@@ -298,7 +300,8 @@ def test_rebuild_gives_the_tables_a_refresh_made_from_the_same_downloads(tmp_pat
     assert refreshed["ok"], refreshed["steps"]
     downloads = len(calls)
     assert {"emit", "sentinel2", "carbonmapper", "window"} <= set(calls)
-    want = {t: pd.read_parquet(interim / f"{t}.parquet") for t in TABLES}
+    want = {t: pd.read_parquet(interim / f"{t}.parquet") for t in (*TABLES, HELD_BACK)}
+    assert len(want[HELD_BACK]) == 2  # the version 003 scenes the refresh also asked for
     shutil.rmtree(interim)
 
     m = rebuild.run(project)

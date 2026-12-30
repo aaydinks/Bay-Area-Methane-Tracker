@@ -48,6 +48,10 @@ def in_emit_outage(t: pd.Series) -> pd.Series:
 
 
 def build_emit(raw: Path, out: Path) -> dict[str, int]:
+    """Scenes a plume search covers (the pass table's own list, ADR 0057) and plume complexes."""
+    from methanewatch.config import load_project
+
+    searched_through = load_project().ingest.emit_plume_search_through
     out.mkdir(parents=True, exist_ok=True)
     counts = {}
     for short, name in [(emit.ENH, "scenes"), (emit.PLM, "plume_complexes")]:
@@ -55,6 +59,8 @@ def build_emit(raw: Path, out: Path) -> dict[str, int]:
         records = {r["umm"]["GranuleUR"]: r for p in pulls for r in emit.load_pull(p)}
         recs = list(records.values())
         if short == emit.ENH:
+            recs, held = emit.split_scenes(recs, searched_through)
+            counts["emit_scenes_held_back"] = len(held)
             gdf = emit.footprints(recs).drop(columns=["valid_frac"])
             gdf["cloud_cover_pct"] = [r["umm"].get("CloudCover") for r in recs]
             gdf["in_outage"] = in_emit_outage(gdf["acquired_utc"])
@@ -227,6 +233,7 @@ def build_emit_files(raw: Path, root: Path, sites: gpd.GeoDataFrame, half_m: flo
     Windows cover every EMIT scene whose outline touches a site's square window, so
     partial looks are kept; coverage is scored per site boundary downstream.
     """
+    from methanewatch.config import load_project
     from methanewatch.provenance import PullManifest
 
     out = root / "emit"
@@ -255,7 +262,10 @@ def build_emit_files(raw: Path, root: Path, sites: gpd.GeoDataFrame, half_m: flo
         for p in sorted((raw / "emit").glob("emit-emitl2bch4enh-*"))
         for r in emit.load_pull(p)
     }
-    scenes = emit.footprints(list(enh.values()))
+    searched, _ = emit.split_scenes(
+        list(enh.values()), load_project().ingest.emit_plume_search_through
+    )
+    scenes = emit.footprints(searched)
     index = []
     for site in sites.to_crs("EPSG:32610").itertuples():
         ref = sites[sites["site_id"] == site.site_id].iloc[0]

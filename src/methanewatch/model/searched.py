@@ -11,9 +11,10 @@ no search has run. Sentinel-2's own search (source ``s2-local``) has not run yet
 passes stay out of a default fit.
 
 The rule is per instrument, not per pass: a search that covered only some of an
-instrument's passes still lets every pass in. The plume tables are read when the fit runs,
-so ``mw coverage build`` must have run after the newest one (``mw refresh`` runs the steps
-in that order).
+instrument's passes still lets every pass in. EMIT is the exception: its scenes after the
+last day a plume search covers are held back before they become passes (ADR 0057). The plume
+tables are read when the fit runs, so ``mw coverage build`` must have run after the newest
+one (``mw refresh`` runs the steps in that order).
 """
 
 from __future__ import annotations

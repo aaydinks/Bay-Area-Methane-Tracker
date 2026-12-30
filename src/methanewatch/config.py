@@ -113,6 +113,15 @@ class Ingest(_Strict):
 
     start: date
     sentinel2_bbox: BBox
+    # EMIT scenes dated after this day are recorded but never become passes, because no plume
+    # search covers them (ADR 0057)
+    emit_plume_search_through: date
+
+    @model_validator(mode="after")
+    def _search_ends_inside_the_window(self) -> Ingest:
+        if self.emit_plume_search_through < self.start:
+            raise ValueError("ingest.emit_plume_search_through is before ingest.start")
+        return self
 
 
 class Severity(_Strict):
