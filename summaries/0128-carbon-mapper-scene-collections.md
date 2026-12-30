@@ -1,6 +1,6 @@
 # PR #128: Carbon Mapper scenes the download was not reading
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/128)
+**Status:** merged 2026-12-30 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/128)
 
 ## In one sentence
 
