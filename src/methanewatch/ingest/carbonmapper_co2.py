@@ -44,11 +44,7 @@ PLUMES = "cm_co2_plumes"
 
 def scene_collections(client: httpx.Client) -> list[str]:
     """The scene-level CO2 collections Carbon Mapper lists today."""
-    listed = carbonmapper._get(client, "/stac/collections", []).json()["collections"]
-    ids = sorted(c["id"] for c in listed if c["id"].startswith(SCENE_PREFIX))
-    if not ids:
-        raise RuntimeError(f"Carbon Mapper lists no collection named {SCENE_PREFIX}*")
-    return ids
+    return carbonmapper.scene_collections(client, SCENE_PREFIX)
 
 
 def pull(bbox: BBox, start: date, end: date, raw_root: Path) -> Path:

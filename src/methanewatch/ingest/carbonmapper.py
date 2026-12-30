@@ -12,7 +12,10 @@ answer without a token; a token in ``CARBON_MAPPER_API_KEY`` is sent when set.
   and the per-scene detection quantiles (``cm:pod``, kg/hr at 10, 50 and 90%).
   Each processing version has its own collection, and a plume's scene is in the
   collection of the plume's version (GAO v1 plumes are in ``l2b-ch4-mf-v1``), so
-  the pass list is built from all of them.
+  the pass list is built from all of them. Carbon Mapper adds a collection for
+  each new version, so the list is read from ``/stac/collections`` at each pull:
+  a fixed list written on 2026-10-27 missed two later versions and one older
+  one, and their scenes never became passes.
 
 Rates (``emission_auto`` and its uncertainty) are in kg/hr, the unit the API
 spec gives for its emission filters.
@@ -38,18 +41,7 @@ from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponen
 from methanewatch.provenance import PullManifest
 
 API = "https://api.carbonmapper.org/api/v1"
-SCENE_COLLECTION = "l2b-ch4-mfa-v3e"  # newest version; carries the cm:pod quantiles
-# Scene collections with Bay Area scenes, checked against /stac/collections on 2026-10-27.
-SCENE_COLLECTIONS = (
-    "l2b-ch4-mf-v1",
-    "l2b-ch4-mfa-v1",
-    "l2b-ch4-mfa-v3",
-    "l2b-ch4-mfa-v3a",
-    "l2b-ch4-mfa-v3b",
-    "l2b-ch4-mfa-v3c",
-    "l2b-ch4-mfa-v3d",
-    SCENE_COLLECTION,
-)
+SCENE_PREFIX = "l2b-ch4-"  # every scene-level methane collection, whatever its version
 # Carbon Mapper instrument and platform codes -> keys in config/instruments.yaml
 INSTRUMENTS = {
     "gao": "aircraft",
@@ -126,10 +118,23 @@ def plume_csv(
     return pd.concat(pages, ignore_index=True)
 
 
+def scene_collections(client: httpx.Client, prefix: str = SCENE_PREFIX) -> list[str]:
+    """The scene-level collections Carbon Mapper lists today whose id starts with ``prefix``.
+
+    One collection per processing version and filter. A scene that sits in several of them
+    keeps one id, so reading them all adds scenes and never counts one twice.
+    """
+    listed = _get(client, "/stac/collections", []).json()["collections"]
+    ids = sorted(c["id"] for c in listed if c["id"].startswith(prefix))
+    if not ids:
+        raise RuntimeError(f"Carbon Mapper lists no collection named {prefix}*")
+    return ids
+
+
 def stac_scenes(
-    client: httpx.Client, bbox: BBox, start: date, end: date, collection: str = SCENE_COLLECTION
+    client: httpx.Client, bbox: BBox, start: date, end: date, collection: str
 ) -> list[dict]:
-    """Scene-level STAC items touching ``bbox`` between ``start`` and ``end``."""
+    """Scene-level STAC items of ``collection`` touching ``bbox`` from ``start`` to ``end``."""
     items: list[dict] = []
     while True:
         params = [
@@ -160,7 +165,6 @@ def pull(bbox: BBox, start: date, end: date, raw_root: Path) -> Path:
             "end": end.isoformat(),
             "plume_gas": "CH4",
             "plume_pulls": {"solid-waste": ["6A"], "all-sectors": None},
-            "scene_collections": list(SCENE_COLLECTIONS),
         },
     )
     with httpx.Client(headers=_headers(), follow_redirects=True) as client:
@@ -168,7 +172,9 @@ def pull(bbox: BBox, start: date, end: date, raw_root: Path) -> Path:
             name: plume_csv(client, bbox, start, sectors=sectors)
             for name, sectors in [("solid-waste", ["6A"]), ("all-sectors", None)]
         }
-        scenes = {c: stac_scenes(client, bbox, start, end, c) for c in SCENE_COLLECTIONS}
+        collections = scene_collections(client)
+        scenes = {c: stac_scenes(client, bbox, start, end, c) for c in collections}
+        manifest.params["scene_collections"] = collections
         manifest.params["token_used"] = "Authorization" in client.headers
     pull_dir = raw_root / "carbonmapper" / manifest.pull_id
     pull_dir.mkdir(parents=True, exist_ok=True)

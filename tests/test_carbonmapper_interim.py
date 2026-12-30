@@ -131,3 +131,91 @@ def test_no_emit_scene_inside_the_outage():
     # already counts as "no look", not as a look with no plume.
     scenes = gpd.read_file("datasets/emit/scenes.geojson")
     assert not datasets.in_emit_outage(pd.to_datetime(scenes["acquired_utc"], utc=True)).any()
+
+
+class _Response:
+    def __init__(self, text="", payload=None):
+        self.text = text
+        self._payload = payload
+
+    def json(self):
+        return self._payload
+
+
+def _fake_api(monkeypatch, listed, scenes_by_collection, calls):
+    """Stand in for the API: no plumes, the collection list, one page per collection."""
+
+    def get(client, path, params):
+        calls.append((path, dict(params)))
+        if path == "/catalog/plume-csv":
+            return _Response(text="plume_id,datetime,modified\n")
+        if path == "/stac/collections":
+            return _Response(payload={"collections": [{"id": i} for i in listed]})
+        items = scenes_by_collection.get(dict(params)["collections"], [])
+        return _Response(payload={"features": items, "numberMatched": len(items)})
+
+    monkeypatch.setattr(carbonmapper, "_get", get)
+
+
+def _pull(tmp_path):
+    start, end = pd.Timestamp("2022-08-01").date(), pd.Timestamp("2026-12-29").date()
+    return carbonmapper.pull((-122.2, 37.3, -121.8, 37.6), start, end, tmp_path / "raw")
+
+
+def test_the_pull_searches_every_methane_scene_collection_the_api_lists(tmp_path, monkeypatch):
+    # The API lists a collection per processing version. A version added after the code was
+    # written (here v3g) and an older one nobody had listed (mf-j001) must both be searched.
+    listed = [
+        "l2b-ch4",  # the parent collection: no dash after "ch4", so not a scene collection
+        "l2b-ch4-mfa-v3g",
+        "l2b-ch4-mfa-v3e",
+        "l2b-ch4-mf-j001",
+        "l2b-co2-mfa-v3e",
+        "l3a-ime-ch4-mfa-v3g",
+        "l2b-rgb-v3g",
+    ]
+    scenes = {
+        "l2b-ch4-mfa-v3e": [_item("t1", "tan-1", "2026-10-18T18:56:21Z")],
+        "l2b-ch4-mfa-v3g": [
+            _item("t1", "tan-1", "2026-10-18T18:56:21Z", "v3g"),  # also in v3e: one scene
+            _item("t2", "tan-2", "2026-11-25T18:45:29Z", "v3g"),
+        ],
+        "l2b-ch4-mf-j001": [_item("g1", "gao", "2024-04-09T19:00:00Z", "j001")],
+    }
+    calls = []
+    _fake_api(monkeypatch, listed, scenes, calls)
+    pull_dir = _pull(tmp_path)
+
+    searched = [params["collections"] for path, params in calls if path == "/stac/search"]
+    assert searched == ["l2b-ch4-mf-j001", "l2b-ch4-mfa-v3e", "l2b-ch4-mfa-v3g"]
+    manifest = json.loads((pull_dir / "manifest.json").read_text())
+    assert manifest["params"]["scene_collections"] == searched
+    assert sorted(p.name for p in pull_dir.glob("scenes_*.json")) == [
+        f"scenes_{c}.json" for c in searched
+    ]
+
+    fp = carbonmapper.footprints(carbonmapper.load_scenes(pull_dir)).set_index("scene_id")
+    assert sorted(fp.index) == ["g1", "t1", "t2"]  # t1 once, though two collections hold it
+    assert fp.loc["t2", "instrument"] == "tanager1"
+    assert fp.loc["g1", "instrument"] == "aircraft"
+
+
+def test_the_pull_stops_when_the_api_lists_no_methane_scene_collection(tmp_path, monkeypatch):
+    _fake_api(monkeypatch, ["l2b-co2-mfa-v3e", "l2b-ch4"], {}, [])
+    with pytest.raises(RuntimeError, match="no collection named l2b-ch4-"):
+        _pull(tmp_path)
+    assert not (tmp_path / "raw").exists()  # a failed pull leaves nothing behind
+
+
+def test_the_scene_file_built_for_datasets_holds_every_collection(tmp_path, monkeypatch):
+    listed = ["l2b-ch4-mfa-v3e", "l2b-ch4-mfa-v3g"]
+    scenes = {
+        "l2b-ch4-mfa-v3e": [_item("t1", "tan-1", "2026-10-18T18:56:21Z")],
+        "l2b-ch4-mfa-v3g": [_item("t2", "tan-2", "2026-11-25T18:45:29Z", "v3g")],
+    }
+    _fake_api(monkeypatch, listed, scenes, [])
+    _pull(tmp_path)
+    counts = datasets.build_carbonmapper(tmp_path / "raw", tmp_path / "out")
+    assert counts["carbonmapper_scenes"] == 2
+    built = gpd.read_file(tmp_path / "out" / "scenes.geojson")
+    assert list(built["scene_id"]) == ["t1", "t2"]
