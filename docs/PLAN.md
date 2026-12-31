@@ -867,3 +867,11 @@ CalRecycle's Solid Waste Information System (SWIS) is already the source of the 
 - **Wording:** the inspector's note on the day, the agency's own record, not a finding by this project, and not a survey of methane at the landfill's surface. SWIS's own heading for the first kind of item is never printed.
 - **Terms:** the landfill details are CalRecycle's own information, which its Conditions of Use call public domain, so they are open. The inspection records are filed by the local agencies, so everything counted from them (the yearly counts, and the number, oldest and newest of the inspections on file) stays in review copies until CalRecycle confirms it may be shown.
 - **Not used:** the inspection records are not proposed as dated records for `checks.csv` in this step; an inspection is a visit, not a repair, and the before/after test would need a hand check of each.
+
+### 18.5 NASA's reviewed EMIT plumes (ADR 0061)
+
+- **Source.** `EMITL2BCH4PLM` version 002: NASA's reviewed plume complexes, already pulled as outlines. Each has a metadata file with NASA's rate and uncertainty in kg/hr, behind a free Earthdata login.
+- **Step.** `mw ingest emit-plumes` saves the files and writes `data/interim/plumes/emit-v2.parquet`; run `mw coverage build` after it. It is not part of a refresh, which reuses the files already saved.
+- **Rules.** A complex NASA no longer lists is kept on record and not counted. A complex is tied to a landfill by its outline. Where Carbon Mapper has the same plume, NASA's is set aside.
+- **Status.** Built and tested; the files are not read yet, because the Earthdata token expired on 2026-12-16. Until they are, no pass changes. At most four can: Forward on 2023-06-22, 2025-06-15 and 2025-08-22, and Kiefer on 2026-04-18.
+- **Open.** A plume with no rate leaves its pass counted as "looked and saw nothing".

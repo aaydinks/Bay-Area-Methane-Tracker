@@ -65,7 +65,7 @@ def build_emit(raw: Path, out: Path) -> dict[str, int]:
             gdf["cloud_cover_pct"] = [r["umm"].get("CloudCover") for r in recs]
             gdf["in_outage"] = in_emit_outage(gdf["acquired_utc"])
         else:
-            gdf = emit.plume_outlines(recs)
+            gdf = emit.complexes(pulls)  # with whether NASA still lists each one (ADR 0061)
         gdf = gdf.sort_values("acquired_utc").reset_index(drop=True)
         _geojson(gdf, out / f"{name}.geojson")
         _copy_manifests(pulls, out)

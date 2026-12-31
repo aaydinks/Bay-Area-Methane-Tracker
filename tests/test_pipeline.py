@@ -92,6 +92,7 @@ def test_pipeline_on_fixture(tmp_path):
         "s2_tile_fallback": 0,
         "detections": 1,
         "unmatched_plumes": 1,
+        "emit_plumes_repeated": 0,
     }
     att = pd.read_parquet(interim / "plumes_attributed.parquet").set_index("plume_id")
     assert att.loc["p2", "attribution"] == "ambiguous"  # compost facility within the buffer

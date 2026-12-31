@@ -54,10 +54,16 @@ sources:
     instruments: [emit]
     raw_publishable: true
     derived_publishable: true
-    confirmed: true # NASA open data; only the citation wording is still to check
-    checked_on: 2026-10-30
-    terms_url: "https://lpdaac.usgs.gov/products/emitl2bch4plmv002/"
-    credit_line: "NASA EMIT L2B methane products (v002), NASA LP DAAC" # exact citation: check
+    # NASA's scene list and its reviewed plume complexes, with NASA's own rates (ADR 0061).
+    # NASA's open data portal, read 2026-12-30, lists the plume product with access level
+    # "public" and the licence "https://www.usa.gov/government-works". NASA's data use policy
+    # says data from its missions are CC0 unless marked otherwise; that page turns away
+    # automated readers, so this comes from a search result: check by hand. The DOIs are from
+    # NASA's catalogue record. Carbon Mapper's copies of EMIT plumes stay under `carbonmapper`.
+    confirmed: true
+    checked_on: 2026-12-30
+    terms_url: "https://data.nasa.gov/dataset/emit-l2b-estimated-methane-plume-complexes-60-m-v002"
+    credit_line: "NASA EMIT L2B methane products (v002), NASA LP DAAC, doi:10.5067/EMIT/EMITL2BCH4ENH.002 and doi:10.5067/EMIT/EMITL2BCH4PLM.002"
   s2-local:
     display_name: "ESA Copernicus Sentinel-2 L1C"
     instruments: [sentinel2]

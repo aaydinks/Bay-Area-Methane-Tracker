@@ -640,6 +640,24 @@ def ingest_emit(
     typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
 
 
+@ingest_app.command("emit-plumes")
+def ingest_emit_plumes() -> None:
+    """NASA's own file for each reviewed EMIT plume complex: emission rate and uncertainty.
+
+    Needs an Earthdata login (EARTHDATA_TOKEN in .env, or ~/.netrc). Run it after
+    `mw ingest emit`, and `mw coverage build` after it. A refused login saves nothing.
+    Decision record 0061.
+    """
+    from methanewatch.ingest import pipeline
+
+    try:
+        counts = _run_or_exit(pipeline.ingest_emit_plumes, config.load_project())
+    except PermissionError as exc:
+        typer.secho(str(exc), fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=2) from exc
+    typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
+
+
 @ingest_app.command("calrecycle")
 def ingest_calrecycle() -> None:
     """CalRecycle SWIS sites with a landfill activity in the project's counties (about 5 minutes

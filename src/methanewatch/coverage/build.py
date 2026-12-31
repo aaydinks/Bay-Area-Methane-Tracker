@@ -6,6 +6,10 @@ and normalized plumes to ``data/interim/plumes/<source>.parquet``. This step
 writes ``overpasses.parquet``, ``detections.parquet`` and
 ``unmatched_plumes.parquet`` to ``data/interim``.
 
+NASA's EMIT complexes, when their table exists, are attributed by outline. Those Carbon
+Mapper also has are set aside in ``emit_plumes_repeated.parquet`` before anything is counted
+(ADR 0061); no later step reads that table.
+
 Sentinel-2 passes are built only for sites of the tiers in
 ``coverage.sentinel2_site_tiers`` (``config/project.yaml``). They take Sen2Cor's clear
 share over each site from ``data/interim/s2_site_clear.parquet`` (``mw s2 site-clear``,
@@ -28,6 +32,7 @@ from methanewatch.coverage.overpasses import (
     build_detections,
     from_footprints,
     sentinel2_sites,
+    split_repeated_emit,
 )
 
 # Footprint file stem -> coverage_source label
@@ -80,6 +85,15 @@ def build(project: ProjectConfig) -> dict[str, int]:
             metric_crs=project.crs_metric,
             waste_sectors=project.attribution.waste_sectors,
         )
+    counts = {}
+    repeated_path = interim / "emit_plumes_repeated.parquet"
+    if (plumes["source"] == "emit-v2").any():
+        plumes, repeated = split_repeated_emit(plumes.drop(columns="outline_wkt", errors="ignore"))
+        plumes = plumes.reset_index(drop=True)
+        repeated.to_parquet(repeated_path)
+        counts["emit_plumes_repeated"] = len(repeated)
+    else:
+        repeated_path.unlink(missing_ok=True)
     detections, unmatched = build_detections(overpasses, plumes)
 
     overpasses.to_parquet(interim / "overpasses.parquet")
@@ -95,6 +109,7 @@ def build(project: ProjectConfig) -> dict[str, int]:
         "s2_tile_fallback": int((s2 & (source == schemas.VALID_FRAC_TILE)).sum()),
         "detections": int(detections["detected"].sum()),
         "unmatched_plumes": len(unmatched),
+        **counts,
     }
 
 
