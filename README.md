@@ -59,7 +59,7 @@ docs/               plan, decision records, technical note, briefing
 | Ingest | `mw ingest carbonmapper / carbonmapper-co2 / carbonmapper-history / emit / ghgrp / ghgrp-detail / lmop / calenviroscreen / aqs / aqi / webfire / notices / pollutants / nei / climate-trace / plume-notices` | — |
 | Map layer about the air (context) | `mw context pm25-layer` (writes `web/public/context/`, committed) | — |
 | County and air district lines on the map | `mw publish boundaries` (dry run; `--apply` writes the database's `boundaries` table) | public scope and confirmed terms only |
-| Overpasses | `mw coverage build`; `mw rebuild` builds the same table from the downloads saved under `data/raw` with the network forbidden (`--through YYYY-MM-DD` reads only downloads started by then; ADR 0046) | `mw validate gate1` |
+| Overpasses | `mw coverage build`; `mw rebuild` builds the same table from the downloads saved under `data/raw` with the network forbidden (`--through YYYY-MM-DD` reads only downloads started by then; ADR 0046). Both list plumes on a landfill that no pass counts, and warn when a scene list may be missing (`data/interim/plumes_without_pass.parquet`, docs/PLAN.md §18.5) | `mw validate gate1` |
 | Sentinel-2 | `mw s2 search …`, `mw s2 site-clear` | `mw validate gate2` |
 | Persistence model | `mw model fit` | `mw validate synthetic` (85–95% coverage), `mw validate holdout` (checks the official fit; `--run-id` for another), `mw validate operator --run-id <fit>`, `mw validate sensitivity` (refits with the detection limits halved and doubled and with fewer plumes released; no pass mark), `mw validate reproduce` (fits each named run again and requires its stored figures back exactly; `make all` runs `mw rebuild` and then this), `mw validate detection-limits` (sets the assumed detection limits beside Carbon Mapper's own per-scene figures and refits under them; no pass mark, changes nothing) |
 | Dashboard preview | `mw model demo`, then `mw report build --run-id demo-…` | — (SYNTHETIC, labelled) |
@@ -107,6 +107,11 @@ example after a new EMIT pass, or when no usable fit is named, the snapshot has 
 not marked review: the review site shows the newest review copy, and it keeps the one with estimates. The run
 stops at `review`, says which passes changed, and shows the notification. To bring the review copy up to date,
 run `mw model fit`, check the fit, name it in `publish.official_model_run` on `main`, and run the job again.
+The run also stops at `review`, leaving a draft, when a plume on a landfill has no scene on file that day, which
+means a scene list may be missing. The refresh step's warning says which instrument and how many, and
+`data/interim/plumes_without_pass.parquet` names them. If nothing turns out to be missing and the official fit
+still matches, mark the draft by hand with `mw publish set-visibility <id> review`. If the fit no longer matches
+either, settle the scene list first, then fit again: a draft without estimates is not to be marked review.
 Once the registry holds sites of more than one tier, `mw model fit` and `mw repair run` stop until told which
 sites to use (`--tier pilot`, or `--site` per site), and the run manifest records the choice. `mw repair run
 --fit <run>` draws its control sites from the sites of that fit. Sentinel-2 passes are built only for the tiers

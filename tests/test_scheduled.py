@@ -740,3 +740,57 @@ def test_touch_runs_a_read_only_select(monkeypatch):
     monkeypatch.setattr(psycopg, "connect", connect)
     load.touch(DSN)
     assert seen == {"sql": "select 1", "kw": {"connect_timeout": 10, "autocommit": True}}
+
+
+def add_unlisted_plume(monkeypatch, root):
+    """Every Carbon Mapper pull now also gives a plume on a day with no scene."""
+    usual = pipeline.ingest_carbonmapper
+
+    def with_unlisted_plume(project, bbox, start, end):
+        result = usual(project, bbox, start, end)
+        path = root / "interim" / "plumes" / "carbonmapper.parquet"
+        table = pd.read_parquet(path)
+        extra = table.assign(plume_id="p2", acquired_utc=DAYS[2] + pd.Timedelta(days=3))
+        pd.concat([table, extra]).to_parquet(path)
+        return result
+
+    monkeypatch.setattr(pipeline, "ingest_carbonmapper", with_unlisted_plume)
+
+
+def test_a_plume_with_no_scene_on_file_leaves_the_copy_a_draft(world, monkeypatch):
+    project, root, calls = world
+    add_unlisted_plume(monkeypatch, root)
+    m = scheduled.run(project)
+
+    # The plume matches no pass, so the fit's detections are unchanged and it is still carried
+    assert m["model_run_id"] == FIT
+    refreshed = m["steps"]["refresh"]
+    assert refreshed["ok"] and refreshed["plumes_scene_missing"] == 1
+    assert "emit: 1 on 1 landfill-day(s)" in refreshed["warning"]
+    assert calls["push"] == [DSN] and calls["visibility"] == [] and calls["hook"] == []
+    assert not m["ok"] and m["stopped_at"] == "review" and m["visibility"] is None
+    assert f"{m['publish_id']} stays a draft" in m["reason"]
+    assert "no scene on file" in m["reason"]
+    assert f"mw publish set-visibility {m['publish_id']} review" in m["reason"]
+
+    # Without a push there is no review step, so the warning is printed with the refresh
+    monkeypatch.setattr("methanewatch.config.load_project", lambda: project)
+    result = CliRunner().invoke(app, ["scheduled-run", "--no-push"])
+    assert result.exit_code == 0, result.output
+    assert "WARNING: 1 plume(s)" in result.output
+
+
+def test_a_missing_scene_and_a_stale_fit_never_suggest_marking_the_copy_by_hand(world, monkeypatch):
+    project, root, calls = world
+    det = fit_detections(root)
+    det.drop(index=det.index[~det["detected"]][0]).to_parquet(
+        root / "processed" / "runs" / f"{FIT}-detections.parquet"
+    )
+    add_unlisted_plume(monkeypatch, root)
+    m = scheduled.run(project)
+
+    assert m["stopped_at"] == "review" and calls["visibility"] == [] and calls["hook"] == []
+    reason = m["reason"]
+    assert reason.index("no scene on file") < reason.index("no longer matches")
+    assert "Settle this before fitting again" in reason
+    assert "publish.official_model_run" in reason and "set-visibility" not in reason

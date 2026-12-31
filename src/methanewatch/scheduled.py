@@ -8,6 +8,8 @@ The steps, in order. Nothing after a failed step runs:
    (``methanewatch.refresh``). A refresh in which any source failed stops the run: the
    publication's "data through" date is the refresh's end date, so publishing would label
    older data as current.
+   A plume on a landfill that no scene on file holds does not stop the refresh, but the step
+   records a warning and the copy stays a draft (step 6).
 2. ``datasets``: rewrite ``datasets/emit``, ``datasets/sentinel2`` and ``datasets/carbonmapper``
    from the pulls. The annual sources (census, boundaries, GHGRP, CalRecycle) and the pixel steps
    stay manual (ADR 0011). The changes are left for the owner to review and commit.
@@ -25,10 +27,11 @@ The steps, in order. Nothing after a failed step runs:
    estimates when it is carried and none otherwise. Check results stay empty.
 5. ``push``: load it into the database as a draft (``SUPABASE_DB_URL`` in ``.env``). This runs
    with or without estimates, so the free database plan never sees seven quiet days (ADR 0009).
-6. ``review``: make it visible to the protected review build, only if it carries the official fit.
-   The review site shows the newest review copy, so a copy without those estimates would replace
-   the one with them. Otherwise the run stops here, the copy stays a draft, and the reason says
-   what to refit. A scheduled run never makes anything public; that stays a confirmed, manual step
+6. ``review``: make it visible to the protected review build, only if it carries the official fit
+   and no scene list looks incomplete (``coverage.plume_gaps``). The review site shows the newest
+   review copy, so a copy without those estimates, or without some passes, would replace the one
+   with them. Otherwise the run stops here, the copy stays a draft, and the reason says what to
+   do. A scheduled run never makes anything public; that stays a confirmed, manual step
    (``mw publish set-visibility``).
 7. ``deploy_hook``: if ``CF_DEPLOY_HOOK_REVIEW`` is set, ask the host to rebuild the review site.
 
@@ -68,6 +71,7 @@ import pandas as pd
 from methanewatch import datasets
 from methanewatch import refresh as refresh_mod
 from methanewatch.config import REPO_ROOT, ProjectConfig, load_data_terms, load_impact
+from methanewatch.coverage import plume_gaps
 from methanewatch.provenance import new_id, run_manifest, utcnow
 
 STEPS = (
@@ -421,6 +425,7 @@ def run(
         if not m["ok"]:
             raise Stop(f"refresh {m['run_id']} did not finish cleanly: {_refresh_failures(m)}")
         coverage = m["steps"].get("coverage", {})
+        state["scene_warning"] = plume_gaps.warning(coverage)
         return {
             "refresh_id": m["run_id"],
             "data_through": m["window"]["end"],
@@ -428,6 +433,8 @@ def run(
             "usable_passes": coverage.get("usable"),
             "s2_site_share": coverage.get("s2_site_share"),
             "s2_tile_fallback": coverage.get("s2_tile_fallback"),
+            "plumes_scene_missing": coverage.get("plumes_scene_missing"),
+            **({"warning": state["scene_warning"]} if state["scene_warning"] else {}),
         }
 
     def model_run() -> dict[str, Any]:
@@ -478,13 +485,29 @@ def run(
     def review() -> dict[str, Any]:
         from methanewatch.publish import load
 
+        publish_id = state["snapshot"].publish_id
+        reasons = []
+        # The scene list first: it is settled before any refit, and a notification cuts the end
+        if state["scene_warning"]:
+            # A copy without estimates must never be released by hand over one that has them
+            then = (
+                "Settle this before fitting again"
+                if state["no_estimates"]
+                else "If nothing turns out to be missing, mark this copy by hand "
+                f"(mw publish set-visibility {publish_id} review)"
+            )
+            reasons.append(f"{state['scene_warning']}. {then}")
         if state["no_estimates"]:
-            raise Stop(
-                f"{state['snapshot'].publish_id} stays a draft, so the review site keeps its copy: "
+            reasons.append(
                 f"{state['no_estimates']}. Fit again (mw model fit), check the fit, and name it in "
                 "publish.official_model_run (config/project.yaml)"
             )
-        r = load.set_visibility(state["dsn"], state["snapshot"].publish_id, "review")
+        if reasons:
+            raise Stop(
+                f"{publish_id} stays a draft, so the review site keeps its copy: "
+                + "; ".join(reasons)
+            )
+        r = load.set_visibility(state["dsn"], publish_id, "review")
         return {"from": r["from"], "to": r["to"]}
 
     def deploy_hook() -> dict[str, Any]:
