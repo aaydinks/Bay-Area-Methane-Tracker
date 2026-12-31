@@ -392,7 +392,7 @@ def test_the_report_gives_overall_figures_and_names_no_landfill(tmp_path, monkey
     path = check.report(project, tmp_path / "out", "fit-e", allow_unconfirmed=True)
     assert kept["n"] == 11  # the one pass whose plume has no rate is left out
     text = path.read_text()
-    assert "**1 of 2 landfills have enough passes for an estimate; 1 are marked" in text
+    assert "**1 of 2 landfills end with an estimate; 1 are marked" in text
     assert "Passes for each landfill: 3 to 9" in text
     assert "x1.10 to x1.10" in text
     for private in ("newby", "sonoma", "8000", "8,000", "12000", "12,000"):

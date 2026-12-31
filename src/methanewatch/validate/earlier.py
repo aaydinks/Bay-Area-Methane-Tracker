@@ -133,7 +133,7 @@ def report(
         "before August 2022 rests on (decision record 0060). It is a separate fit of a separate "
         "period and changes nothing in the current estimates.",
         "",
-        f"**{int(given.sum())} of {len(est)} landfills have enough passes for an estimate; "
+        f"**{int(given.sum())} of {len(est)} landfills end with an estimate; "
         f"{int((~given).sum())} are marked insufficient data.** The fit holds {len(det)} usable "
         f"passes from {t.min():%Y-%m-%d} to {t.max():%Y-%m-%d}, {int(det['detected'].sum())} of "
         "them with a plume that has a rate.",
