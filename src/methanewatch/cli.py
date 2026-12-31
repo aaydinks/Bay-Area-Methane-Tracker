@@ -94,6 +94,14 @@ def _run_or_exit(fn: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
         raise typer.Exit(code=2) from exc
 
 
+def _warn_missing_scenes(counts: dict[str, Any]) -> None:
+    from methanewatch.coverage import plume_gaps
+
+    message = plume_gaps.warning(counts)
+    if message:
+        typer.secho(f"WARNING: {message}", fg=typer.colors.YELLOW, err=True)
+
+
 def _gate(passed: bool) -> None:
     raise typer.Exit(code=0 if passed else 1)
 
@@ -134,6 +142,7 @@ def refresh(
             continue
         detail = {k: v for k, v in result.items() if k != "ok"}
         typer.echo(f"{name}: ok " + ", ".join(f"{k}={v}" for k, v in detail.items()))
+    _warn_missing_scenes(manifest["steps"].get("coverage", {}))
     typer.echo(f"manifest: data/interim/refresh/{manifest['run_id']}.json")
     raise typer.Exit(code=0 if manifest["ok"] else 1)
 
@@ -241,6 +250,7 @@ def rebuild(
             continue
         detail = {k: v for k, v in result.items() if k != "outcome"}
         typer.echo(f"{name}: ok " + ", ".join(f"{k}={v}" for k, v in detail.items()))
+    _warn_missing_scenes(manifest["steps"]["coverage"])
     typer.echo(f"manifest: data/interim/rebuild/{manifest['run_id']}.json")
     raise typer.Exit(code=rebuild_mod.exit_code(manifest))
 
@@ -777,6 +787,7 @@ def coverage_build() -> None:
 
     counts = _run_or_exit(build.build, config.load_project())
     typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
+    _warn_missing_scenes(counts)
 
 
 @s2_app.command("search")
@@ -1817,6 +1828,8 @@ def scheduled_run(
             )
         else:
             typer.secho(f"{name}: FAILED {result['error']}", fg=typer.colors.RED, err=True)
+        if result.get("warning"):
+            typer.secho(f"WARNING: {result['warning']}", fg=typer.colors.YELLOW, err=True)
     touched = m["database_touch"]
     if touched.get("skipped"):
         typer.echo(f"database: not touched separately ({touched['reason']})")
