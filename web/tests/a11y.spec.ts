@@ -357,9 +357,25 @@ test('older aircraft passes are counted apart from the estimate and from the CO2
   const results = await new AxeBuilder({ page }).include('#observed').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id)).toEqual([]);
 
+  // Its own estimate sits below the counts, never in their table, and says what it is
+  await expect(section.locator('thead')).not.toContainText('Annual methane');
+  const earlier = section.getByTestId('earlier-estimate');
+  await expect(earlier.locator('h4')).toHaveText('Estimate for the earlier period, 2017 to 2022');
+  await expect(earlier).toContainText('different period');
+  await expect(earlier).toContainText('not comparable digit for digit');
+  await expect(earlier.locator('dd').first()).toHaveText('6,100 t/yr (90% range 3,200 to 11,000 t/yr)');
+  await expect(earlier.locator('dd').nth(1)).toHaveText('72% (90% range 45 to 91%)');
+
+  await page.goto('/sites/potrero-hills/');
+  await page.locator('#observed summary').click();
+  const few = page.locator('#observed').getByTestId('earlier-estimate');
+  await expect(few.locator('dd').first()).toHaveText('insufficient data: too few usable passes (1; at least 8 needed)');
+  await expect(few.locator('dt')).toHaveCount(3);
+
   await page.goto('/sites/shoreline/');
   await page.locator('#observed summary').click();
   const empty = page.locator('#observed [data-source="carbonmapper-history"]');
+  await expect(empty.getByTestId('earlier-estimate')).toHaveCount(0);
   await expect(empty.locator('table')).toHaveCount(0);
   await expect(empty).toContainText('Not searched');
 });

@@ -50,6 +50,10 @@ class SimulatedRunError(ValueError):
     """A synthetic run was offered for publication without ``allow_simulated``."""
 
 
+class WrongPeriodError(ValueError):
+    """A fit of the earlier period was offered as a landfill's current estimate (ADR 0060)."""
+
+
 class WordingError(ValueError):
     """A text field contains a banned phrase."""
 
@@ -391,6 +395,16 @@ def insufficient_reasons(est: pd.DataFrame, model: ModelConfig) -> pd.Series:
     return pd.Series(reasons, index=est.index, dtype=object)
 
 
+def _current_period(manifest: dict, run_id: str) -> None:
+    """Stop a fit of the earlier period from standing as a landfill's estimate: its figures are
+    of other years and rest on passes whose terms are not settled (ADR 0060)."""
+    period = manifest.get("period") or "current"
+    if period != "current":
+        raise WrongPeriodError(
+            f"{run_id} is a fit of the {period} period; `mw model earlier-rows` writes its rows"
+        )
+
+
 def _estimate_rows(processed: Path, run_id: str, model: ModelConfig) -> pd.DataFrame:
     """One fit's estimates with the published column names, its run id and the reasons."""
     est = pd.read_parquet(processed / "site_estimates" / f"{run_id}.parquet")
@@ -452,6 +466,7 @@ def build(
     model_manifest = None
     if model_run_id:
         model_manifest = _read_json(processed / "runs" / f"{model_run_id}.json")
+        _current_period(model_manifest, model_run_id)
         simulated = model_manifest.get("kind") == "synthetic-demo"
         provisional = provisional or bool(model_manifest.get("provisional"))
         runs.append({"run_id": model_run_id, "kind": "model", "manifest": model_manifest})
@@ -460,6 +475,7 @@ def build(
     simulated_run = model_run_id if simulated else None
     if screening_run_id:
         screening_manifest = _read_json(processed / "runs" / f"{screening_run_id}.json")
+        _current_period(screening_manifest, screening_run_id)
         if screening_manifest.get("kind") == "synthetic-demo":
             simulated, simulated_run = True, simulated_run or screening_run_id
         runs.append(

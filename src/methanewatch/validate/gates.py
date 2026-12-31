@@ -180,6 +180,20 @@ def reproduce(run_id: str | None = None, *, allow_unconfirmed: bool = False) -> 
     return check.report(project, out_root, runs, allow_unconfirmed=allow_unconfirmed).passed
 
 
+def earlier_period(run_id: str | None = None, *, allow_unconfirmed: bool = False) -> None:
+    """What the fit of the earlier aircraft passes rests on (ADR 0060): the named run, else
+    ``publish.earlier_model_run``. No pass mark."""
+    from methanewatch.validate import earlier
+
+    project, out_root = _out_root()
+    run_id = run_id or project.publish.earlier_model_run
+    if not run_id:
+        raise FileNotFoundError(
+            "no fit to check: config/project.yaml names no earlier_model_run; pass --run-id"
+        )
+    earlier.report(project, out_root, run_id, allow_unconfirmed=allow_unconfirmed)
+
+
 def detection_limits(
     run_id: str | None = None, *, allow_unconfirmed: bool = False, refit: bool = True
 ) -> bool:

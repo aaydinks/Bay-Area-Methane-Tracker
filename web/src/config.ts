@@ -118,6 +118,20 @@ export const DETECTIONS_ONLY: Record<string, string> = {
     'This list holds plumes only and does not say which days were searched, so a year that is not listed means no plume is listed, not that there was none. It is a second list beside the methane estimate above, not part of it.',
 };
 
+// The estimate made from the older aircraft passes (ADR 0060): its measures, in the order shown,
+// and the text above them. They share the older passes' source, so they are drawn in its
+// section, but under their own heading and never in its table of yearly counts.
+export const EARLIER_ESTIMATE: { measures: string[]; note: string } = {
+  measures: [
+    'cm_earlier_total',
+    'cm_earlier_share',
+    'cm_earlier_rate',
+    'cm_earlier_passes',
+    'cm_earlier_passes_with_plume',
+  ],
+  note: 'This is a separate estimate for a different period, made from different instruments whose detection limits are not confirmed. It is not comparable digit for digit with the current estimate above, and a difference between the two does not show that the landfill changed.',
+};
+
 // Sources whose reported figures are one inventory year for one facility record (ADR 0033).
 // Such a source asks for a list of measure and figure for its newest year, not a row a year.
 // The text beside each is printed above its list and says whose figures they are.

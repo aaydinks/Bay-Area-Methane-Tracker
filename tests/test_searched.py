@@ -117,8 +117,8 @@ def _stub_sampling(monkeypatch, seen):
         seen["instruments"] = sorted(det["instrument"].unique())
         return real_prepare(det, *args, **kwargs)
 
-    def summarize(idata, data, diag, cfg, *, run_id, provisional):
-        return pd.DataFrame({"site_id": data.site_ids, "period": "all", "run_id": run_id})
+    def summarize(idata, data, diag, cfg, *, run_id, period, provisional):
+        return pd.DataFrame({"site_id": data.site_ids, "period": period, "run_id": run_id})
 
     real_prepare = persistence.prepare
     monkeypatch.setattr(persistence, "prepare", prepare)

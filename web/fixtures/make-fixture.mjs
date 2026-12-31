@@ -305,6 +305,15 @@ const UNEP_CATALOGUE = [
   { metric_id: 'unep_plume_days_enmap', label: 'of these, seen by EnMAP', caveat: 'EnMAP is a German research satellite. Its passes are not part of the methane estimate on this page.' },
   { metric_id: 'unep_plume_days_not_in_cm', label: 'of these, with no Carbon Mapper plume that day', caveat: 'Days on which UNEP lists a plume at the landfill and Carbon Mapper lists none there. Carbon Mapper may not have looked that day: its list of EMIT scenes ends in August 2025.' },
 ];
+// The estimate made from those older passes (ADR 0060), worded as config/metrics.yaml words it and
+// restricted for the same reason.
+const EARLIER_CATALOGUE = [
+  { metric_id: 'cm_earlier_total', label: 'Annual methane above the floor, earlier period', unit: 't/yr', caveat: "Methane above the detection floor in daytime, clear skies, not the landfill's total. It is the middle value, with the 90% range beside it." },
+  { metric_id: 'cm_earlier_share', label: 'Share of observed times emitting, earlier period', unit: '%', caveat: 'One share for the whole period. A pass on which Carbon Mapper lists a plume with no rate counts as a pass that saw nothing, which pulls this share down.' },
+  { metric_id: 'cm_earlier_rate', label: 'Typical rate while emitting, earlier period', unit: 'kg/hr', caveat: null },
+  { metric_id: 'cm_earlier_passes', label: 'Passes used, earlier period', unit: 'count', caveat: "Days on which one aircraft scene covered at least 80% of the landfill's outline. They fall in a few campaign weeks, so they are not evenly spread looks." },
+  { metric_id: 'cm_earlier_passes_with_plume', label: 'Passes with a plume that has a rate, earlier period', unit: 'count', caveat: null },
+];
 // How each landfill is run, from EPA's landfill gas program file (ADR 0025), worded as
 // config/metrics.yaml words it. The file is a list of current facts, so its rows carry the
 // file's edition as their period.
@@ -576,6 +585,9 @@ const metric_catalogue = PUBS.flatMap((pub) => [
   ...UNEP_CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, unit: 'count', kind: 'observed', source: 'unep-plumes', sort_order: 3000 + i + 1,
   })),
+  ...EARLIER_CATALOGUE.map((m, i) => ({
+    publish_id: pub.publish_id, ...m, kind: 'observed', source: 'carbonmapper-history', sort_order: 2000 + i + 1,
+  })),
   ...AQI_CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, kind: 'context', source: 'epa-aqi', sort_order: 1000 + HISTORY_CATALOGUE.length + i + 1,
   })),
@@ -756,6 +768,17 @@ const UNEP_COUNTS = [
   ['potrero-hills', 'unep_plume_days_emit', '2026', 1],
   ['potrero-hills', 'unep_plume_days_not_in_cm', '2026', 0],
 ];
+// Made-up estimates for the earlier period: one landfill with a range, one with too few passes.
+const EARLIER_ROWS = [
+  ['newby-island', 'cm_earlier_total', 6100, '3,200 to 11,000'],
+  ['newby-island', 'cm_earlier_share', 72, '45 to 91'],
+  ['newby-island', 'cm_earlier_rate', 980, '610 to 1,600'],
+  ['newby-island', 'cm_earlier_passes', 14, null],
+  ['newby-island', 'cm_earlier_passes_with_plume', 5, null],
+  ['potrero-hills', 'cm_earlier_total', null, 'insufficient data: too few usable passes (1; at least 8 needed)'],
+  ['potrero-hills', 'cm_earlier_passes', 1, null],
+  ['potrero-hills', 'cm_earlier_passes_with_plume', 0, null],
+];
 const MEASURES = [
   ['newby-island', '1006179', 'epa_landfill_ch4', '2022', 58640],
   ['newby-island', '1006179', 'epa_landfill_ch4', '2023', 55555],
@@ -872,6 +895,10 @@ const site_metrics = PUBS.flatMap((pub) => MEASURES.map(([site_id, facility, met
 }))).concat(HISTORY_COUNTS.map(([site_id, metric_id, period, value]) => ({
   publish_id: pub.publish_id, site_id, metric_id, period, source: 'carbonmapper-history', value, value_text: null, unit: 'count', kind: 'observed',
   confirmed: true, source_id: null, url: null, restricted: true, display_only: false, public_scope: true,
+}))).concat(EARLIER_ROWS.map(([site_id, metric_id, value, value_text]) => ({
+  publish_id: pub.publish_id, site_id, metric_id, period: '2017 to 2022', source: 'carbonmapper-history', value, value_text,
+  unit: EARLIER_CATALOGUE.find((m) => m.metric_id === metric_id).unit, kind: 'observed',
+  confirmed: false, source_id: 'fit-fixture-earlier', url: null, restricted: true, display_only: false, public_scope: true,
 }))).concat(LMOP_ROWS.filter(([site_id]) => pub.publish_id === REVIEW || !SCREEN_SITES.some((s) => s.site_id === site_id)).map(([site_id, landfill, confirmed, metric_id, value, value_text]) => ({
   publish_id: pub.publish_id, site_id, metric_id, period: '2024-09', source: 'epa-lmop', value, value_text, unit: lmopUnit.get(metric_id), kind: 'reported',
   confirmed, source_id: landfill, url: 'https://www.epa.gov/lmop/project-and-landfill-data-state', restricted: false, display_only: false,
