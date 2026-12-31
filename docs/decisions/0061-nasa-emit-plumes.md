@@ -71,7 +71,8 @@ or the wind is still. The first two may often be true of a landfill.
 ## What it changes
 
 **Nothing in the pass table or the detections yet.** Rebuilt from the saved downloads, both are
-identical to the ones in use, so the named fits still match.
+identical to the ones in use. A fit made on today's tables stops matching only if one of the
+four passes below turns into a detection once NASA's files are read.
 
 Of the 18 complexes still listed, three are more than 5 km from any landfill and 15 touch one:
 
