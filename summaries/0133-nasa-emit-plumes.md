@@ -1,6 +1,6 @@
 # PR #133: NASA's own list of methane plumes can now count, once per plume
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/133)
+**Status:** merged 2026-12-30 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/133)
 
 ## In one sentence
 
