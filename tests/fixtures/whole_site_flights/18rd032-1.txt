@@ -1,0 +1,15 @@
+IV.  Summary of Measurement Results 
+total site visits. 4 landfills (8 
+total measurements), 25 dairies (27 total measurements)
+Table 1. Summary of individual results sorted by source type. *indicates that the measurement was attempted but was not 
+completed and should not be used for quantitative purposes. **indicates measurement of at least one species below detection 
+Site Date Lat. Lon. Laps Wind Dir. Wind Spd. Pg. No.
+Landfills
+Central 11/22/19 38.30 -122.75 510 ± 160 0 ± 0 11 ± 5 15 130 3.5 21
+Central* 04/15/20 38.30 -122.75 7 ± 111 -20 ± 25 11 150 3.5 21
+Central** 10/09/20 38.30 -122.75 -22 ± 33 0 ± 4 13 ± 3 15 250 3.5 22
+Compost Works 
+Inc** 11/02/20 39.68 -122.16 44 ± 22 2 ± 1 2 ± 1 12 40 1.5 28
+CH4 Em.            
+(kg h-1)
+NA

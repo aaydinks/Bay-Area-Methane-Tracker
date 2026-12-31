@@ -752,6 +752,24 @@ def ingest_nei(
     typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
 
 
+@ingest_app.command("whole-site-flights")
+def ingest_whole_site_flights(
+    offline: Annotated[
+        bool, typer.Option(help="Rebuild from the newest pull on disk, no download")
+    ] = False,
+) -> None:
+    """Published aircraft flights that measured a landfill's whole methane emission on one day,
+    2016 to 2021 (-> data/interim/whole_site_flights/, data/interim/site_metrics/
+    guha-2020-flights.parquet and carb-flights.parquet). Shown beside the estimate; never a
+    pass, a detection or an input of the model. Decision record 0058."""
+    from methanewatch.ingest import pipeline
+
+    project = config.load_project()
+    step = pipeline.write_whole_site_flights if offline else pipeline.ingest_whole_site_flights
+    counts = _run_or_exit(step, project)
+    typer.echo("\n".join(f"{k}: {v}" for k, v in counts.items()))
+
+
 @coverage_app.command("build")
 def coverage_build() -> None:
     """Build overpasses, attributed plumes and detections from interim footprints and plumes."""

@@ -1,0 +1,83 @@
+---
+// Published flights that measured one landfill's whole methane emission on one day (ADR 0058),
+// one list per source: a line for the flights together, then a row for each. The first caveat
+// says these are whole-site totals on single days and not comparable one to one with this
+// project's estimate; nothing here is set beside it, coloured or ranked. Labels and caveats
+// come from the published catalogue; the credit line comes from the source's terms.
+import TableWrap from './TableWrap.astro';
+import { WHOLE_SITE_FLIGHTS } from '../config';
+import { flightsFor, snapshot, type FlightGroup } from '../lib/data';
+import { date, listText, num } from '../lib/format';
+
+interface Props { siteId: string }
+const { siteId } = Astro.props;
+const groups = flightsFor(siteId);
+const term = (source: string) => snapshot.data_terms.find((d) => d.source === source);
+const caveat = (g: FlightGroup, name: string) => g.entries.find((m) => m.metric_id.endsWith(`_${name}`))?.caveat;
+
+/** The flights in one sentence: how many and in which years, then the middle value and range
+ *  where there are two or more. */
+function together(g: FlightGroup): string {
+  const n = g.summary('flights')?.value ?? 0;
+  const years = listText((g.summary('flight_years')?.value_text ?? '').split(', ').filter(Boolean));
+  const count = `${num(n)} ${n === 1 ? 'flight' : 'flights'}${years ? `, in ${years}` : ''}.`;
+  const [mid, low, high] = ['ch4_median', 'ch4_low', 'ch4_high'].map((name) => g.summary(name)?.value);
+  return mid == null || low == null || high == null
+    ? count
+    : `${count} The middle value is ${num(mid)} kg/hr, and the flights range from ${num(low)} to ${num(high)} kg/hr.`;
+}
+const unusable = (g: FlightGroup) => g.summary('flights_unusable')?.value ?? 0;
+---
+{groups.map((g) => (
+  <div data-testid="flight-measures" data-source={g.source}>
+    <h3>{g.sourceName}</h3>
+    <p>{WHOLE_SITE_FLIGHTS[g.source].note}</p>
+    {g.periods.length ? (
+      <>
+        <p data-testid="flights-caveat">{caveat(g, 'flights')}</p>
+        <p data-testid="flights-together">{together(g)}</p>
+        {g.days.length > 0 && (
+          <TableWrap label={g.sourceName}>
+            <table>
+              <caption>Methane from the whole landfill on the day of each flight, with the uncertainty the authors publish. A figure below zero means that no emission was measured, or that methane from upwind got in the way.</caption>
+              <thead>
+                <tr><th scope="col">Day</th><th scope="col" class="num">Methane, kg/hr</th><th scope="col" class="num">Plus or minus</th><th scope="col">Publication</th></tr>
+              </thead>
+              <tbody>
+                {g.days.map((day) => (
+                  <tr>
+                    <th scope="row">{date(day)}</th>
+                    <td class="num">{num(g.flight(day, 'flight_ch4')?.value)}</td>
+                    <td class="num">{num(g.flight(day, 'flight_ch4_pm')?.value)}</td>
+                    <td><a href={g.flight(day, 'flight_report')?.url}>{g.flight(day, 'flight_report')?.value_text}</a></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableWrap>
+        )}
+        {unusable(g) > 0 && (
+          <p data-testid="flights-unusable">{`${num(unusable(g))} more ${unusable(g) === 1 ? 'flight is' : 'flights are'} left out. ${caveat(g, 'flights_unusable') ?? ''}`}</p>
+        )}
+        <ul class="muted">
+          {g.entries.filter((m) => m.caveat && !/_(flights|flights_unusable)$/.test(m.metric_id)).map((m) => <li>{m.label}: {m.caveat}</li>)}
+        </ul>
+        {g.unchecked && (
+          <p class="muted" data-testid="flights-unchecked">These figures were copied from the publication's table and have not yet been checked by hand.</p>
+        )}
+        {term(g.source)?.credit_line && (
+          <p class="muted" data-testid="flights-credit">
+            Source: {term(g.source)?.credit_line}
+            {WHOLE_SITE_FLIGHTS[g.source].licence && <> Licence: <a href={WHOLE_SITE_FLIGHTS[g.source].licence?.url}>{WHOLE_SITE_FLIGHTS[g.source].licence?.name}</a>.</>}
+          </p>
+        )}
+      </>
+    ) : (
+      <p class="muted" data-testid="flights-none">{WHOLE_SITE_FLIGHTS[g.source].none}</p>
+    )}
+  </div>
+))}
+
+<style>
+  th[scope="col"] { white-space: normal; vertical-align: bottom; }
+</style>

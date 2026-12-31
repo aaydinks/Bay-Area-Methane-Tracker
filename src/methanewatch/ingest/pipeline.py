@@ -75,6 +75,12 @@ new pull and then calls it. ``mw rebuild`` calls only the ``write_*`` steps (ADR
   inspections in ``interim/site_metrics/calrecycle-inspections.parquet``, the landfill's
   details as of the pull in ``interim/site_metrics/calrecycle-site-details.parquet`` and the
   facts about its inspections on file in ``calrecycle-inspections-on-file.parquet``.
+- Whole-site flights (ADR 0058): four publications of aircraft flights that measured a
+  landfill's whole emission on one day -> every flight in
+  ``interim/whole_site_flights/flights.parquet`` and, for each landfill in
+  ``data/registry/whole_site_flights_crosswalk.csv``, its flights and their range in
+  ``interim/site_metrics/guha-2020-flights.parquet`` (open) and ``carb-flights.parquet``
+  (review only). Never a pass or a detection.
 
 Footprint tables are rebuilt from every raw pull of that source, deduplicated by
 scene, so repeated or overlapping pulls are safe.
@@ -108,6 +114,7 @@ from methanewatch.ingest import (
     nei,
     pollutants,
     webfire,
+    whole_site_flights,
 )
 from methanewatch.provenance import PullManifest
 from methanewatch.sentinel2 import search as s2
@@ -1284,4 +1291,54 @@ def write_calsmp(project: ProjectConfig) -> dict:
             f"{s} = {loc}"
             for s, loc in sorted(set(zip(at["site_id"], at["location"], strict=True)))
         ),
+    }
+
+
+def ingest_whole_site_flights(project: ProjectConfig) -> dict:
+    _sites(project)
+    whole_site_flights.pull(project.resolve(project.paths.raw))
+    return write_whole_site_flights(project)
+
+
+def write_whole_site_flights(project: ProjectConfig) -> dict:
+    """Published flights that measured a whole landfill, from the newest pull (ADR 0058).
+
+    Only a change to the registry or its crosswalk needs a rerun; no download is needed.
+    """
+    pulls = whole_site_flights.pulls(project.resolve(project.paths.raw))
+    if not pulls:
+        raise FileNotFoundError("no pull yet; run `mw ingest whole-site-flights`")
+    registry = project.resolve(project.paths.registry)
+    keyed = whole_site_flights.read_guha_keyed(registry / whole_site_flights.GUHA_FILE)
+    crosswalk = whole_site_flights.read_crosswalk(registry / whole_site_flights.CROSSWALK_FILE)
+    provenance.verify_pull(pulls[-1])
+    flights, unmatched = whole_site_flights.read_pull(pulls[-1], keyed, crosswalk, _sites(project))
+    rows = whole_site_flights.measures(flights)
+    interim = project.resolve(project.paths.interim)
+    out_dir = interim / "whole_site_flights"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    flights.to_parquet(out_dir / "flights.parquet")
+    unmatched.to_csv(out_dir / "unmatched_names.csv", index=False)
+    (interim / "site_metrics").mkdir(parents=True, exist_ok=True)
+    for source in whole_site_flights.SOURCES:
+        mine = rows[rows["source"] == source].reset_index(drop=True)
+        mine.to_parquet(interim / "site_metrics" / f"{source}.parquet")
+    ours = flights[flights["site_id"].notna()]
+    kept = ours[ours["repeat_of"].isna()]
+    usable = kept[kept["usable"]]
+    per_site = usable["site_id"].value_counts().sort_index()
+    return {
+        "newest_pull": pulls[-1].name,
+        "flights_read": "; ".join(
+            f"{k}: {n}" for k, n in flights["publication"].value_counts(sort=False).items()
+        ),
+        "flights_at_registry_landfills": len(ours),
+        "repeats_left_out": int(ours["repeat_of"].notna().sum()),
+        "flagged_not_quantitative": int((~kept["usable"]).sum()),
+        "usable_flights": len(usable),
+        "of_these_open": int((usable["publication"] == "guha-2020").sum()),
+        "landfills": len(per_site),
+        "usable_flights_per_landfill": ", ".join(f"{k} {n}" for k, n in per_site.items()),
+        "names_not_in_the_registry": len(unmatched),
+        "rows": len(rows),
     }

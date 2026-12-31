@@ -1,7 +1,7 @@
 // The published snapshot the whole site is built from. Written by scripts/fetch-data.mjs at
 // build time; pages import this module and never query anything at run time.
 
-import { AIR_DISTRICT, CHECK_TYPE, MODELLED, REGION, YEAR_LIST } from '../config';
+import { AIR_DISTRICT, CHECK_TYPE, MODELLED, REGION, WHOLE_SITE_FLIGHTS, YEAR_LIST } from '../config';
 import type { Database } from './database.types';
 import { countWord, listText } from './format';
 import snapshotJson from '../data/snapshot.json';
@@ -320,10 +320,11 @@ export function observedMeasuresFor(siteId: string): MeasureGroup[] {
 // As with counts, a source is listed only when this copy holds a figure from it for some
 // landfill, so a source whose terms are not settled gives no section in a public build.
 // Another group's model of the landfill (MODELLED in config.ts, ADR 0053) is stored as context
-// but never shown under the sentence that context is not attributed to the landfill.
+// but never shown under the sentence that context is not attributed to the landfill. The same
+// holds for flights that measured the whole landfill (WHOLE_SITE_FLIGHTS, ADR 0058).
 const contextSources = new Set(
   (snapshot.site_metrics ?? [])
-    .filter((r) => r.kind === 'context' && !(r.source in MODELLED))
+    .filter((r) => r.kind === 'context' && !(r.source in MODELLED) && !(r.source in WHOLE_SITE_FLIGHTS))
     .map((r) => r.source),
 );
 export const hasContext = contextSources.size > 0;
@@ -344,6 +345,38 @@ export const hasModelled = modelledSources.size > 0;
 /** Another group's figures for a site, one group per source that this copy holds figures from. */
 export function modelledMeasuresFor(siteId: string): MeasureGroup[] {
   return measureGroups(siteId, 'context').filter((g) => modelledSources.has(g.source));
+}
+
+// Published flights that measured the whole landfill on one day (ADR 0058). As with context, a
+// source is listed only when this copy holds a figure from it for some landfill, so a source
+// whose terms are not settled gives no section in a public build.
+const flightSources = new Set(
+  (snapshot.site_metrics ?? []).filter((r) => r.source in WHOLE_SITE_FLIGHTS).map((r) => r.source),
+);
+export const hasFlights = flightSources.size > 0;
+
+export interface FlightGroup extends MeasureGroup {
+  /** The days flown, newest first. The other periods are the source's span of years. */
+  days: string[];
+  /** A figure of the source's summary row (its id without the source's prefix), or undefined. */
+  summary: (name: string) => SiteMetric | undefined;
+  /** A figure of one day's flight. */
+  flight: (day: string, name: string) => SiteMetric | undefined;
+}
+
+/** Flights around a site, one group per source that this copy holds flights from. */
+export function flightsFor(siteId: string): FlightGroup[] {
+  return measureGroups(siteId, 'context').filter((g) => flightSources.has(g.source)).map((g) => {
+    const days = g.periods.filter((p) => /^\d{4}-\d{2}-\d{2}$/.test(p));
+    const span = g.periods.find((p) => !days.includes(p)) ?? '';
+    const id = (name: string) => g.entries.find((m) => m.metric_id.endsWith(`_${name}`))?.metric_id ?? '';
+    return {
+      ...g,
+      days,
+      summary: (name: string) => g.cell(span, id(name)),
+      flight: (day: string, name: string) => g.cell(day, id(name)),
+    };
+  });
 }
 
 export function populationFor(siteId: string): Population[] {

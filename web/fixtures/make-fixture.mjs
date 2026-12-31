@@ -83,6 +83,8 @@ const DATA_TERMS = [
   { source: 'calenviroscreen', display_name: 'CalEnviroScreen 5.0 (California OEHHA)', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-11-28', terms_url: 'https://oehha.ca.gov/public-information/conditions-use', credit_line: 'California Office of Environmental Health Hazard Assessment, CalEnviroScreen 5.0' },
   { source: 'epa-aqs', display_name: 'US EPA Air Quality System, annual monitor summaries', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-11-28', terms_url: 'https://www.epa.gov/web-policies-and-procedures/epa-disclaimers', credit_line: 'US EPA Air Quality System (AirData), readings reported by state and local air agencies' },
   { source: 'climate-trace', display_name: 'Climate TRACE, modelled landfill emissions', raw_publishable: true, derived_publishable: true, confirmed: false, checked_on: '2026-12-19', terms_url: 'https://climatetrace.org/terms', credit_line: 'Climate TRACE Emissions Inventory (climatetrace.org), CC BY 4.0. This project shows one year per landfill and rounds the figures.' },
+  { source: 'guha-2020-flights', display_name: "Whole-landfill methane flights, 2016 to 2019 (Guha et al. 2020)", raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-12-30', terms_url: "https://creativecommons.org/licenses/by-nc/4.0/", credit_line: "Guha et al. 2020, Environmental Science & Technology, Supporting Information table S4 (doi.org/10.1021/acs.est.0c01212.s001), CC BY-NC 4.0. This project matched the flights to its list of landfills and worked out each landfill's middle value and range." },
+  { source: 'carb-flights', display_name: "Whole-landfill methane flights, 2017 to 2021 (reports to the California Air Resources Board)", raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-30', terms_url: "https://ww2.arb.ca.gov/privacy-conditions-use", credit_line: "Scientific Aviation reports to the California Air Resources Board (16RD018, 18RD032) and California Polytechnic State University for CalRecycle and the Board (16ISD006)" },
   { source: 'epa-aqi', display_name: 'US EPA AirData, yearly Air Quality Index by county', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-12-04', terms_url: 'https://www.epa.gov/web-policies-and-procedures/epa-disclaimers', credit_line: 'US EPA AirData, Air Quality Index by county, from readings reported by state and local air agencies' },
   { source: 'epa-webfire', display_name: "US EPA WebFIRE, landfill operators' twice-yearly reports", raw_publishable: false, derived_publishable: true, confirmed: true, checked_on: '2026-12-02', terms_url: 'https://www.epa.gov/electronic-reporting-air-emissions/cedri', credit_line: 'US EPA WebFIRE, reports filed by landfill operators under 40 CFR part 63 subpart AAAA' },
   { source: 'baaqmd-notices', display_name: 'Bay Area Air District, table of notices it has issued', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: 'https://www.baaqmd.gov/en/online-services/terms-of-use', credit_line: 'Bay Area Air Quality Management District, public table of notices issued' },
@@ -363,6 +365,28 @@ const CT_CATALOGUE = [
   { metric_id: 'ct_nmvoc', unit: 't/yr', label: 'Non-methane volatile organic compounds (NMVOC), modelled by Climate TRACE', caveat: 'Climate TRACE works this out as a fixed share of its methane figure, the same share at every California landfill. It is not a separate estimate or a measurement.' },
   { metric_id: 'ct_pm25', unit: 't/yr', label: 'Fine particles (PM2.5), modelled by Climate TRACE', caveat: 'Climate TRACE works this out as a fixed share of its methane figure, the same share at every California landfill. It is not a separate estimate or a measurement.' },
 ];
+// Published flights that measured a whole landfill (ADR 0058), worded as config/metrics.yaml words
+// them. Guha et al. 2020 is open (CC BY-NC 4.0). The reports to CARB state no licence, so their
+// rows are restricted: a public build must show no trace of them.
+const FLIGHTS_CATALOGUE = [
+  { metric_id: 'guha_flights', unit: "count", source: 'guha-2020-flights', label: "Flights that measured the whole landfill", caveat: "Each figure is the landfill's whole emission during one flight on one day. The estimate on this page covers only methane above what plume-imaging instruments can detect, over other years and by another method. The two are not comparable one to one, and these flights are not part of the estimate." },
+  { metric_id: 'guha_flight_years', unit: "years", source: 'guha-2020-flights', label: "Years of those flights", caveat: null },
+  { metric_id: 'guha_ch4_median', unit: "kg/hr", source: 'guha-2020-flights', label: "Middle value of the measured rates", caveat: "Given from two flights up. A few flights on chosen days do not make a yearly average." },
+  { metric_id: 'guha_ch4_low', unit: "kg/hr", source: 'guha-2020-flights', label: "Lowest measured rate", caveat: null },
+  { metric_id: 'guha_ch4_high', unit: "kg/hr", source: 'guha-2020-flights', label: "Highest measured rate", caveat: null },
+  { metric_id: 'guha_flight_ch4', unit: "kg/hr", source: 'guha-2020-flights', label: "Methane from the whole landfill on the day of the flight", caveat: "The aircraft circles the landfill at rising heights and works out how much methane leaves the circle. Wind, hills and other sources upwind can make a figure too low or too high." },
+  { metric_id: 'guha_flight_ch4_pm', unit: "kg/hr", source: 'guha-2020-flights', label: "Uncertainty of that rate, as published", caveat: "The plus-or-minus figure the authors give. It is not this project's 90% range." },
+  { metric_id: 'guha_flight_report', unit: "publication", source: 'guha-2020-flights', label: "Publication", caveat: null },
+  { metric_id: 'carb_flights', unit: "count", source: 'carb-flights', label: "Flights that measured the whole landfill", caveat: "Each figure is the landfill's whole emission during one flight on one day. The estimate on this page covers only methane above what plume-imaging instruments can detect, over other years and by another method. The two are not comparable one to one, and these flights are not part of the estimate. Flights that Guha et al. 2020 also list are left out here." },
+  { metric_id: 'carb_flight_years', unit: "years", source: 'carb-flights', label: "Years of those flights", caveat: null },
+  { metric_id: 'carb_ch4_median', unit: "kg/hr", source: 'carb-flights', label: "Middle value of the measured rates", caveat: "Given from two flights up. A few flights on chosen days do not make a yearly average." },
+  { metric_id: 'carb_ch4_low', unit: "kg/hr", source: 'carb-flights', label: "Lowest measured rate", caveat: null },
+  { metric_id: 'carb_ch4_high', unit: "kg/hr", source: 'carb-flights', label: "Highest measured rate", caveat: null },
+  { metric_id: 'carb_flights_unusable', unit: "count", source: 'carb-flights', label: "Other flights the reports say not to use for figures", caveat: "Flights that were cut short, or that the wind or the ground kept from catching the whole plume. They are counted here and give no figure." },
+  { metric_id: 'carb_flight_ch4', unit: "kg/hr", source: 'carb-flights', label: "Methane from the whole landfill on the day of the flight", caveat: "The aircraft circles the landfill at rising heights and works out how much methane leaves the circle. Wind, hills and other sources upwind can make a figure too low or too high." },
+  { metric_id: 'carb_flight_ch4_pm', unit: "kg/hr", source: 'carb-flights', label: "Uncertainty of that rate, as published", caveat: "The plus-or-minus figure the authors give. It is not this project's 90% range." },
+  { metric_id: 'carb_flight_report', unit: "publication", source: 'carb-flights', label: "Publication", caveat: null },
+];
 // Counts from the reports landfills file with EPA twice a year (ADR 0029), worded as
 // config/metrics.yaml words them. A report covers a span of dates, so its rows carry that span
 // as their period.
@@ -548,6 +572,9 @@ const metric_catalogue = PUBS.flatMap((pub) => [
   })),
   ...CT_CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, kind: 'context', source: 'climate-trace', sort_order: 1000 + HISTORY_CATALOGUE.length + AQI_CATALOGUE.length + WATER_CATALOGUE.length + i + 1,
+  })),
+  ...FLIGHTS_CATALOGUE.map((m, i) => ({
+    publish_id: pub.publish_id, ...m, kind: 'context', sort_order: 1000 + HISTORY_CATALOGUE.length + AQI_CATALOGUE.length + WATER_CATALOGUE.length + CT_CATALOGUE.length + i + 1,
   })),
   ...SWIS_INSPECTIONS_CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, kind: 'reported', source: 'calrecycle-inspections', sort_order: 1000 + HISTORY_CATALOGUE.length + AQI_CATALOGUE.length + WATER_CATALOGUE.length + CT_CATALOGUE.length + i + 1,
@@ -766,6 +793,31 @@ const CT_ROWS = [
   ['kiefer', '90000002', false, [['ct_source_name', null, 'Made-Up County Landfill'], ['ct_release', null, 'v9.9.9'], ['ct_ch4', 2345.6, null], ['ct_nmvoc', 16.9, null], ['ct_pm25', 0.00347, null]]],
 ].flatMap(([site_id, sourceId, confirmed, cells]) => cells.map(([metric_id, value, value_text]) => [site_id, sourceId, confirmed, metric_id, value, value_text]));
 const ctUnit = new Map(CT_CATALOGUE.map((m) => [m.metric_id, m.unit]));
+// Made-up whole-landfill flights (ADR 0058). Newby Island has three in the open study and, in the
+// reports, two usable ones (one below zero) and one that gives no figure; Sonoma Central has a
+// single flight, so no middle value; Kiefer (a screened landfill, review copy only) is in the
+// reports alone; Shoreline has none.
+const FLIGHTS = [
+  ['newby-island', 'guha', [['2016-03-04', 1234, 321, null], ['2017-05-06', 2345, 432, null], ['2018-07-08', 4321, 543, null]], 0],
+  ['newby-island', 'carb', [['2020-02-03', -12, 34, null], ['2021-01-02', 876, 98, 'the report calls this figure a likely underestimate']], 1],
+  ['sonoma-central', 'guha', [['2018-09-10', 567, 89, null]], 0],
+  ['kiefer', 'carb', [['2019-04-05', 1500, 250, null], ['2020-06-07', 1700, 260, null]], 0],
+];
+const FLIGHT_SOURCE = { guha: ['guha-2020-flights', '2016 to 2019', 'Guha et al. 2020'], carb: ['carb-flights', '2017 to 2021', 'CARB report 99XX999'] };
+const flightUnit = new Map(FLIGHTS_CATALOGUE.map((m) => [m.metric_id, m.unit]));
+const FLIGHT_ROWS = FLIGHTS.flatMap(([site_id, who, flights, unusable]) => {
+  const [source, span, label] = FLIGHT_SOURCE[who];
+  const rates = flights.map(([, rate]) => rate).sort((x, y) => x - y);
+  const half = Math.floor(rates.length / 2);
+  const middle = rates.length % 2 ? rates[half] : (rates[half - 1] + rates[half]) / 2;
+  return [
+    ['flights', span, flights.length, null],
+    ['flight_years', span, null, [...new Set(flights.map(([day]) => day.slice(0, 4)))].join(', ')],
+    ...(flights.length > 1 ? [['ch4_median', span, middle, null], ['ch4_low', span, rates[0], null], ['ch4_high', span, rates[rates.length - 1], null]] : []),
+    ...(who === 'carb' ? [['flights_unusable', span, unusable, null]] : []),
+    ...flights.flatMap(([day, rate, pm, note]) => [['flight_ch4', day, rate, null], ['flight_ch4_pm', day, pm, null], ['flight_report', day, null, note ? `${label}; ${note}` : label]]),
+  ].map(([name, period, value, value_text]) => ({ site_id, source, metric_id: `${who}_${name}`, period, value, value_text }));
+});
 const carbSource = new Map(CARB_CATALOGUE.map((m) => [m.metric_id, m.source]));
 // Made-up water-monitoring counts. Newby Island has every figure; Sonoma Central lists wells but
 // no PFAS test, so those rows read "none listed"; the other landfills have no confirmed match.
@@ -828,6 +880,10 @@ const site_metrics = PUBS.flatMap((pub) => MEASURES.map(([site_id, facility, met
   publish_id: pub.publish_id, site_id, metric_id, period: '2025', source: 'climate-trace', value, value_text, unit: ctUnit.get(metric_id), kind: 'context',
   confirmed, source_id: sourceId, url: `${CT_URL}${sourceId}`, restricted: true, display_only: false,
   public_scope: !SCREEN_SITES.some((s) => s.site_id === site_id),
+}))).concat(FLIGHT_ROWS.filter(({ site_id }) => pub.publish_id === REVIEW || !SCREEN_SITES.some((s) => s.site_id === site_id)).map((r) => ({
+  publish_id: pub.publish_id, ...r, unit: flightUnit.get(r.metric_id), kind: 'context',
+  confirmed: false, source_id: null, url: 'https://example.org/flights.pdf', restricted: r.source === 'carb-flights', display_only: false,
+  public_scope: !SCREEN_SITES.some((s) => s.site_id === r.site_id),
 }))).concat(CALSMP_ROWS.filter(([site_id]) => pub.publish_id === REVIEW || !SCREEN_SITES.some((s) => s.site_id === site_id)).map(([site_id, period, metric_id, value]) => ({
   publish_id: pub.publish_id, site_id, metric_id, period, source: 'carb-calsmp', value, value_text: null, unit: 'count', kind: 'reported',
   confirmed: true, source_id: null, url: 'https://ww2.arb.ca.gov/our-work/programs/california-satellite-methane-project/calsmp-dashboard', restricted: true, display_only: false,
