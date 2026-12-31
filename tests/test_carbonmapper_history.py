@@ -281,6 +281,8 @@ def test_the_older_passes_change_nothing_the_model_or_the_scheduled_run_reads(
         if p.relative_to(interim).as_posix() not in listed
     )
     assert added == [
+        "carbonmapper_history/detections.parquet",
+        "carbonmapper_history/overpasses.parquet",
         "carbonmapper_history/plumes.parquet",
         "carbonmapper_history/scenes.parquet",
         "site_metrics/carbonmapper-history.parquet",

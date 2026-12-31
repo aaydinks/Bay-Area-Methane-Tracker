@@ -5,8 +5,9 @@ Collections (LP DAAC; version 1 was decommissioned March 26, 2026):
   EMIT's overpasses, available from CMR metadata without a login. Version 002 up to
   its last day, version 003 after it (decision record 0057).
 - ``EMITL2BCH4PLM``: reviewed plume complexes, version 002 only; NASA has published no
-  version 003. The footprint and time are in CMR metadata; per-plume details are in a
-  ``CH4PLMMETA`` JSON file that needs an Earthdata login (``~/.netrc``).
+  version 003. The footprint and time are in CMR metadata; the emission rate and its
+  uncertainty are in a ``CH4PLMMETA`` JSON file that needs an Earthdata login
+  (``pull_plume_metadata``, decision record 0061).
 
 A scene is a pass only if a plume search covers its day. ``split_scenes`` holds back the
 scenes after ``ingest.emit_plume_search_through`` (config/project.yaml).
@@ -19,15 +20,18 @@ release probability.
 from __future__ import annotations
 
 import json
+import math
 import os
+import re
+from collections.abc import Iterable
 from datetime import date, timedelta
 from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
-from shapely.geometry import Polygon
+from shapely.geometry import Polygon, box
 
-from methanewatch.provenance import PullManifest
+from methanewatch.provenance import PullManifest, pull_time
 
 ENH = "EMITL2BCH4ENH"
 PLM = "EMITL2BCH4PLM"
@@ -196,6 +200,56 @@ def load_pull(pull_dir: Path) -> list[dict]:
     return json.loads((pull_dir / "granules.json").read_text())
 
 
+def complexes(pulls: list[Path]) -> gpd.GeoDataFrame:
+    """Every plume complex the saved searches ever listed, one row each, and whether NASA still
+    lists it (decision record 0061).
+
+    NASA can take a complex back: on 2026-12-02 it deleted 25 of the 43 in the project's box.
+    So each complex is looked up in the newest search that should have returned it:
+
+    - ``listed``: that search has it;
+    - ``last_listed``: the UTC day of the newest search that has it;
+    - ``first_missing``: for a complex no longer listed, the day of the next search without it.
+
+    A search counts as one that should have returned a complex only if the middle of the
+    outline is in the search's box and the observation day is in its window, so a search of a
+    smaller area withdraws nothing. An empty answer is not taken as evidence either.
+    """
+    searches, records = [], []
+    for p in sorted(pulls, key=lambda p: pull_time(p.name)):
+        found = load_pull(p)
+        records += found
+        if found:
+            params = json.loads((p / "manifest.json").read_text()).get("params") or {}
+            searches.append((pull_time(p.name), params, {r["umm"]["GranuleUR"] for r in found}))
+    out = plume_outlines(records).drop_duplicates("granule_ur").copy()
+
+    def seen(row) -> tuple[bool, str, str | None]:
+        should = [
+            (when, row.granule_ur in names)
+            for when, params, names in searches
+            if row.granule_ur in names or _covers(params, row)
+        ]
+        last = max(when for when, has in should if has)
+        later = [when for when, has in should if when > last]
+        return not later, f"{last:%Y-%m-%d}", f"{later[0]:%Y-%m-%d}" if later else None
+
+    status = [seen(row) for row in out.itertuples()]
+    out["listed"] = pd.Series([s[0] for s in status], index=out.index, dtype=bool)
+    out["last_listed"] = pd.Series([s[1] for s in status], index=out.index, dtype=object)
+    out["first_missing"] = pd.Series([s[2] for s in status], index=out.index, dtype=object)
+    return out
+
+
+def _covers(params: dict, row) -> bool:
+    """Whether a search with these parameters should return this complex."""
+    day = f"{row.acquired_utc:%Y-%m-%d}"
+    # The search's last day is left out: a search may stop at its start
+    if "start" in params and not params["start"] <= day < params["end"]:
+        return False
+    return "bbox" not in params or box(*params["bbox"]).contains(row.geometry.centroid)
+
+
 # --- Files behind an Earthdata login (~/.netrc) ------------------------------------
 
 ENH_LAYERS = {
@@ -246,6 +300,128 @@ def plume_metadata(record: dict, session) -> dict:
     r = session.get(data_urls(record)["CH4PLMMETA"], timeout=120)
     r.raise_for_status()
     return r.json()
+
+
+METADATA_PULL = "emit-ch4plmmeta"
+# The metadata file's own field names, read from NASA's files. NASA's algorithm document
+# (EMIT_L2B_TRACE_GAS_ATBD.md, sections 4.2.5 and 6.3, read 2026-12-30) gives the rate Q in
+# kg/hr and its uncertainty as sigma_Q in the same unit, one standard deviation, from wind and
+# instrument noise only: "a lower bound on the uncertainty".
+RATE = "Emissions Rate Estimate (kg/hr)"
+RATE_SIGMA = "Emissions Rate Estimate Uncertainty (kg/hr)"
+NOT_GIVEN = ("NA", "N/A")
+# Whether a complex has a rate: NASA gives one, NASA gives none, or its file was not read
+RATE_GIVEN, RATE_NOT_GIVEN, RATE_NOT_READ = "given", "not-given", "not-read"
+
+
+def pull_plume_metadata(records: Iterable[dict], raw_root: Path, session) -> Path:
+    """Save the metadata file of every complex in ``records``, one JSON each, with a manifest.
+
+    A refused login stops the step before anything is written. A file NASA no longer holds
+    (HTTP 404 or 410) is listed in the manifest under ``not_available``.
+    """
+    manifest = PullManifest.start(METADATA_PULL, "LP DAAC protected HTTPS, CH4PLMMETA files", {})
+    texts, gone = {}, {}
+    for r in {r["umm"]["GranuleUR"]: r for r in records}.values():
+        name = r["umm"]["GranuleUR"]
+        answer = session.get(data_urls(r)["CH4PLMMETA"], timeout=120)
+        if answer.status_code in (401, 403):
+            raise PermissionError(
+                f"NASA Earthdata refused the login (HTTP {answer.status_code}) for {name}; "
+                "nothing was saved. Earthdata tokens expire after 60 days: make a new one and "
+                "set EARTHDATA_TOKEN in .env"
+            )
+        if answer.status_code in (404, 410):
+            gone[name] = answer.status_code
+            continue
+        answer.raise_for_status()
+        rate(answer.json(), name)  # stops on a file the build could not read back
+        texts[name] = answer.text
+    if not texts:
+        raise FileNotFoundError(f"none of {len(gone)} plume metadata files is at NASA any more")
+    manifest.params = {"n_asked": len(texts) + len(gone), "not_available": gone}
+    pull_dir = raw_root / "emit" / manifest.pull_id
+    pull_dir.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for name, text in sorted(texts.items()):
+        paths.append(pull_dir / f"{name}.json")
+        paths[-1].write_text(text)
+    manifest.finish(pull_dir, paths, n_records=len(paths))
+    return pull_dir
+
+
+def load_plume_metadata(pulls: list[Path]) -> dict[str, tuple[dict, str]]:
+    """Granule name -> (metadata file, pull id) over the saved pulls; the newest copy wins."""
+    return {
+        p.stem: (json.loads(p.read_text()), pull.name)
+        for pull in sorted(pulls, key=lambda p: pull_time(p.name))
+        for p in sorted(pull.glob("EMIT_*.json"))
+    }
+
+
+def rate(meta: dict, granule_ur: str) -> tuple[float, float]:
+    """NASA's rate and its uncertainty (kg/hr); NaN where the file says it gives none.
+
+    Raises on a missing field, on anything that is neither a number nor NASA's "NA", and on a
+    file that is not about this complex: the format has then changed and must be looked at.
+    """
+    features = meta["features"]
+    if len(features) != 1:
+        raise ValueError(f"{granule_ur}: expected one plume complex, found {len(features)}")
+    props = features[0]["properties"]
+    number = int(granule_ur.rsplit("_", 1)[-1])
+    if props["Plume ID"] != f"CH4_PlumeComplex-{number}":
+        raise ValueError(f"{granule_ur}: its metadata file is about {props['Plume ID']}")
+
+    def read(field: str) -> float:
+        value = props[field]
+        if value in NOT_GIVEN:
+            return math.nan
+        if isinstance(value, bool) or not isinstance(value, int | float) or not value > 0:
+            raise ValueError(f"{granule_ur}: unexpected {field}: {value!r}")
+        return float(value)
+
+    return read(RATE), read(RATE_SIGMA)
+
+
+def complex_plumes(
+    outlines: gpd.GeoDataFrame, metadata: dict[str, tuple[dict, str]], metric_crs: str
+) -> pd.DataFrame:
+    """The complexes NASA still lists, in the plume layout ``coverage build`` reads.
+
+    NASA gives an outline and no source point, so ``outline_wkt`` carries the outline and
+    attribution goes by it (decision record 0061). ``origin_lon`` and ``origin_lat`` are the
+    outline's middle, for drawing a dot; they are not where the plume starts.
+    ``rate_status`` keeps "NASA gives no rate" apart from "the file has not been read".
+    """
+    keep = outlines[outlines["listed"]] if "listed" in outlines else outlines
+    keep = keep.reset_index(drop=True)
+    middle = keep.geometry.to_crs(metric_crs).centroid.to_crs("EPSG:4326")
+    rates, status, pull_ids = [], [], []
+    for name in keep["granule_ur"]:
+        meta, pull_id = metadata.get(name, (None, None))
+        q = (math.nan, math.nan) if meta is None else rate(meta, name)
+        rates.append(q)
+        pull_ids.append(pull_id)
+        status.append(
+            RATE_NOT_READ if meta is None else RATE_NOT_GIVEN if math.isnan(q[0]) else RATE_GIVEN
+        )
+    return pd.DataFrame(
+        {
+            "plume_id": keep["plume_id"],
+            "source": "emit-v2",
+            "instrument": "emit",
+            "acquired_utc": pd.to_datetime(keep["acquired_utc"], utc=True),
+            "origin_lon": middle.x,
+            "origin_lat": middle.y,
+            "q_kg_hr": pd.Series([q for q, _ in rates], dtype=float),
+            "q_sigma_kg_hr": pd.Series([s for _, s in rates], dtype=float),
+            "data_version": [re.search(r"_CH4PLM_(\d+)_", n)[1] for n in keep["granule_ur"]],
+            "pull_id": pd.Series(pull_ids, dtype=object),
+            "rate_status": pd.Series(status, dtype=object),
+            "outline_wkt": pd.Series(keep.geometry.to_wkt(), dtype=object),
+        }
+    )
 
 
 GDAL_ENV = {

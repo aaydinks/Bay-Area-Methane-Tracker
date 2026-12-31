@@ -11,6 +11,9 @@ import pandera.pandas as pa
 UTC_TS = "datetime64[ns, UTC]"
 
 INSTRUMENTS = ["tanager1", "emit", "aircraft", "sentinel2"]
+# Carbon Mapper's aircraft campaigns before the project's window (ADR 0060). Only the tables under
+# interim/carbonmapper_history/ may hold them; every other table refuses them.
+EARLIER_INSTRUMENTS = ["aviris_ng", "aviris_ng_high", "gao_early"]
 PLUME_SOURCES = ["carbonmapper", "emit-v2", "s2-local"]
 ATTRIBUTION = ["inside", "buffer", "ambiguous", "nearby", "none"]
 COVERAGE_SOURCES = ["stac-footprint", "cmr-granule", "s2-scene", "inferred"]
@@ -88,6 +91,11 @@ detections = pa.DataFrameSchema(
     strict=False,
     coerce=True,
 )
+
+# The same two tables for the earlier period (ADR 0060)
+_earlier = {"checks": [pa.Check.isin(EARLIER_INSTRUMENTS)]}
+earlier_overpasses = overpasses.update_column("instrument", **_earlier)
+earlier_detections = detections.update_column("instrument", **_earlier)
 
 site_features = pa.DataFrameSchema(
     {
@@ -680,6 +688,64 @@ swis_inspection_items = pa.DataFrameSchema(
         "gas_related": pa.Column(bool),
     },
     unique=["kind", "item_id"],
+    strict=True,
+    coerce=True,
+)
+
+# Published flights that measured a landfill's whole methane emission (ADR 0058): one row per
+# flight a publication lists. `usable` is false where the report says the figure is not for
+# quantitative use; `repeat_of` names the publication whose row of the same flight is kept.
+whole_site_flights = pa.DataFrameSchema(
+    {
+        "publication": pa.Column(str),
+        "landfill": pa.Column(str, pa.Check.str_length(min_value=1)),
+        "site_id": pa.Column(str, nullable=True),
+        "flight_date": pa.Column(str, pa.Check.str_matches(r"^20\d{2}-\d{2}-\d{2}$")),
+        "ch4_kg_hr": pa.Column(float, pa.Check.in_range(-1_000, 50_000), nullable=True),
+        "uncertainty_kg_hr": pa.Column(float, pa.Check.ge(0), nullable=True),
+        "usable": pa.Column(bool),
+        "note": pa.Column(str, nullable=True),
+        "in_text": pa.Column(bool),
+        "lat": pa.Column(float, nullable=True),
+        "lon": pa.Column(float, nullable=True),
+        "repeat_of": pa.Column(str, nullable=True),
+        "table_ref": pa.Column(str),
+        "url": pa.Column(str),
+        "confirmed": pa.Column(bool),
+        "pull_id": pa.Column(str),
+    },
+    checks=pa.Check(
+        lambda df: ~df["usable"] | (df["ch4_kg_hr"].notna() & df["uncertainty_kg_hr"].notna()),
+        error="a usable flight needs a rate and an uncertainty",
+    ),
+    strict=True,
+    coerce=True,
+)
+
+# UNEP's plume list near the registry's landfills (ADR 0059): one row per plume from a satellite
+# with a fine enough pixel. ``origin_lon`` and ``origin_lat`` are UNEP's point for the source,
+# not where that day's plume started. ``platform`` is a short satellite name, never a key of
+# ``config/instruments.yaml``. The rate stays in this table and is never published.
+unep_plumes = pa.DataFrameSchema(
+    {
+        "plume_id": pa.Column(str, unique=True),
+        "source_id": pa.Column(str, nullable=True),
+        "acquired_utc": pa.Column("datetime64[ns, UTC]"),
+        "origin_lat": pa.Column(float, pa.Check.in_range(-90, 90)),
+        "origin_lon": pa.Column(float, pa.Check.in_range(-180, 180)),
+        "sector": pa.Column(str, nullable=True),
+        "detected_by": pa.Column(str),
+        "scene": pa.Column(str, nullable=True),
+        "rate_kg_hr": pa.Column(float, pa.Check.ge(0), nullable=True),
+        "rate_sigma_kg_hr": pa.Column(float, pa.Check.ge(0), nullable=True),
+        "last_update": pa.Column(str, nullable=True),
+        "platform": pa.Column(str),
+        "site_id": pa.Column(str, nullable=True),
+        "attribution": pa.Column(
+            str, pa.Check.isin(["inside", "buffer", "ambiguous", "nearby", "none"])
+        ),
+        "distance_m": pa.Column(float, nullable=True),
+    },
     strict=True,
     coerce=True,
 )

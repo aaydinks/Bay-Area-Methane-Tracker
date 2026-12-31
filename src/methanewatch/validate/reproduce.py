@@ -22,6 +22,7 @@ import numpy as np
 import pandas as pd
 
 from methanewatch.config import InsufficientData, ProjectConfig, load_instruments, load_model
+from methanewatch.model import periods
 from methanewatch.model.grid import LogRateGrid
 from methanewatch.model.sufficiency import under_current_rule
 from methanewatch.provenance import new_id, run_manifest
@@ -104,6 +105,7 @@ class FitRepeat:
     diag_ok: bool
     versions_changed: dict  # library: [version at the fit, version now]; empty when none
     exact_arithmetic_then: bool | None  # None: the fit predates the record of it
+    period: str = periods.CURRENT.name  # which period's passes the fit is of (ADR 0060)
 
     @property
     def passes_same(self) -> bool:
@@ -158,11 +160,13 @@ def repeat(
     cfg, instruments = load_model(), load_instruments()
     if cfg.grid.q_min_kg_hr is None:
         raise ConfigNotReadyError("set model.grid.q_min_kg_hr (the emission floor) first")
-    det, fit = _fit_passes(project, run_id)
+    det, fit = _fit_passes(project, run_id, any_period=True)
+    period = periods.of_run(fit)
     processed = project.resolve(project.paths.processed)
     stored_path = processed / "site_estimates" / f"{run_id}.parquet"
-    now_path = project.resolve(project.paths.interim) / "detections.parquet"
-    for path, fix in ((stored_path, "no such model run here"), (now_path, "run `mw refresh`")):
+    now_path = period.detections(project.resolve(project.paths.interim))
+    rebuild = "mw refresh" if period == periods.CURRENT else period.build_step
+    for path, fix in ((stored_path, "no such model run here"), (now_path, f"run `{rebuild}`")):
         if not path.exists():
             raise FileNotFoundError(f"missing {path}; {fix}")
     used = sorted(fit.get("instruments") or det["instrument"].unique())
@@ -197,6 +201,7 @@ def repeat(
         exact_arithmetic_then=(
             None if "numba_fastmath" not in fit else fit["numba_fastmath"] is False
         ),
+        period=period.name,
     )
 
 
@@ -254,6 +259,11 @@ def _lines(f: FitRepeat, report_id: str, allow_unconfirmed: bool) -> list[str]:
         "sides (decision record 0044).",
     ]
     notes = []
+    if f.period != periods.CURRENT.name:
+        notes.append(
+            f"This is a fit of the {f.period} period. Its pass table is that period's own "
+            "(decision record 0060)."
+        )
     if f.passes_changed:
         notes.append(
             "Passes changed since the fit: "
@@ -302,6 +312,7 @@ def report(
         extra = {
             "kind": "real",
             "model_run": f.run_id,
+            "period": f.period,
             "provisional": allow_unconfirmed,
             "reproduce": f.manifest(),
         }

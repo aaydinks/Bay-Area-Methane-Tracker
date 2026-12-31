@@ -94,6 +94,14 @@ def _run_or_exit(fn: Callable[..., Any], *args: Any, **kwargs: Any) -> Any:
         raise typer.Exit(code=2) from exc
 
 
+def _warn_missing_scenes(counts: dict[str, Any]) -> None:
+    from methanewatch.coverage import plume_gaps
+
+    message = plume_gaps.warning(counts)
+    if message:
+        typer.secho(f"WARNING: {message}", fg=typer.colors.YELLOW, err=True)
+
+
 def _gate(passed: bool) -> None:
     raise typer.Exit(code=0 if passed else 1)
 
@@ -134,6 +142,7 @@ def refresh(
             continue
         detail = {k: v for k, v in result.items() if k != "ok"}
         typer.echo(f"{name}: ok " + ", ".join(f"{k}={v}" for k, v in detail.items()))
+    _warn_missing_scenes(manifest["steps"].get("coverage", {}))
     typer.echo(f"manifest: data/interim/refresh/{manifest['run_id']}.json")
     raise typer.Exit(code=0 if manifest["ok"] else 1)
 
@@ -241,6 +250,7 @@ def rebuild(
             continue
         detail = {k: v for k, v in result.items() if k != "outcome"}
         typer.echo(f"{name}: ok " + ", ".join(f"{k}={v}" for k, v in detail.items()))
+    _warn_missing_scenes(manifest["steps"]["coverage"])
     typer.echo(f"manifest: data/interim/rebuild/{manifest['run_id']}.json")
     raise typer.Exit(code=rebuild_mod.exit_code(manifest))
 
@@ -389,8 +399,9 @@ def ingest_carbonmapper_history(
 ) -> None:
     """Carbon Mapper's aircraft passes from before the project's window (2016 to July 2022), as
     yearly counts of days flown over and days with a plume per landfill
-    (-> data/interim/site_metrics/carbonmapper-history.parquet). Kept apart from the methane
-    pulls and never part of the estimate."""
+    (-> data/interim/site_metrics/carbonmapper-history.parquet), and the passes and detections
+    of the earlier period's own fit (-> data/interim/carbonmapper_history/). Kept apart from the
+    methane pulls and never part of the current estimate."""
     from methanewatch.ingest import carbonmapper_history, pipeline
 
     project = config.load_project()
@@ -607,6 +618,24 @@ def ingest_plume_notices(
         typer.echo(f"{key}: {value}")
 
 
+@ingest_app.command("unep-plumes")
+def ingest_unep_plumes(
+    offline: Annotated[
+        bool, typer.Option(help="Recount from the newest pull on disk, no download")
+    ] = False,
+) -> None:
+    """The methane plumes UNEP's Eye on Methane lists at the landfills, from satellites with a
+    fine enough pixel, and yearly counts of days with one (-> data/interim/unep_plumes/,
+    data/interim/site_metrics/unep-plumes.parquet). A list of detections only: never a pass and
+    never part of the estimate. Decision record 0059."""
+    from methanewatch.ingest import pipeline
+
+    project = config.load_project()
+    step = pipeline.write_unep_plumes if offline else pipeline.ingest_unep_plumes
+    counts = _run_or_exit(step, project)
+    typer.echo("\n".join(f"{k}: {v}" for k, v in counts.items()))
+
+
 def _bbox(project: config.ProjectConfig, bbox: str | None) -> tuple[float, float, float, float]:
     from methanewatch.ingest.pipeline import registry_bbox
 
@@ -637,6 +666,24 @@ def ingest_emit(
     project = config.load_project()
     stop = date.fromisoformat(end) if end else date.today()
     counts = pipeline.ingest_emit(project, _bbox(project, bbox), date.fromisoformat(start), stop)
+    typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
+
+
+@ingest_app.command("emit-plumes")
+def ingest_emit_plumes() -> None:
+    """NASA's own file for each reviewed EMIT plume complex: emission rate and uncertainty.
+
+    Needs an Earthdata login (EARTHDATA_TOKEN in .env, or ~/.netrc). Run it after
+    `mw ingest emit`, and `mw coverage build` after it. A refused login saves nothing.
+    Decision record 0061.
+    """
+    from methanewatch.ingest import pipeline
+
+    try:
+        counts = _run_or_exit(pipeline.ingest_emit_plumes, config.load_project())
+    except PermissionError as exc:
+        typer.secho(str(exc), fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=2) from exc
     typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
 
 
@@ -799,6 +846,24 @@ def ingest_nei(
     typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
 
 
+@ingest_app.command("whole-site-flights")
+def ingest_whole_site_flights(
+    offline: Annotated[
+        bool, typer.Option(help="Rebuild from the newest pull on disk, no download")
+    ] = False,
+) -> None:
+    """Published aircraft flights that measured a landfill's whole methane emission on one day,
+    2016 to 2021 (-> data/interim/whole_site_flights/, data/interim/site_metrics/
+    guha-2020-flights.parquet and carb-flights.parquet). Shown beside the estimate; never a
+    pass, a detection or an input of the model. Decision record 0058."""
+    from methanewatch.ingest import pipeline
+
+    project = config.load_project()
+    step = pipeline.write_whole_site_flights if offline else pipeline.ingest_whole_site_flights
+    counts = _run_or_exit(step, project)
+    typer.echo("\n".join(f"{k}: {v}" for k, v in counts.items()))
+
+
 @coverage_app.command("build")
 def coverage_build() -> None:
     """Build overpasses, attributed plumes and detections from interim footprints and plumes."""
@@ -806,6 +871,7 @@ def coverage_build() -> None:
 
     counts = _run_or_exit(build.build, config.load_project())
     typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
+    _warn_missing_scenes(counts)
 
 
 @s2_app.command("search")
@@ -869,6 +935,14 @@ def model_fit(
             "(north_valley). Recorded in the run manifest."
         ),
     ] = None,
+    period: Annotated[
+        str,
+        typer.Option(
+            help="current (passes since the project's window opened) or earlier (Carbon Mapper's "
+            "aircraft passes before it, from data/interim/carbonmapper_history; decision record "
+            "0060). Recorded in the run manifest."
+        ),
+    ] = "current",
 ) -> None:
     """Fit the persistence model to data/interim/detections.parquet.
 
@@ -879,8 +953,12 @@ def model_fit(
     fit while they are all of one tier; a registry with several tiers needs a choice, so that
     sites added later do not join a fit, and move the other sites' estimates, unnoticed.
     """
-    from methanewatch.model import run
+    from methanewatch.model import periods, run
 
+    try:
+        chosen = periods.get(period)
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc), param_hint="--period") from exc
     instruments = config.load_instruments()
     if instruments.unconfirmed() and not allow_unconfirmed:
         typer.secho(
@@ -902,11 +980,34 @@ def model_fit(
             sites=tuple(site or ()),
             tiers=tuple(tier or ()),
             covariates=tuple(covariate) if covariate else None,
+            period=chosen,
         )
     except run.ConfigNotReadyError as exc:
         typer.secho(str(exc), fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1) from exc
     typer.echo(f"run {run_id}")
+
+
+@model_app.command("earlier-rows")
+def model_earlier_rows(
+    run_id: Annotated[
+        str | None,
+        typer.Option(help="A fit of the earlier period. Default: publish.earlier_model_run."),
+    ] = None,
+) -> None:
+    """Write the earlier period's estimates as review-only rows for the landfill pages
+    (-> data/interim/site_metrics/carbonmapper-history-estimate.parquet).
+
+    Stops when the earlier passes have changed since the fit (decision record 0060).
+    """
+    from methanewatch.publish import earlier
+
+    try:
+        counts = _run_or_exit(earlier.write, config.load_project(), run_id)
+    except earlier.EarlierRunError as exc:
+        typer.secho(str(exc), fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=1) from exc
+    typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
 
 
 @model_app.command("demo")
@@ -1242,6 +1343,30 @@ def validate_reproduce(
         raise typer.Exit(code=1) from exc
 
 
+@validate_app.command("earlier-period")
+def validate_earlier_period(
+    run_id: Annotated[
+        str | None,
+        typer.Option(help="A fit of the earlier period. Default: publish.earlier_model_run."),
+    ] = None,
+    allow_unconfirmed: Annotated[bool, typer.Option()] = False,
+) -> None:
+    """How much the fit of the earlier aircraft passes rests on: passes per landfill, how many
+    landfills end with an estimate, and a refit without the passes whose plumes have no rate.
+
+    There is no pass mark. The report gives overall figures only (decision record 0060); the row
+    for each landfill goes to data/processed/validation/earlier-period/.
+    """
+    from methanewatch.model.run import ConfigNotReadyError
+    from methanewatch.validate import gates
+
+    try:
+        _run_or_exit(gates.earlier_period, run_id, allow_unconfirmed=allow_unconfirmed)
+    except ConfigNotReadyError as exc:
+        typer.secho(str(exc), fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=1) from exc
+
+
 @validate_app.command("detection-limits")
 def validate_detection_limits(
     run_id: Annotated[
@@ -1276,6 +1401,22 @@ def validate_detection_limits(
     except ConfigNotReadyError as exc:
         typer.secho(str(exc), fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1) from exc
+
+
+@validate_app.command("unep-plumes")
+def validate_unep_plumes() -> None:
+    """How often UNEP lists a plume at a landfill on a day the project recorded none, and how
+    far UNEP's list, Carbon Mapper's and NASA's agree (no threshold; decision record 0059).
+
+    Reads the tables on disk; nothing is downloaded and no pass or detection changes. The report
+    holds overall counts; the rows per landfill and day go to
+    data/interim/unep_plumes/cross_check.csv.
+    """
+    from methanewatch.validate import unep_plumes
+
+    project = config.load_project()
+    out_root = project.resolve(project.paths.reports) / "validation"
+    typer.echo(f"wrote {_run_or_exit(unep_plumes.run, project, out_root)}")
 
 
 @validate_app.command("repair-synthetic")
@@ -1579,6 +1720,7 @@ def publish_build(
         snap.WordingError,
         snap.MeasureError,
         snap.RegulatorError,
+        snap.WrongPeriodError,
     ) as exc:
         typer.secho(str(exc), fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1) from exc
@@ -1830,6 +1972,8 @@ def scheduled_run(
             )
         else:
             typer.secho(f"{name}: FAILED {result['error']}", fg=typer.colors.RED, err=True)
+        if result.get("warning"):
+            typer.secho(f"WARNING: {result['warning']}", fg=typer.colors.YELLOW, err=True)
     touched = m["database_touch"]
     if touched.get("skipped"):
         typer.echo(f"database: not touched separately ({touched['reason']})")

@@ -1,0 +1,35 @@
+landfill,flight_date,ch4_kg_h,uncertainty_kg_h,page,confirmed
+Altamont,2016-11-09,2132,424,S22,false
+Altamont,2016-12-19,1983,295,S22,false
+Altamont,2017-10-06,2977,653,S22,false
+Altamont,2017-12-07,1358,547,S22,false
+Altamont,2018-05-11,2010,267,S22,false
+Altamont,2018-08-27,2077,240,S22,false
+Vasco,2016-12-20,536,121,S22,false
+Vasco,2018-05-11,807,157,S22,false
+Keller Canyon,2016-10-12,931,211,S22,false
+Keller Canyon,2017-10-06,640,209,S22,false
+Keller Canyon,2018-03-26,1339,277,S22,false
+Keller Canyon,2018-03-28,1130,355,S22,false
+Keller Canyon,2018-06-21,396,145,S22,false
+Keller Canyon,2018-08-23,1127,171,S22,false
+Keller Canyon,2018-10-05,1361,209,S22,false
+Keller Canyon,2019-06-27,1115,156,S22,false
+Newby Island,2016-11-11,2893,1173,S22,false
+Newby Island,2017-10-05,2075,587,S22,false
+Newby Island,2018-04-20,2214,402,S22,false
+Newby Island,2018-08-25,2442,387,S22,false
+Newby Island,2018-10-05,3287,487,S22,false
+Potrero Hills,2017-10-06,2292,385,S22,false
+Potrero Hills,2017-12-07,2004,417,S22,false
+Potrero Hills,2018-04-20,1799,532,S22,false
+Potrero Hills,2018-08-23,1718,252,S22,false
+Potrero Hills,2018-10-05,919,286,S22,false
+Redwood,2016-12-20,660,166,S22,false
+Redwood,2017-11-17,140,42,S22,false
+Redwood,2018-04-11,505,102,S22,false
+Redwood,2018-05-09,422,52,S22,false
+Sonoma County,2018-07-17,796,122,S23,false
+Kirby Canyon,2018-07-18,383,166,S23,false
+Guadalupe,2018-07-18,187,63,S23,false
+Half Moon Bay (Ox Mountain),2018-10-06,2939,574,S23,false

@@ -1,6 +1,8 @@
 # 0035: Carbon Mapper's older aircraft passes are counted beside the estimate, never in it
 
-- **Status:** accepted
+- **Status:** accepted; amended by [0060](0060-earlier-period-fit.md) (2026-12-30): the passes
+  now have a fit of their own period, with a sourced but unconfirmed curve for each instrument,
+  and pass totals are kept for that fit. They are still never part of the current estimate
 - **Date:** 2026-12-04
 
 ## Context

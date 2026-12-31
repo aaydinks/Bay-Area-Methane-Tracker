@@ -48,7 +48,14 @@ from methanewatch.sites import registry
 
 SOURCES = ("emit", "sentinel2", "carbonmapper")
 # Tables copied to interim/csv/ for opening in a spreadsheet
-CSV_TABLES = ("overpasses", "detections", "plumes_attributed", "unmatched_plumes", "site_features")
+CSV_TABLES = (
+    "overpasses",
+    "detections",
+    "plumes_attributed",
+    "unmatched_plumes",
+    "plumes_without_pass",
+    "site_features",
+)
 
 
 def _sites(project: ProjectConfig) -> dict[str, Any]:

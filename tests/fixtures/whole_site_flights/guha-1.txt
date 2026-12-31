@@ -1,0 +1,17 @@
+S21
+321 Table S3: List of SFBA’s landfill facilities with permit-based prior CH4 inventory emission 
+322 estimates. Facilities sampled using airplane approach are highlighted in orange.
+Methane emissions
+2016 2017 2018Facility City
+ (metric tons)
+Waste Management of Alameda County (Altamont) Livermore 8760 7884 7008
+Keller Canyon Landfill Company Pittsburg 6132 5256 4380
+International Disposal Corp of CA (Newby Island) Milpitas 3504 2628 1752
+Browning-Ferris Industries of CA, Inc (Ox Mountain) Half Moon Bay 876 964 1051
+Redwood Landfill Inc Novato 1139 1226 1314
+Guadalupe Rubbish Disposal San Jose 1402 1489 1577
+Kirby Canyon Recycling and Disposal Facility San Jose 1664 1752 1840
+Republic Services Vasco Road, LLC Livermore 1927 2015 2102
+Potrero Hills Landfill, Inc Suisun City 2190 2278 2365
+Republic Services of Sonoma County, Inc Petaluma 2453 2540 2628
+Total 1 2 3
