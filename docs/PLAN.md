@@ -892,3 +892,13 @@ The last case is a warning, not a failure: the tables are still built. A schedul
 - **On the landfill's page:** a section of their own with each flight, the number of flights, their years, the middle value and the range. It says these are whole-site totals on single days, not comparable one to one with the estimate. They are never a pass, a detection or an input of a fit.
 - **Terms:** Guha et al. is open (CC BY-NC 4.0). The three reports state no licence, so their figures stay in review copies and out of the repository.
 - **Open:** a hand check of every row; CARB's answer on reuse.
+
+### 18.8 UNEP's plume list, a second list of detections (ADR 0059)
+
+- **Source:** the plume file of UNEP's Eye on Methane site, one open zip replaced in place (checked live 2026-12-30). It lists plumes only. It does not say which scenes were searched.
+- **Steps:**
+  - `mw ingest unep-plumes` keeps satellites with a ground pixel of 60 m or finer, places plumes with the project's own rule, and writes yearly counts of days per landfill: all, EMIT, EnMAP, and those with no Carbon Mapper plume. `--offline` recounts.
+  - `mw validate unep-plumes` sets each UNEP day beside the project's own record for that satellite, landfill and day. No pass mark.
+- **First run:** 39 landfill-days at 6 landfills. On 18 of the project's 566 usable EMIT passes recorded with no plume, UNEP lists one; four more fall on EMIT scenes held back by ADR 0057.
+- **Not in the model:** with no list of searched scenes it can add no pass, and it cannot release the held-back EMIT scenes.
+- **Terms:** not confirmed, so the counts stay in review copies and no rate is shown.
