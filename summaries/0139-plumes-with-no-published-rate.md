@@ -1,6 +1,6 @@
 # PR #139: A plume with no published rate now counts as a plume
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/139)
+**Status:** merged 2026-12-30 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/139)
 
 ## In one sentence
 
