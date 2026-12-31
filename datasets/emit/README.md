@@ -6,7 +6,7 @@ are archived at NASA's LP DAAC.
 | File | Collection | Contents |
 |---|---|---|
 | `scenes.geojson` | `EMITL2BCH4ENH` v002 | One row per EMIT scene touching the nine-county box: `scene_id`, `acquired_utc`, `cloud_cover_pct` (scene average), `in_outage`, outline |
-| `plume_complexes.geojson` | `EMITL2BCH4PLM` v002 | One row per reviewed plume complex: `plume_id`, `granule_ur`, `acquired_utc`, `source_scenes`, outline |
+| `plume_complexes.geojson` | `EMITL2BCH4PLM` v002 | One row per reviewed plume complex: `plume_id`, `granule_ur`, `acquired_utc`, `source_scenes`, outline. Files built after 2026-12-30 also say whether NASA still lists it: `listed`, `last_listed`, `first_missing` |
 | `pulls/` | | Manifests of the catalog searches these were built from |
 
 **Why version 002.** Version 1 kept enhancement data only for scenes with a plume.

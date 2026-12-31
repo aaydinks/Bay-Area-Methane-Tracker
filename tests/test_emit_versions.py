@@ -217,6 +217,7 @@ def test_the_ingest_step_reports_what_was_held_back(tmp_path, monkeypatch):
         "emit_scenes_held_back": 2,
         "held_back_because": "no plume search covers scenes after 2026-08-31",
         "emit_plume_complexes": 1,
+        "emit_complexes_withdrawn": 0,
     }
 
 

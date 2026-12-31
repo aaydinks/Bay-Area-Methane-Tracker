@@ -141,3 +141,8 @@ publish:
   # 6000 draws per chain (config/model.yaml). It supplies the 47 sites the official fit does
   # not cover.
   screening_model_run: fit-20261231T002334Z
+  # The fit of the earlier period, Carbon Mapper's aircraft passes from before `ingest.start`
+  # (ADR 0060). `mw model earlier-rows` writes its estimates as review-only rows beside the older
+  # pass counts; it never supplies a landfill's own estimate.
+  # fit-20261231T004814Z: 22 landfills on 117 passes from June 2017 to May 2022, region term on.
+  earlier_model_run: fit-20261231T004814Z

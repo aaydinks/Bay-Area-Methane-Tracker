@@ -1,0 +1,6 @@
+Results: Aerial Tests
+Site Date CH4 Emission (kg/hr) UC1 (kg/hr) Laps Wind Direction Wind Speed (m/s) Lowest Altitude (m) Highest Altitude (m)
+Tiny Disposal Site 11/17/17 0.5 0.9 12 340 4.5 60 330
+Site A 12/7/17 1300.4 499.6 10 90 3.5 110 410
+Potrero Hills LF 1/11/20 345.6 78.9 12 200 2.5 100 400 31
+CalRecycle Contract: DRR16109 and CARB Contract: 16ISD006

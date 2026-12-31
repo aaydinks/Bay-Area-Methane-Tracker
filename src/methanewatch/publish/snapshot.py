@@ -50,6 +50,10 @@ class SimulatedRunError(ValueError):
     """A synthetic run was offered for publication without ``allow_simulated``."""
 
 
+class WrongPeriodError(ValueError):
+    """A fit of the earlier period was offered as a landfill's current estimate (ADR 0060)."""
+
+
 class WordingError(ValueError):
     """A text field contains a banned phrase."""
 
@@ -172,35 +176,26 @@ def _pass_detections(ov: pd.DataFrame, det: pd.DataFrame) -> pd.DataFrame:
 def _emit_complexes(project: ProjectConfig, interim: Path, sites) -> pd.DataFrame | None:
     """NASA's own EMIT plume complexes as attributed plume rows, or None if there are none.
 
-    The complex metadata has an outline but no rate, so the origin is the outline's centroid
-    and the rate stays empty. Attribution uses the coverage step's rule and inputs.
+    Every complex NASA still lists, with its rate once the metadata files are downloaded and an
+    empty rate until then. The dot is the middle of the outline. Attribution uses the coverage
+    step's rule and inputs, which for these plumes go by the outline (ADR 0061).
     """
     import geopandas as gpd
 
     from methanewatch.attribution import attribute_plumes
+    from methanewatch.ingest.emit import complex_plumes
 
-    path = interim / "emit_plume_outlines.parquet"
-    if not path.exists():
+    path, with_rates = interim / "emit_plume_outlines.parquet", interim / "plumes/emit-v2.parquet"
+    if with_rates.exists():
+        complexes = pd.read_parquet(with_rates)
+    elif path.exists():
+        complexes = complex_plumes(gpd.read_parquet(path), {}, project.crs_metric)
+    else:
         return None
-    outlines = gpd.read_parquet(path).reset_index(drop=True)
-    if outlines.empty:
+    if complexes.empty:
         return None
     nb_path = interim / "neighbors.parquet"
     neighbors = gpd.read_parquet(nb_path) if nb_path.exists() else sites.iloc[0:0]
-    centre = outlines.geometry.to_crs(project.crs_metric).centroid.to_crs("EPSG:4326")
-    complexes = pd.DataFrame(
-        {
-            "plume_id": outlines["plume_id"],
-            "source": "emit-v2",
-            "instrument": "emit",
-            "acquired_utc": pd.to_datetime(outlines["acquired_utc"], utc=True),
-            "origin_lon": centre.x,
-            "origin_lat": centre.y,
-            "q_kg_hr": math.nan,
-            "q_sigma_kg_hr": math.nan,
-            "data_version": outlines["granule_ur"].str.extract(r"_CH4PLM_(\d+)_")[0],
-        }
-    )
     return attribute_plumes(
         complexes,
         sites,
@@ -400,6 +395,16 @@ def insufficient_reasons(est: pd.DataFrame, model: ModelConfig) -> pd.Series:
     return pd.Series(reasons, index=est.index, dtype=object)
 
 
+def _current_period(manifest: dict, run_id: str) -> None:
+    """Stop a fit of the earlier period from standing as a landfill's estimate: its figures are
+    of other years and rest on passes whose terms are not settled (ADR 0060)."""
+    period = manifest.get("period") or "current"
+    if period != "current":
+        raise WrongPeriodError(
+            f"{run_id} is a fit of the {period} period; `mw model earlier-rows` writes its rows"
+        )
+
+
 def _estimate_rows(processed: Path, run_id: str, model: ModelConfig) -> pd.DataFrame:
     """One fit's estimates with the published column names, its run id and the reasons."""
     est = pd.read_parquet(processed / "site_estimates" / f"{run_id}.parquet")
@@ -461,6 +466,7 @@ def build(
     model_manifest = None
     if model_run_id:
         model_manifest = _read_json(processed / "runs" / f"{model_run_id}.json")
+        _current_period(model_manifest, model_run_id)
         simulated = model_manifest.get("kind") == "synthetic-demo"
         provisional = provisional or bool(model_manifest.get("provisional"))
         runs.append({"run_id": model_run_id, "kind": "model", "manifest": model_manifest})
@@ -469,6 +475,7 @@ def build(
     simulated_run = model_run_id if simulated else None
     if screening_run_id:
         screening_manifest = _read_json(processed / "runs" / f"{screening_run_id}.json")
+        _current_period(screening_manifest, screening_run_id)
         if screening_manifest.get("kind") == "synthetic-demo":
             simulated, simulated_run = True, simulated_run or screening_run_id
         runs.append(
@@ -556,23 +563,35 @@ def build(
         )
 
     # --- passes --------------------------------------------------------------------------
-    from methanewatch.coverage.overpasses import build_detections
+    from methanewatch.coverage.overpasses import build_detections, split_repeated_emit
 
     ov = pd.read_parquet(interim / "overpasses.parquet")
     det_path = interim / "detections.parquet"
     det = pd.read_parquet(det_path) if det_path.exists() else pd.DataFrame(columns=["overpass_id"])
     pl_path = interim / "plumes_attributed.parquet"
     pl = pd.read_parquet(pl_path) if pl_path.exists() else None
+    # NASA's complexes are taken whole from their own table: the coverage step sets aside the
+    # ones Carbon Mapper also has, and the count from open sources below needs them back.
+    complexes = _emit_complexes(project, interim, sites)
+    if complexes is not None:
+        if pl is not None:
+            nasa = (pl["source"] == "emit-v2") & pl["plume_id"].isin(complexes["plume_id"])
+            pl = pl[~nasa]
+        pl = pd.concat([f for f in (pl, complexes) if f is not None], ignore_index=True)
     # detections.parquet pools plumes from every source, so a pass by an open instrument can
     # carry a rate from Carbon Mapper's copy of the same plume. Those passes are counted again
-    # from the plumes of unrestricted sources only, with the coverage step's own rule.
+    # from the plumes of unrestricted sources only, with the coverage step's own rule. NASA's
+    # complexes count here only once their plume table exists, as in the coverage step: a plume
+    # with no rate marks its pass (ADR 0064), and until then the model counts none of them.
     pass_restricted = ov["instrument"].isin(restricted_instruments)
     recorded = _pass_detections(ov, det)
+    open_plumes = pl
+    if pl is not None:
+        open_plumes = pl[~pl["source"].isin(restricted_sources)]
+        if complexes is not None and not (interim / "plumes" / "emit-v2.parquet").exists():
+            open_plumes = open_plumes[~open_plumes["plume_id"].isin(complexes["plume_id"])]
     open_only = _pass_detections(
-        ov,
-        build_detections(ov, pl[~pl["source"].isin(restricted_sources)])[0]
-        if pl is not None
-        else pd.DataFrame(),
+        ov, build_detections(ov, open_plumes)[0] if pl is not None else pd.DataFrame()
     )
     seen = {c: recorded[c].where(pass_restricted, open_only[c]) for c in recorded.columns}
     # The tile figure and the source of valid_frac (ADR 0014). Overpass tables written before
@@ -608,11 +627,9 @@ def build(
     )
 
     # --- plumes --------------------------------------------------------------------------
-    # NASA's complexes are listed here only: they join after the passes are counted, so they
-    # never mark one.
-    frames = [f for f in (pl, _emit_complexes(project, interim, sites)) if f is not None]
-    if frames:
-        pl = pd.concat(frames, ignore_index=True)
+    if pl is not None:
+        # One plume, one row: the map counts a landfill's plumes by row (ADR 0061)
+        pl = split_repeated_emit(pl)[0].reset_index(drop=True)
         key = pl["site_id"].fillna("") + ":" + pl["instrument"] + ":" + _day(pl["acquired_utc"])
         known = set(ov["overpass_id"])
         tables["plumes"] = pd.DataFrame(

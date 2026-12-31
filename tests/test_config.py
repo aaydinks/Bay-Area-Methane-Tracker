@@ -3,12 +3,9 @@ from methanewatch import config
 
 def test_all_configs_load():
     assert config.load_project().attribution.buffer_m > 0
-    assert set(config.load_instruments().instruments) == {
-        "tanager1",
-        "emit",
-        "aircraft",
-        "sentinel2",
-    }
+    instruments = config.load_instruments()
+    assert instruments.of_period("current") == ["tanager1", "emit", "aircraft", "sentinel2"]
+    assert instruments.of_period("earlier") == ["aviris_ng", "aviris_ng_high", "gao_early"]
     assert config.load_model().interval_mass == 0.90
     assert config.load_impact().gwp100.value == 25
 

@@ -7,13 +7,14 @@ import CheckTypeTag from '../../components/CheckTypeTag.astro';
 import EmptyState from '../../components/EmptyState.astro';
 import Range from '../../components/Range.astro';
 import ContextMeasures from '../../components/ContextMeasures.astro';
+import FlightMeasures from '../../components/FlightMeasures.astro';
 import ModelledMeasures from '../../components/ModelledMeasures.astro';
 import ObservedMeasures from '../../components/ObservedMeasures.astro';
 import ReportedMeasures from '../../components/ReportedMeasures.astro';
 import ResultBadge from '../../components/ResultBadge.astro';
 import { DATE_CONFIDENCE, EXPECTED, INSTRUMENT, TIER } from '../../config';
 import {
-  checksFor, districtLabel, estimateFor, featuresFor, fromScreeningFit, hasContext, hasMeasures, hasModelled, hasObserved, isStudied, modelInstruments, neighboursFor, NOT_SEARCHED,
+  checksFor, districtLabel, estimateFor, featuresFor, fromScreeningFit, hasContext, hasFlights, hasMeasures, hasModelled, hasObserved, isStudied, modelInstruments, neighboursFor, NOT_SEARCHED,
   operatorReportsFor, passesByInstrument, passMonthsFor, plumeDaysFor, populationFor, regionIds, regionLabel, screeningFit, sites, type Site,
   usableEstimate,
 } from '../../lib/data';
@@ -139,6 +140,13 @@ const noEstimate = estimate
         </p>
       )}
     </details>
+
+    {hasFlights && (
+      <details class="more" id="flights">
+        <summary>Flights that measured the whole landfill</summary>
+        <FlightMeasures siteId={id} />
+      </details>
+    )}
 
     {passes.length > 0 && (
       <details class="more">

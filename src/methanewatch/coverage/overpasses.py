@@ -20,6 +20,7 @@ from __future__ import annotations
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+import pandera.pandas as pa
 
 from methanewatch import schemas
 from methanewatch.config import Coverage
@@ -43,12 +44,14 @@ def from_footprints(
     *,
     source: str,
     metric_crs: str,
+    schema: pa.DataFrameSchema = schemas.overpasses,
 ) -> pd.DataFrame:
     """Intersect scene footprints with site polygons.
 
     ``footprints`` needs ``scene_id``, ``instrument``, ``acquired_utc``, geometry and,
     optionally, ``valid_frac`` (cloud-free share; defaults to 1 when the source has
-    no mask). ``sites`` needs ``site_id`` and geometry.
+    no mask). ``sites`` needs ``site_id`` and geometry. ``schema`` is the table the result must
+    fit: the earlier period has its own (ADR 0060).
     """
     fp = footprints.to_crs(metric_crs)
     st = sites[["site_id", "geometry"]].to_crs(metric_crs)
@@ -84,7 +87,7 @@ def from_footprints(
         out["site_id"] + ":" + out["instrument"] + ":" + out["day"].dt.strftime("%Y-%m-%d")
     )
     out = out.drop(columns="day")
-    return schemas.overpasses.validate(out)
+    return schema.validate(out)
 
 
 def apply_site_clear(
@@ -128,13 +131,41 @@ def _empty() -> pd.DataFrame:
     return pd.DataFrame(columns=cols)
 
 
+def split_repeated_emit(plumes: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Attributed plumes to count, and NASA's EMIT complexes that Carbon Mapper already has.
+
+    Carbon Mapper and NASA each publish plumes from the same EMIT scenes. Where Carbon Mapper
+    has an EMIT plume tied to a landfill on a day, NASA's complexes at that landfill on that
+    day are set aside, so the plume counts once and Carbon Mapper's row stands (decision
+    record 0061). That holds for a Carbon Mapper plume with no rate, and for one marked
+    ambiguous: a plume held back by its sector tag must not come back through NASA's list,
+    which has no tags. The match is by day, not second, since NASA dates a complex by the
+    first scene it touches.
+
+    The second table's ``same_as`` names the Carbon Mapper plumes.
+    """
+    keys = ["site_id", "instrument", "day"]
+    pl = plumes.assign(day=pd.to_datetime(plumes["acquired_utc"], utc=True).dt.floor("D"))
+    tied = pl["attribution"].isin(["inside", "buffer", "ambiguous"])
+    emit = pl[tied & (pl["instrument"] == "emit")]
+    theirs = emit[emit["source"] == "carbonmapper"]
+    names = theirs.groupby(keys)["plume_id"].agg(lambda s: ", ".join(sorted(s)))
+    nasa = emit[emit["source"] == "emit-v2"]
+    same_as = nasa.join(names.rename("same_as"), on=keys)["same_as"].dropna()
+    repeated = plumes.loc[same_as.index].assign(same_as=same_as)
+    return plumes.drop(index=same_as.index), repeated
+
+
 def q_sigma_log(q: pd.Series, q_sigma: pd.Series) -> pd.Series:
     """Log-scale error from a reported absolute 1-sigma error (log-normal moment match)."""
     return np.sqrt(np.log1p((q_sigma / q) ** 2))
 
 
 def build_detections(
-    overpasses: pd.DataFrame, plumes: pd.DataFrame
+    overpasses: pd.DataFrame,
+    plumes: pd.DataFrame,
+    *,
+    schema: pa.DataFrameSchema = schemas.detections,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Join attributed plumes to usable overpasses on (site, instrument, UTC day).
 
@@ -148,7 +179,7 @@ def build_detections(
     (decision record 0064). When none of its plumes has a rate, ``q_obs_kg_hr`` and
     ``q_sigma_log`` are missing, and ``n_plumes`` and ``n_scenes`` count the plumes seen.
     When some do, the rate and both counts come from those alone, as they always have.
-    ``n_plumes_no_rate`` counts the plumes with no rate on every pass.
+    ``n_unrated`` counts the plumes with no rate on every pass.
     """
     usable = overpasses[overpasses["usable"]].copy()
     usable["day"] = pd.to_datetime(usable["acquired_utc"], utc=True).dt.floor("D")
@@ -161,7 +192,7 @@ def build_detections(
     no_rate = (
         pl[pl["q_kg_hr"].isna()]
         .groupby(keys, as_index=False)
-        .agg(n_plumes_no_rate=("plume_id", "size"), n_scenes_no_rate=("acquired_utc", "nunique"))
+        .agg(n_unrated=("plume_id", "size"), n_scenes_no_rate=("acquired_utc", "nunique"))
     )
     rated = pl[pl["q_kg_hr"].notna()].copy()
     rated["var"] = rated["q_sigma_kg_hr"] ** 2
@@ -179,14 +210,12 @@ def build_detections(
     per_pass["q_sigma_kg_hr"] = np.sqrt(per_pass["var"])
 
     det = usable.merge(per_pass, on=keys, how="left").merge(no_rate, on=keys, how="left")
-    det["n_plumes_no_rate"] = det["n_plumes_no_rate"].fillna(0).astype(int)
-    only_unrated = det["q_obs_kg_hr"].isna() & (det["n_plumes_no_rate"] > 0)
+    det["n_unrated"] = det["n_unrated"].fillna(0).astype(int)
+    only_unrated = det["q_obs_kg_hr"].isna() & (det["n_unrated"] > 0)
     det["detected"] = det["q_obs_kg_hr"].notna() | only_unrated
     # Missing reported errors stay NaN; the model falls back to the instrument default.
     det["q_sigma_log"] = q_sigma_log(det["q_obs_kg_hr"], det["q_sigma_kg_hr"])
-    det["n_plumes"] = (
-        det["n_plumes"].mask(only_unrated, det["n_plumes_no_rate"]).fillna(0).astype(int)
-    )
+    det["n_plumes"] = det["n_plumes"].mask(only_unrated, det["n_unrated"]).fillna(0).astype(int)
     det["n_scenes"] = (
         det["n_scenes"].mask(only_unrated, det["n_scenes_no_rate"]).fillna(0).astype(int)
     )
@@ -207,6 +236,6 @@ def build_detections(
         "n_plumes",
         "n_scenes",
         "multi_plume",
-        "n_plumes_no_rate",
+        "n_unrated",
     ]
-    return schemas.detections.validate(det[cols]), unmatched
+    return schema.validate(det[cols]), unmatched

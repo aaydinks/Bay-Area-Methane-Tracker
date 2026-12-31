@@ -145,6 +145,9 @@ class PublishSettings(_Strict):
     # A second fit for the sites the official fit does not cover. Its rows are always
     # published as provisional, and the official fit's rows win where both have a site.
     screening_model_run: str | None = None
+    # The fit of the earlier period whose estimates ``mw model earlier-rows`` writes for review
+    # copies (ADR 0060). Never the source of a landfill's own estimate.
+    earlier_model_run: str | None = None
 
 
 class ContextSettings(_Strict):
@@ -265,16 +268,21 @@ class PodCurve(_Strict):
 
 # Plume sources (schemas.PLUME_SOURCES, repeated here so config needs no pandera import)
 PlumeSource = Literal["carbonmapper", "emit-v2", "s2-local"]
+# The one source of the earlier period (ADR 0060). It is not in schemas.PLUME_SOURCES, so no
+# plume table of the current period can carry it.
+EarlierPlumeSource = Literal["carbonmapper-history"]
 
 
 class Instrument(_Strict):
     platform: Literal["satellite", "aircraft"]
+    # The period whose passes this instrument flew (model/periods.py, ADR 0060)
+    period: Literal["current", "earlier"] = "current"
     pod: PodCurve
     meas_sigma_log: Sourced
     release_prob: Sourced
     # Sources whose plume search covers this instrument's scenes. Its passes enter a real fit
     # only once one of them has written its plume table (model/searched.py, ADR 0016).
-    plume_sources: list[PlumeSource] = Field(default_factory=list)
+    plume_sources: list[PlumeSource | EarlierPlumeSource] = Field(default_factory=list)
 
 
 class InstrumentsConfig(_Strict):
@@ -283,6 +291,9 @@ class InstrumentsConfig(_Strict):
     def unconfirmed(self, names: list[str] | None = None) -> list[str]:
         names = names or list(self.instruments)
         return [n for n in names if not self.instruments[n].pod.confirmed]
+
+    def of_period(self, period: str) -> list[str]:
+        return [n for n, i in self.instruments.items() if i.period == period]
 
 
 # --- model.yaml -------------------------------------------------------------

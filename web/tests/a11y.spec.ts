@@ -357,11 +357,54 @@ test('older aircraft passes are counted apart from the estimate and from the CO2
   const results = await new AxeBuilder({ page }).include('#observed').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id)).toEqual([]);
 
+  // Its own estimate sits below the counts, never in their table, and says what it is
+  await expect(section.locator('thead')).not.toContainText('Annual methane');
+  const earlier = section.getByTestId('earlier-estimate');
+  await expect(earlier.locator('h4')).toHaveText('Estimate for the earlier period, 2017 to 2022');
+  await expect(earlier).toContainText('different period');
+  await expect(earlier).toContainText('not comparable digit for digit');
+  await expect(earlier.locator('dd').first()).toHaveText('6,100 t/yr (90% range 3,200 to 11,000 t/yr)');
+  await expect(earlier.locator('dd').nth(1)).toHaveText('72% (90% range 45 to 91%)');
+
+  await page.goto('/sites/potrero-hills/');
+  await page.locator('#observed summary').click();
+  const few = page.locator('#observed').getByTestId('earlier-estimate');
+  await expect(few.locator('dd').first()).toHaveText('insufficient data: too few usable passes (1; at least 8 needed)');
+  await expect(few.locator('dt')).toHaveCount(3);
+
   await page.goto('/sites/shoreline/');
   await page.locator('#observed summary').click();
   const empty = page.locator('#observed [data-source="carbonmapper-history"]');
+  await expect(empty.getByTestId('earlier-estimate')).toHaveCount(0);
   await expect(empty.locator('table')).toHaveCount(0);
   await expect(empty).toContainText('Not searched');
+});
+
+test('a list of detections only never says a year or a landfill was not searched', async ({ page }) => {
+  // In the fixture, UNEP lists plumes at Potrero Hills on three days in 2023 and one in 2026, and
+  // at no other landfill.
+  await page.goto('/sites/potrero-hills/');
+  await page.locator('#observed summary').click();
+  const section = page.locator('#observed [data-source="unep-plumes"]');
+  await expect(section.locator('h3')).toHaveText('UNEP Eye on Methane, plumes listed in satellite scenes');
+  const rows = section.locator('tbody tr');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toHaveText(/2026\s*1\s*1\s*not listed\s*0/);
+  await expect(rows.nth(1)).toHaveText(/2023\s*3\s*2\s*1\s*1/);
+  const caption = section.locator('caption');
+  await expect(caption).toContainText('does not say which days were searched');
+  await expect(caption).not.toContainText('was not searched');
+  // the other counted sources keep their own sentence
+  await expect(page.locator('#observed [data-source="carbonmapper-co2"] caption')).toContainText('was not searched');
+  const results = await new AxeBuilder({ page }).include('#observed').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id)).toEqual([]);
+
+  await page.goto('/sites/shoreline/');
+  await page.locator('#observed summary').click();
+  const empty = page.locator('#observed [data-source="unep-plumes"]');
+  await expect(empty.locator('table')).toHaveCount(0);
+  await expect(empty).toContainText('None listed');
+  await expect(empty).not.toContainText('Not searched');
 });
 
 test('reported figures show a gap as "not reported", never as zero', async ({ page }) => {
@@ -901,4 +944,43 @@ test("Climate TRACE's model of a landfill has its own section, apart from the es
   await page.locator('#modelled summary').click();
   await expect(page.locator(`${ct} table`)).toHaveCount(0);
   await expect(page.locator(`${ct} [data-testid="modelled-none"]`)).toContainText('No Climate TRACE record has been matched');
+});
+
+test('flights that measured the whole landfill have their own section, apart from the estimate', async ({ page }) => {
+  // In the fixture, Newby Island has made-up flights in both sources, one of them below zero and
+  // one that gives no figure; Sonoma Central has a single flight; Shoreline has none. The reports'
+  // rows are restricted, so their list appears in the review build only.
+  const open = '#flights [data-source="guha-2020-flights"]';
+  const reports = '#flights [data-source="carb-flights"]';
+  await page.goto('/sites/newby-island/');
+  await page.locator('#flights summary').click();
+  await expect(page.locator('#flights summary')).toHaveText('Flights that measured the whole landfill');
+  await expect(page.locator(`${open} [data-testid="flights-caveat"]`)).toContainText('not comparable one to one');
+  await expect(page.locator(`${open} [data-testid="flights-together"]`))
+    .toHaveText('3 flights, in 2016, 2017, and 2018. The middle value is 2,345 kg/hr, and the flights range from 1,234 to 4,321 kg/hr.');
+  await expect(page.locator(`${open} tbody tr`)).toHaveCount(3);
+  await expect(page.locator(`${open} tbody tr`).first()).toContainText('Jul 8, 2018');
+  await expect(page.locator(`${open} tbody tr`).first().getByRole('link', { name: 'Guha et al. 2020' })).toHaveAttribute('href', /flights\.pdf$/);
+  await expect(page.locator(`${open} [data-testid="flights-unchecked"]`)).toContainText('not yet been checked by hand');
+  await expect(page.locator(`${open} [data-testid="flights-credit"]`).getByRole('link', { name: 'Creative Commons Attribution-NonCommercial 4.0' }))
+    .toHaveAttribute('href', 'https://creativecommons.org/licenses/by-nc/4.0/');
+  await expect(page.locator(`${open} [data-testid="flights-unusable"]`)).toHaveCount(0);
+  await expect(page.locator(`${reports} tbody tr`).filter({ hasText: 'Feb 3, 2020' })).toContainText('-12');
+  await expect(page.locator(`${reports} caption`)).toContainText('too small for this method to detect');
+  await expect(page.locator(`${open} caption`)).not.toContainText('below zero');
+  await expect(page.locator(`${reports} tbody tr`).filter({ hasText: 'Jan 2, 2021' })).toContainText('a likely underestimate');
+  await expect(page.locator(`${reports} [data-testid="flights-unusable"]`)).toContainText('1 more flight is left out');
+  // the flights sit in no other section
+  await expect(page.locator('#context, #observed, #reported').locator('[data-source$="-flights"]')).toHaveCount(0);
+  const results = await new AxeBuilder({ page }).include('#flights').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id)).toEqual([]);
+
+  await page.goto('/sites/sonoma-central/');
+  await page.locator('#flights summary').click();
+  await expect(page.locator(`${open} [data-testid="flights-together"]`)).toHaveText('1 flight, in 2018.');
+
+  await page.goto('/sites/shoreline/');
+  await page.locator('#flights summary').click();
+  await expect(page.locator(`${open} [data-testid="flights-none"]`)).toHaveText('This study did not fly around this landfill.');
+  await expect(page.locator(`${open} table`)).toHaveCount(0);
 });

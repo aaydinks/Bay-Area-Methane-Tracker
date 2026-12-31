@@ -40,7 +40,7 @@ entered as its opposite, which pulls the emitting share of that landfill down.
   nothing to it, and a scene with only such plumes is left out of the average. So on these 52
   passes the rate can be lower than what the landfill gave off. That was so before, and no rate is
   made up for them here.
-- A new column, `n_plumes_no_rate`, counts the plumes with no rate on every pass, so the 52 can be
+- A new column, `n_unrated`, counts the plumes with no rate on every pass, so the 52 can be
   found.
 - The table of unmatched plumes now holds only plumes with no usable pass, rated or not. It went
   from 234 rows to 17, because it used to list every plume with no rate.

@@ -158,12 +158,12 @@ def test_a_pass_whose_plumes_have_no_rate_is_a_detection():
 
     mixed = det.loc["a:emit:2025-03-01"]  # the rate comes from the rated plume alone
     assert mixed["detected"] and mixed["q_obs_kg_hr"] == 300 and mixed["n_plumes"] == 1
-    assert mixed["n_plumes_no_rate"] == 1 and not mixed["multi_plume"]
+    assert mixed["n_unrated"] == 1 and not mixed["multi_plume"]
 
     unrated = det.loc["a:emit:2025-04-01"]
     assert unrated["detected"] and unrated["multi_plume"]
     assert pd.isna(unrated["q_obs_kg_hr"]) and pd.isna(unrated["q_sigma_log"])
-    assert (unrated["n_plumes"], unrated["n_scenes"], unrated["n_plumes_no_rate"]) == (2, 1, 2)
+    assert (unrated["n_plumes"], unrated["n_scenes"], unrated["n_unrated"]) == (2, 1, 2)
 
     # A plume on a usable pass is counted, rate or not; only p3 has no usable pass
     assert unmatched[["plume_id", "reason"]].to_numpy().tolist() == [["p3", "no usable overpass"]]
@@ -172,7 +172,7 @@ def test_a_pass_whose_plumes_have_no_rate_is_a_detection():
 def test_ambiguous_plumes_with_no_rate_do_not_mark_a_pass():
     plumes = plume_table().assign(q_kg_hr=np.nan, q_sigma_kg_hr=np.nan, attribution="ambiguous")
     det, unmatched = build_detections(overpass_table(), plumes)
-    assert not det["detected"].any() and (det["n_plumes_no_rate"] == 0).all()
+    assert not det["detected"].any() and (det["n_unrated"] == 0).all()
     assert unmatched.empty
 
 
@@ -195,7 +195,7 @@ def test_a_scene_with_only_unrated_plumes_is_left_out_of_the_days_mean():
     )
     row = build_detections(ov, plumes)[0].set_index("overpass_id").loc["a:aircraft:2025-03-01"]
     assert row["q_obs_kg_hr"] == pytest.approx(600)
-    assert (row["n_plumes"], row["n_scenes"], row["n_plumes_no_rate"]) == (2, 2, 1)
+    assert (row["n_plumes"], row["n_scenes"], row["n_unrated"]) == (2, 2, 1)
 
 
 def test_q_sigma_log_moment_match():

@@ -59,7 +59,7 @@ instruments:
       value: 1.0
       source: "assumption; EMIT plumes are manually reviewed before release"
       confirmed: false
-    plume_sources: [carbonmapper, emit-v2] # Carbon Mapper republishes EMIT plumes with rates
+    plume_sources: [carbonmapper, emit-v2] # where both have a plume, Carbon Mapper wins (ADR 0061)
 
   aircraft:
     platform: aircraft # Carbon Mapper's GAO and AVIRIS-3 flights
@@ -104,3 +104,73 @@ instruments:
       confirmed: false
     release_prob: { value: 1.0, source: "local retrieval; no review step", confirmed: false }
     plume_sources: [s2-local] # the project's own search (PLAN phase 3)
+
+  # --- Earlier period only (decision record 0060) ---------------------------------------------
+  # Carbon Mapper's aircraft campaigns flown before the project's window opens (2022-08-01). A fit
+  # of the current period refuses these keys, and a fit of the earlier period takes no others.
+  # The scenes give no height, so the flying height is read from the pixel size: about 1000 m
+  # for each metre of pixel (Conrad et al. 2023 Sect. 2.1.3: 3 m at 3000 m and 8 m at 8000 m;
+  # Ayasse et al. 2023 Sect. 2.1: 3 m at about 3 km for the Global Airborne Observatory).
+  aviris_ng:
+    platform: aircraft # AVIRIS-NG scenes with pixels up to 3.8 m: 2016, 2017, 2018 and 2020
+    period: earlier
+    pod:
+      q50_kg_hr: 21
+      w: 0.353
+      source: >-
+        Conrad et al. 2023, RSE 288:113499, doi:10.1016/j.rse.2023.113499, Sect. 4 and Table 2
+        (partial detections excluded): 21 kg/hr at 50% and 33 kg/hr at 90%, at 3000 m and a wind
+        of 3 m/s at 3 m height, from 143 non-blinded releases at 430 to 3800 m (Thorpe et al.
+        2016). w = ln(33/21) / 1.2816 = 0.353. Duren et al. 2019 (Nature 575:180) fly the
+        2016-2018 survey at 3 km with 3 m pixels. Most October 2017 lines here have 2 m pixels, where
+        the same function gives 14 kg/hr at 50%, so the curve understates those.
+      confirmed: false
+    meas_sigma_log: &aircraft_error
+      value: 0.53
+      source: >-
+        El Abbadi et al. 2024, ES&T 58:9591, doi:10.1021/acs.est.4c02439, Table 3: Carbon
+        Mapper stage 1, 68% of 71 estimates within 50% of the metered rate
+      note: >-
+        a figure for the Global Airborne Observatory in 2022, used for the older flights too; a
+        fallback that no pass needs today, since every older rate is listed with its own error
+      confirmed: false
+    release_prob:
+      value: 1.0
+      source: >-
+        assumption; analysts find and check each plume by eye before it is listed (Duren et al.
+        2019, Supplementary Information S2.3)
+      confirmed: false
+    plume_sources: [carbonmapper-history]
+
+  aviris_ng_high:
+    platform: aircraft # AVIRIS-NG scenes with pixels over 3.8 m: spring 2022, 4.8 to 5.3 m
+    period: earlier
+    pod:
+      q50_kg_hr: 34
+      w: 0.358
+      source: >-
+        The function in Conrad et al. 2023, Table 2 (partial detections excluded), worked out at
+        5100 m and 3 m/s: 34 kg/hr at 50% and 54 kg/hr at 90%; w = ln(54.2/34.3) / 1.2816 = 0.358.
+        EXTRAPOLATED: the releases behind it stop at 3800 m. The authors extrapolate the same
+        function to 8000 m (53 and 84 kg/hr, Sect. 4) and say so.
+      confirmed: false
+    meas_sigma_log: *aircraft_error
+    release_prob: { value: 1.0, source: "assumption", confirmed: false }
+    plume_sources: [carbonmapper-history]
+
+  gao_early:
+    platform: aircraft # Global Airborne Observatory, 2020 (4.5 m pixels) and 2021 (3.5 m)
+    period: earlier
+    pod:
+      q50_kg_hr: 42
+      w: 0.353
+      source: >-
+        HYBRID AND EXTRAPOLATED. 90% POD 45 kg/hr at about 3 km with 3 m pixels, mean wind 2.5 m/s
+        (Ayasse et al. 2023, AMT 16:6065, doi:10.5194/amt-16-6065-2023, Sect. 3.4), scaled to the
+        4.5 m pixels of 33 of its 42 passes here with the height exponent of AVIRIS-NG's function,
+        a sensor of the same design (Conrad et al. 2023, Table 2): 45 x (4.5/3)^(1.91/1.99) = 66.
+        Width also from AVIRIS-NG: q50 = 66.4 / exp(0.353 x 1.2816) = 42.
+      confirmed: false
+    meas_sigma_log: *aircraft_error
+    release_prob: { value: 1.0, source: "assumption", confirmed: false }
+    plume_sources: [carbonmapper-history]
