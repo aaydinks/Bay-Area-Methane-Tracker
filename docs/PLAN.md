@@ -275,6 +275,7 @@ One row per (site, instrument, observation day), not per scene. Same-day repeat 
   2. Use Tanager/aircraft detections for the rate distribution only (μ, σ). Estimate f from instruments with known coverage (EMIT, Sentinel-2).
   3. As a last resort, infer coverage from plumes at *other* sites on the same scene/day (`coverage_source=inferred`). Flag the result and run a sensitivity check.
 - Sentinel-2: every scene from search is an overpass. `valid_frac` is Sen2Cor's clear share over the site (`mw s2 site-clear`, run by `mw refresh`; ADR 0014). The cloud model is not used: it failed its check on recent passes.
+- A plume never creates a pass. `coverage build` lists every plume on a landfill that no pass counts, with the reason, so a scene list that was not read shows up (§18.5).
 
 **2d. Attribution (`attribution.py`)**
 - `inside`: origin within polygon. `buffer`: within polygon + 500 m and no other registry/neighbor polygon is closer. `ambiguous`: within the buffer of two candidates, or a known neighbor is closer. `nearby`: within 5 km but outside the buffer.
@@ -787,7 +788,7 @@ Each is its own pull request from `main`. Sources were checked live on 2026-12-0
 | 2 | The same reports, shown and used | Counts per period on a landfill's page; dated records proposed for `data/registry/checks.csv` after a hand check | Counts shown (ADR 0029). Dated records proposed by `mw repair propose` (ADR 0030); entering them in `checks.csv` waits on the owner's hand check |
 | 3 | Air district notices and EPA's ECHO service | Dated notices by rule section | Read (ADR 0032): yearly notice counts on a landfill's page in review copies until the district's terms are confirmed; notices and inspections proposed by `mw repair propose`, entered in `checks.csv` only after a hand check |
 | 4 | CARB's satellite plume notices | What each operator reported after a notice. Its emission rates are Carbon Mapper's, so they stay display-only (ADR 0017) | Read (ADR 0034): yearly counts of the plumes CARB told operators about, and of what each operator reported, on a landfill's page in review copies until CARB's terms are confirmed; the rates are never read; each plume proposed by `mw repair propose`, dated by the day it was seen (the file gives no notice or repair date) |
-| 5 | Carbon Mapper, 2016 to mid-2022 | Older aircraft passes, with the passes that saw nothing. Each older instrument needs its own sourced detection limit before it enters a fit | Counted (ADR 0035): `mw ingest carbonmapper-history` writes, per landfill and year, the days an AVIRIS-NG or Global Airborne Observatory scene covered it and the days with a plume on or beside it; never part of the current estimate; review copies only until Carbon Mapper confirms its terms cover these campaigns. Fitted as a period of their own since ADR 0060 (section 18.5) |
+| 5 | Carbon Mapper, 2016 to mid-2022 | Older aircraft passes, with the passes that saw nothing. Each older instrument needs its own sourced detection limit before it enters a fit | Counted (ADR 0035): `mw ingest carbonmapper-history` writes, per landfill and year, the days an AVIRIS-NG or Global Airborne Observatory scene covered it and the days with a plume on or beside it; never part of the current estimate; review copies only until Carbon Mapper confirms its terms cover these campaigns. Fitted as a period of their own since ADR 0060 (section 18.6) |
 | 6 | EPA subpart HH detail tables | Collection efficiency and methane recovered, for the operator comparison | Shown as a yearly table on a landfill's page (ADR 0031). Not used by the operator comparison |
 | 7 | CARB and air district emission inventories | Each landfill's own reported air pollutants, one year at a time | Pulled by `mw ingest pollutants` and shown as a list of measure and figure for CARB's newest inventory year (ADR 0033); the air district's workbook checks CARB's toxic figures and is not shown. Review copies only until CARB's terms are confirmed |
 | 8 | Washington University's satellite-derived fine particles (SatPM V6.GL.03) | A layer on the map showing the region's air, as context (ADR 0020 amended) | Built (ADR 0036): `mw context pm25-layer` writes the 2024 average as a picture and its key into `web/public/context/`, committed; off by default; never read at a landfill. The source is open (CC BY 4.0) |
@@ -868,7 +869,23 @@ CalRecycle's Solid Waste Information System (SWIS) is already the source of the 
 - **Terms:** the landfill details are CalRecycle's own information, which its Conditions of Use call public domain, so they are open. The inspection records are filed by the local agencies, so everything counted from them (the yearly counts, and the number, oldest and newest of the inspections on file) stays in review copies until CalRecycle confirms it may be shown.
 - **Not used:** the inspection records are not proposed as dated records for `checks.csv` in this step; an inspection is a visit, not a repair, and the before/after test would need a hand check of each.
 
-### 18.5 An earlier-period estimate from the older aircraft passes (ADR 0060)
+### 18.5 Plumes on a landfill that no pass counts
+
+A plume never creates a pass, so a plume on a day the pass table does not hold drops out of the estimates without a trace. In December 2026 three of Carbon Mapper's scene collections were not being searched, and 81 plumes on 12 landfill-days had no pass without anything saying so (PR 128).
+
+`coverage build` (and so `mw refresh`, `mw rebuild` and the scheduled run) now looks up every plume marked `inside` or `buffer`, with or without a rate, by landfill, instrument and UTC day. It writes those with no usable pass to `data/interim/plumes_without_pass.parquet`, and counts them by reason and instrument.
+
+| Reason | Expected? |
+|---|---|
+| There is a pass, but too little of the landfill was in view, or it was too cloudy | yes |
+| Sentinel-2 passes are not built for the landfill's tier | yes |
+| An EMIT day after the last one a plume search covers (ADR 0057) | yes |
+| A scene holds the plume but does not reach the landfill outline (a plume in the 500 m margin) | yes |
+| No scene on file that day holds the plume | **no: a scene list may be missing** |
+
+The last case is a warning, not a failure: the tables are still built. A scheduled run that finds one loads its copy as a draft and stops at `review`, as it does when the official fit no longer matches.
+
+### 18.6 An earlier-period estimate from the older aircraft passes (ADR 0060)
 
 Carbon Mapper's aircraft campaigns from before the project's window (section 17.1, row 5) now have a fit of their own, so a landfill can have a history. It is the same model with the same priors and rules, run on other passes and other instruments. Nothing in the current estimates changes.
 
