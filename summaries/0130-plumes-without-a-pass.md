@@ -1,6 +1,6 @@
 # PR #130: Report plumes on a landfill that no pass counts
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/130)
+**Status:** merged 2026-12-30 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/130)
 
 ## In one sentence
 
