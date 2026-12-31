@@ -24,7 +24,10 @@ priors:
 
 sampler:
   chains: 4
-  draws: 1000
+  # 2000, not the 1000 used until Dec 2026: with the passes of Dec 30, 2026 the five-landfill
+  # fit at 1000 passed its r-hat check by a hair (1.00995 against 1.01), so one more pass could
+  # have left it without estimates. More draws change no assumption.
+  draws: 2000
   tune: 1000
   # 0.95, not 0.9: the first real-data fit at 0.9 had 1-2 divergences at three seeds; at 0.95 four
   # seeds had none and the estimates did not move (summaries/0047-sampler-step.md).
