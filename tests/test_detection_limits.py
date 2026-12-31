@@ -2,6 +2,7 @@
 0047). Every scene record here is made up; the model fits are stubbed."""
 
 import json
+import re
 
 import numpy as np
 import pandas as pd
@@ -349,7 +350,10 @@ def test_rows_per_pass_and_per_landfill_stay_out_of_the_public_folder(tmp_path, 
     assert not any(site in text for site in SITES)
     assert "713.25" not in text  # one scene's own value
     assert "tan-4" not in text  # nor a scene id
-    assert "900" not in text.split("## Run manifest")[0]  # no landfill's own estimate
+    # no landfill's own estimate; ids are taken out first, since a report made at 01:19:00
+    # carries "011900" in its own name
+    body = re.sub(r"\d{8}T\d{6}Z", "", text.split("## Run manifest")[0])
+    assert "900" not in body
 
 
 def test_the_website_row_is_a_report_with_no_pass_mark(tmp_path, monkeypatch):
