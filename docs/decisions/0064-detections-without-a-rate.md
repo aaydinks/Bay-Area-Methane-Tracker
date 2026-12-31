@@ -82,7 +82,8 @@ not say, in the records the project downloads, why a rate is missing. In its lis
 two kinds look much alike. The middle plume with no rate is drawn as large as the middle one with a
 rate for Tanager, EMIT and one of the two aircraft instruments (within 5%), and about 20% smaller
 for the other, AVIRIS-3. The wind was the same. How many lack a rate does vary by instrument and
-year. That is weak support, not proof. If small plumes lose their rate more often, typical rates
+year. That is very weak support:
+among plumes that do have a rate, drawn size hardly follows the rate. If small plumes lose their rate more often, typical rates
 are too high, as they already were when these plumes were dropped.
 
 ### A landfill whose only plumes have no rate

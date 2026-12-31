@@ -37,6 +37,8 @@ published for it; this corrects them, and the estimates at ten landfills go up.
   - Nine of the ten rose by 8% to 75% in annual total. Potrero Hills rose most of these, by 75%.
   - Highway 59 went from about 280 to 1,360 t/yr. It now has four detections instead of one.
   - Newby Island rose 12%.
+  - Six landfills with a plume but no new detection rose 4% to 13%, because the method learns from
+    all landfills together.
   - No landfill gained or lost an estimate.
 
 ## Still to do

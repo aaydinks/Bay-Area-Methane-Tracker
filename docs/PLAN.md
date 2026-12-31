@@ -922,3 +922,10 @@ Carbon Mapper's aircraft campaigns from before the project's window (section 17.
 - **Detection curves:** three keys marked `period: earlier` in `config/instruments.yaml`, from published release tests. Two are extrapolated beyond the heights tested. None is confirmed.
 - **Result:** 117 passes at 22 landfills, 1 to 10 each, in 11 calendar months from June 2017 to May 2022. Four landfills get an estimate; 18 are insufficient data.
 - **Shown:** in review copies only, under its own heading below the yearly pass counts, until Carbon Mapper confirms its terms cover these campaigns.
+
+### 18.11 Plumes with no published rate (ADR 0064)
+
+- **Rule.** A usable pass with any plume assigned to the landfill is a detection. When none of its plumes has a rate, the model takes it as a detection of unknown size (section 6.2). Both periods and every plume source follow it.
+- **Assumption.** A missing rate says nothing about the plume's size. Not confirmed.
+- **Status.** Built. It turns 29 of 2,287 usable passes from "no plume" into detections. Gate 3 passes with one rate in six missing. The three named fits have to be remade, checked and named.
+- **Open.** On 52 passes some plumes have a rate and some do not, and the pass's rate counts only those that do.
