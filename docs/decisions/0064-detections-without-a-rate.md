@@ -1,7 +1,7 @@
 # 0064: A plume with no published rate is a detection
 
 - **Status:** accepted (settles what [0060](0060-earlier-period-fit.md) and
-  [0061](0061-nasa-emit-plumes.md) left open; amends 0060, decision 4)
+  [0061](0061-nasa-emit-plumes.md) left open; amends 0060, decision 5)
 - **Date:** 2026-12-30
 
 ## Context
@@ -105,7 +105,7 @@ If one appears, its page should say that no rate was measured there.
 | Operator comparison | Reads the estimates only |
 | Fit of the older aircraft passes (0060) | Follows the current period's rules, so it takes this one: three passes at two landfills become detections |
 | NASA's EMIT plumes (0061) | One with no rate marks its pass once NASA's plume table exists. Until then neither the model nor the published pass count uses NASA's plumes |
-| Comparison with UNEP's list (0059) | Four of the 18 EMIT passes "with no plume" where UNEP lists one were such passes; the next run of it will not list them |
+| Comparison with UNEP's list (0059) | Four of the 18 EMIT passes "with no plume" where UNEP lists one were such passes; the next run of it should not list them |
 | Matched pairs | A reference plume with no rate fits no rate bin and would have vanished; it has its own row |
 | Local dashboard | The timeline has a separate strip for plumes with no rate |
 | Published passes | `detected` is true with no rate; no change to the database. EMIT passes are counted from open sources alone, so Carbon Mapper's EMIT plumes still do not mark them; the 22 Tanager and aircraft passes will show in the monthly counts |
