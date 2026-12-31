@@ -487,15 +487,20 @@ def run(
 
         publish_id = state["snapshot"].publish_id
         reasons = []
+        # The scene list first: it is settled before any refit, and a notification cuts the end
+        if state["scene_warning"]:
+            # A copy without estimates must never be released by hand over one that has them
+            then = (
+                "Settle this before fitting again"
+                if state["no_estimates"]
+                else "If nothing turns out to be missing, mark this copy by hand "
+                f"(mw publish set-visibility {publish_id} review)"
+            )
+            reasons.append(f"{state['scene_warning']}. {then}")
         if state["no_estimates"]:
             reasons.append(
                 f"{state['no_estimates']}. Fit again (mw model fit), check the fit, and name it in "
                 "publish.official_model_run (config/project.yaml)"
-            )
-        if state["scene_warning"]:
-            reasons.append(
-                f"{state['scene_warning']}. If nothing turns out to be missing, mark this copy by "
-                f"hand (mw publish set-visibility {publish_id} review)"
             )
         if reasons:
             raise Stop(

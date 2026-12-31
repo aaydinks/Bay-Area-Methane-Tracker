@@ -742,8 +742,8 @@ def test_touch_runs_a_read_only_select(monkeypatch):
     assert seen == {"sql": "select 1", "kw": {"connect_timeout": 10, "autocommit": True}}
 
 
-def test_a_plume_with_no_scene_on_file_leaves_the_copy_a_draft(world, monkeypatch):
-    project, root, calls = world
+def add_unlisted_plume(monkeypatch, root):
+    """Every Carbon Mapper pull now also gives a plume on a day with no scene."""
     usual = pipeline.ingest_carbonmapper
 
     def with_unlisted_plume(project, bbox, start, end):
@@ -755,6 +755,11 @@ def test_a_plume_with_no_scene_on_file_leaves_the_copy_a_draft(world, monkeypatc
         return result
 
     monkeypatch.setattr(pipeline, "ingest_carbonmapper", with_unlisted_plume)
+
+
+def test_a_plume_with_no_scene_on_file_leaves_the_copy_a_draft(world, monkeypatch):
+    project, root, calls = world
+    add_unlisted_plume(monkeypatch, root)
     m = scheduled.run(project)
 
     # The plume matches no pass, so the fit's detections are unchanged and it is still carried
@@ -773,3 +778,19 @@ def test_a_plume_with_no_scene_on_file_leaves_the_copy_a_draft(world, monkeypatc
     result = CliRunner().invoke(app, ["scheduled-run", "--no-push"])
     assert result.exit_code == 0, result.output
     assert "WARNING: 1 plume(s)" in result.output
+
+
+def test_a_missing_scene_and_a_stale_fit_never_suggest_marking_the_copy_by_hand(world, monkeypatch):
+    project, root, calls = world
+    det = fit_detections(root)
+    det.drop(index=det.index[~det["detected"]][0]).to_parquet(
+        root / "processed" / "runs" / f"{FIT}-detections.parquet"
+    )
+    add_unlisted_plume(monkeypatch, root)
+    m = scheduled.run(project)
+
+    assert m["stopped_at"] == "review" and calls["visibility"] == [] and calls["hook"] == []
+    reason = m["reason"]
+    assert reason.index("no scene on file") < reason.index("no longer matches")
+    assert "Settle this before fitting again" in reason
+    assert "publish.official_model_run" in reason and "set-visibility" not in reason

@@ -109,8 +109,9 @@ stops at `review`, says which passes changed, and shows the notification. To bri
 run `mw model fit`, check the fit, name it in `publish.official_model_run` on `main`, and run the job again.
 The run also stops at `review`, leaving a draft, when a plume on a landfill has no scene on file that day, which
 means a scene list may be missing. The refresh step's warning says which instrument and how many, and
-`data/interim/plumes_without_pass.parquet` names them. If nothing turns out to be missing, mark the draft by
-hand with `mw publish set-visibility <id> review`.
+`data/interim/plumes_without_pass.parquet` names them. If nothing turns out to be missing and the official fit
+still matches, mark the draft by hand with `mw publish set-visibility <id> review`. If the fit no longer matches
+either, settle the scene list first, then fit again: a draft without estimates is not to be marked review.
 Once the registry holds sites of more than one tier, `mw model fit` and `mw repair run` stop until told which
 sites to use (`--tier pilot`, or `--site` per site), and the run manifest records the choice. `mw repair run
 --fit <run>` draws its control sites from the sites of that fit. Sentinel-2 passes are built only for the tiers
