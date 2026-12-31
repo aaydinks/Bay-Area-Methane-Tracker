@@ -121,7 +121,7 @@ instruments:
         (partial detections excluded): 21 kg/hr at 50% and 33 kg/hr at 90%, at 3000 m and a wind
         of 3 m/s at 3 m height, from 143 non-blinded releases at 430 to 3800 m (Thorpe et al.
         2016). w = ln(33/21) / 1.2816 = 0.353. Duren et al. 2019 (Nature 575:180) fly the
-        2016-2018 survey at 3 km with 3 m pixels. Some June 2017 lines here have 2 m pixels, where
+        2016-2018 survey at 3 km with 3 m pixels. Most October 2017 lines here have 2 m pixels, where
         the same function gives 14 kg/hr at 50%, so the curve understates those.
       confirmed: false
     meas_sigma_log: &aircraft_error
