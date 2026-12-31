@@ -873,5 +873,5 @@ CalRecycle's Solid Waste Information System (SWIS) is already the source of the 
 - **Source:** NASA's AVIRIS-3 methane images at the ORNL DAAC (`AV3_L2B_GHG_2358`). The list needs no login; the images need an Earthdata token.
 - **What it could add:** 34 landfill-days at 15 landfills that no other source covers. None has a plume list, so none counts as a pass yet.
 - **The gate:** the project's own plume search must first pass a test on 40 landfill-days whose flight lines Carbon Mapper searched too. The rule and thresholds were fixed before any image was read (`config/aviris3.yaml`).
-- **Status:** the list, the winds, the window reader, the search and the test are built. The test has not run: the Earthdata token has expired. After it is renewed: `mw ingest aviris3-windows --probe`, `mw ingest aviris3-windows`, `mw validate aviris3`.
+- **Status:** the list, the winds, the window reader, the search and the test are built. The test has not run: the Earthdata token has expired. After it is renewed: `mw ingest aviris3 --offline`, `mw ingest aviris3-windows --probe`, `mw ingest aviris3-windows`, `mw validate aviris3`.
 - **If the test passes,** the 34 days still need a sourced detection limit and a cloud check, and a source and instrument of their own.

@@ -449,34 +449,39 @@ def write_window(path: Path, data: np.ndarray, grid: Affine, crs: str, tags: dic
     return path
 
 
-def window_rel(kind: str, site_id: str, line: str) -> Path:
-    return Path(kind) / site_id / f"{line}.tif"
+def landfill_file(site_id: str, line: str) -> Path:
+    return Path(LANDFILL) / site_id / f"{line}.tif"
 
 
-def saved_window(raw_root: Path, kind: str, site_id: str, line: str) -> Path | None:
-    """The newest saved window of a finished pull, or None."""
+def control_file(site_id: str, line: str, dx: float, dy: float) -> Path:
+    """Named by where the control place is: a newly published plume can move it, and an image
+    of the old place must not be read as the new one."""
+    return Path(CONTROL) / site_id / f"{line}_{dx:+.0f}_{dy:+.0f}.tif"
+
+
+def saved_window(raw_root: Path, rel: Path) -> Path | None:
+    """The newest saved window with this name in a finished pull, or None."""
     for p in reversed(finished_pulls(raw_root / WINDOWS, f"{WINDOWS}-")):
-        path = p / window_rel(kind, site_id, line)
+        path = p / rel
         if path.exists():
             return path
     return None
 
 
-def planned(
-    project: ProjectConfig, lines: pd.DataFrame, cfg: Aviris3Config | None = None
-) -> list[tuple[str, str, str, BaseGeometry]]:
-    """Windows still to be read: (kind, site_id, line, outline in the metric CRS)."""
+def planned(project: ProjectConfig, lines: pd.DataFrame) -> list[tuple[Path, str, BaseGeometry]]:
+    """Windows still to be read: (file, flight line, outline in the metric CRS)."""
     raw = project.resolve(project.paths.raw)
     sites = gpd.read_parquet(project.resolve(project.paths.interim) / "sites.parquet")
     outlines = sites.set_index("site_id").geometry.to_crs(project.crs_metric)
     jobs = []
     for r in lines[lines["role"].isin([TEST, UNSEARCHED])].itertuples():
         outline = outlines[r.site_id]
-        jobs.append((LANDFILL, r.site_id, r.line, outline))
+        jobs.append((landfill_file(r.site_id, r.line), r.line, outline))
         if np.isfinite(r.control_dx_m):
             moved = translate(outline, r.control_dx_m, r.control_dy_m)
-            jobs.append((CONTROL, r.site_id, r.line, moved))
-    return [j for j in jobs if saved_window(raw, *j[:3]) is None]
+            rel = control_file(r.site_id, r.line, r.control_dx_m, r.control_dy_m)
+            jobs.append((rel, r.line, moved))
+    return [j for j in jobs if saved_window(raw, j[0]) is None]
 
 
 def fetch_windows(
@@ -496,7 +501,7 @@ def fetch_windows(
     cfg = load_aviris3()
     raw = project.resolve(project.paths.raw)
     crs = project.crs_metric
-    jobs = planned(project, lines, cfg)
+    jobs = planned(project, lines)
     if not jobs:
         return {"windows": 0, "failed": 0}
     if resolve is None:
@@ -512,8 +517,8 @@ def fetch_windows(
     )
     pull_dir = raw / WINDOWS / manifest.pull_id
 
-    def one(job: tuple[str, str, str, BaseGeometry]) -> Path | None:
-        kind, site_id, line, outline = job
+    def one(job: tuple[Path, str, BaseGeometry]) -> Path | None:
+        rel, line, outline = job
         bounds = outline.buffer(cfg.window.margin_m).bounds
         d = table[(table["line"] == line) & table.intersects(outline.buffer(cfg.window.margin_m))]
         order = d.geometry.map(lambda g: -g.intersection(outline).area).sort_values(kind="stable")
@@ -532,18 +537,16 @@ def fetch_windows(
                 raise
             except Exception as exc:  # one window failing must not stop the others
                 if attempt == ATTEMPTS - 1:
-                    print(f"  could not read {kind} {site_id} {line}: {type(exc).__name__}")
+                    print(f"  could not read {rel}: {type(exc).__name__}")
                     return None
             else:
                 break
         tags = {
-            "site_id": site_id,
             "line": line,
-            "kind": kind,
             "granules": ",".join(granules),
             "software": ",".join(sorted(set(d["software"].dropna()))),
         }
-        return write_window(pull_dir / window_rel(kind, site_id, line), data, grid, crs, tags)
+        return write_window(pull_dir / rel, data, grid, crs, tags)
 
     saved: list[Path] = []
     failed = 0

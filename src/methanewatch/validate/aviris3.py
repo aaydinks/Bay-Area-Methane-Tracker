@@ -52,8 +52,9 @@ def listed_plumes(plumes: pd.DataFrame) -> pd.DataFrame:
 
     ``label`` is ``listed`` when one is attributed to the landfill, with or without a rate, and
     ``unclear`` when the only ones beside it are ambiguous. The day's detection flag is not
-    used: it drops plumes without a rate and mixes in other aircraft of the same day. ``q`` is
-    the summed rate, missing when any of the plumes has none.
+    used: it drops plumes without a rate and mixes in other aircraft of the same day. ``cm_q``
+    is the summed rate, missing when any plume has none or when another beside it is ambiguous,
+    because the two sums would then not be of the same plumes.
     """
     p = plumes[(plumes["source"] == "carbonmapper") & plumes["site_id"].notna()]
     p = p[p["attribution"].isin(["inside", "buffer", "ambiguous"])]
@@ -64,7 +65,7 @@ def listed_plumes(plumes: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for (site, line), d in p.groupby(["site_id", "line"]):
         own = d[d["counts"]]
-        rated = len(own) > 0 and own["q_kg_hr"].notna().all()
+        rated = len(own) == len(d) and own["q_kg_hr"].notna().all()
         sigma = own["q_sigma_kg_hr"]
         rows.append(
             {
@@ -76,6 +77,13 @@ def listed_plumes(plumes: pd.DataFrame) -> pd.DataFrame:
             }
         )
     return pd.DataFrame(rows, columns=["site_id", "line", "label", "cm_q", "cm_sigma"])
+
+
+def plume_days(plumes: pd.DataFrame) -> set[tuple[str, str]]:
+    """(site_id, day) with any published plume at the landfill or beside it, whatever saw it."""
+    p = plumes[plumes["attribution"].isin(["inside", "buffer", "ambiguous"])]
+    p = p[p["site_id"].notna()]
+    return set(zip(p["site_id"], p["acquired_utc"].dt.strftime("%Y-%m-%d"), strict=True))
 
 
 # --- one image ------------------------------------------------------------------------------
@@ -169,15 +177,30 @@ class Verdict:
     reasons: list[str] = field(default_factory=list)
 
 
-def by_day(images: pd.DataFrame) -> pd.DataFrame:
-    """One row per landfill-day from its tested images.
+def day_label(images: pd.DataFrame, known_plume: bool) -> str:
+    """What Carbon Mapper lists for one landfill-day, from all of its images.
 
-    Found or listed on any image of the day counts for the day. Rates are the mean over the
-    images where both have one, as the pass table averages the flight lines of a day.
+    ``none`` needs every source to list nothing that day. A plume listed only on an image that
+    could not be tested, only from another flight or satellite, or only as ambiguous makes the
+    day ``unclear``: a find there would be neither right nor wrong.
+    """
+    if ((images["status"] == TESTED) & (images["label"] == LISTED)).any():
+        return LISTED
+    return UNCLEAR if known_plume or (images["label"] != NONE).any() else NONE
+
+
+def by_day(images: pd.DataFrame, known: set[tuple[str, str]]) -> pd.DataFrame:
+    """One row per landfill-day with a tested image. ``known`` is ``plume_days``.
+
+    Found on any image of the day counts for the day. Rates are the mean over the images
+    where both have one, as the pass table averages the flight lines of a day.
     """
     rows = []
-    for (site, day), d in images[images["status"] == TESTED].groupby(["site_id", "day"]):
-        label = next((v for v in (LISTED, UNCLEAR) if (d["label"] == v).any()), NONE)
+    for (site, day), every in images.groupby(["site_id", "day"]):
+        d = every[every["status"] == TESTED]
+        if d.empty:
+            continue
+        label = day_label(every, (site, day) in known)
         both = d[d["found"] & d["cm_q"].notna() & d["q"].notna()]
         n = len(both)
         row = {"site_id": site, "day": day, "label": label, "found": bool(d["found"].any()),
@@ -247,17 +270,19 @@ def run(project: ProjectConfig, out_root: Path) -> Verdict:
     lines = av3.read_lines(project)
     lines = lines[lines["role"] == av3.TEST].reset_index(drop=True)
     winds = av3.winds(raw)
-    paths = {
-        (kind, r.site_id, r.line): av3.saved_window(raw, kind, r.site_id, r.line)
-        for r in lines.itertuples()
-        for kind in (av3.LANDFILL, av3.CONTROL)
-    }
-    if not any(p for (kind, *_), p in paths.items() if kind == av3.LANDFILL):
+    paths, controls = {}, {}
+    for r in lines.itertuples():
+        key = (r.site_id, r.line)
+        paths[key] = av3.saved_window(raw, av3.landfill_file(*key))
+        if np.isfinite(r.control_dx_m):
+            rel = av3.control_file(*key, r.control_dx_m, r.control_dy_m)
+            controls[key] = av3.saved_window(raw, rel)
+    if not any(paths.values()):
         raise FileNotFoundError(
             "no AVIRIS-3 image has been read yet; run `mw ingest aviris3-windows` (it needs an "
             "Earthdata token)"
         )
-    provenance.verify_files([p for p in paths.values() if p])
+    provenance.verify_files([p for p in (*paths.values(), *controls.values()) if p])
 
     from methanewatch.attribution import classify
 
@@ -273,7 +298,7 @@ def run(project: ProjectConfig, out_root: Path) -> Verdict:
     for r in lines.itertuples():
         key = (r.site_id, r.line)
         row = {"site_id": r.site_id, "day": r.day, "line": r.line, "software": r.software}
-        path = paths[(av3.LANDFILL, *key)]
+        path = paths[key]
         if path is None or key not in winds:
             rows.append(row | {"status": NO_WINDOW if path is None else NO_WIND})
             continue
@@ -290,7 +315,7 @@ def run(project: ProjectConfig, out_root: Path) -> Verdict:
         images[key] = (w, res)
         row |= {"status": res.status, "score": res.score, "flipped": res.flipped,
                 "ambiguous": res.ambiguous, "pixel_m": w.pixel_m}  # fmt: skip
-        control = paths[(av3.CONTROL, *key)]
+        control = controls.get(key)
         if control is not None and res.status == TESTED:
             row["control"] = control_score(
                 load_window(control),
@@ -317,13 +342,10 @@ def run(project: ProjectConfig, out_root: Path) -> Verdict:
         q = rate(w, found, u10)
         if q is not None:
             row |= {"q": q.median_kg_hr, "q_lo": q.lo_kg_hr, "q_hi": q.hi_kg_hr}
-    table = pd.DataFrame(rows).merge(
-        listed_plumes(pd.read_parquet(interim / "plumes_attributed.parquet")),
-        on=["site_id", "line"],
-        how="left",
-    )
+    plumes = pd.read_parquet(interim / "plumes_attributed.parquet")
+    table = pd.DataFrame(rows).merge(listed_plumes(plumes), on=["site_id", "line"], how="left")
     table["label"] = table["label"].fillna(NONE)
-    days = by_day(table)
+    days = by_day(table, plume_days(plumes))
     verdict = judge(days, len(scores), cfg)
     tested = table[table["status"] == TESTED]
     verdict.counts |= {
@@ -393,8 +415,8 @@ def write_report(v: Verdict, out_root: Path, run_id: str, cfg: Aviris3Config) ->
         f"- **Images:** {c['images_tested']} of {c['images']} tested. Not tested: {left}.",
         f"- **Pixel size:** {px[0]:.1f} to {px[1]:.1f} m. "
         f"**Software versions:** {', '.join(c['software']) or 'none'}.",
-        f"- **Days left out as unclear:** {c['days_unclear']}, where the only listed plume could "
-        "belong to a neighbour.",
+        f"- **Days left out as unclear:** {c['days_unclear']}, where a plume is listed that day "
+        "but not clearly at the landfill in an image tested here.",
         f"- **Control places:** {c['controls']} used, {c['controls_dropped']} dropped as not "
         f"comparable. A candidate had to score above {c['bar']:.1f}, and above anything on its "
         "own map turned upside down.",

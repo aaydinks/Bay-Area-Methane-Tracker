@@ -34,7 +34,7 @@ controls:
   step_m: 1000
   max_uncertainty_ratio: 2.0 # a control over water or shade is dropped: its noise is not like land
   quantile: 0.99 # a candidate must beat this share of the control scores
-  min_controls: 40 # fewer than this and the test is not judged
+  min_controls: 40 # control images; fewer than this and the test is not judged
 
 rate:
   # Q = IME / L x U10, L the plume's longest straight extent.

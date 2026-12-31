@@ -71,9 +71,10 @@ From the [user's guide](https://data.ornldaac.earthdata.nasa.gov/public/aviris/A
    - above anything at the same landfill on the map turned upside down.
 5. **Control places.** The landfill's outline, moved to the nearest spot on the same flight line
    that is at least 3 km from every landfill and 2 km from every plume Carbon Mapper has
-   published. There are 70. One whose uncertainty is over twice the landfill's (water, shade) is
-   dropped. So the bar comes from places where no plume is known, not from the answers.
-   The 99% is set so that chance alone gives a false find on about 1 image in 100.
+   published. There are 70 control images, of 19 distinct places near 11 landfills. One whose
+   uncertainty is over twice the landfill's (water, shade) is dropped. So the bar comes from
+   places where no plume is known, not from the answers. With this few places, 99% means close
+   to the highest score seen at any of them; it is not a measured false-alarm rate of 1 in 100.
 
 ### The rate
 
@@ -89,17 +90,21 @@ combines 72. The rate stays unconfirmed.
 
 Only the 40 landfill-days Carbon Mapper also searched, and only plumes it lists from the very
 same flight line. The pass table's own yes or no is not used: it drops plumes with no published
-rate, and on 2024-04-08 it mixes in another aircraft. A day whose only listed plume could belong
-to a neighbour is left out.
+rate, and on 2024-04-08 it mixes in another aircraft.
 
-By Carbon Mapper's list, 22 days have a plume (18 of them with a rate) and 18 have none. Those
-18 days are at few landfills, and 11 are at the two Zanker sites, so the result says little about
-false finds elsewhere.
+A day counts as "none listed" only when no source lists a plume at or beside the landfill that
+day. A day is left out as unclear when its only listed plume could belong to a neighbour, comes
+from another flight or satellite, or is on an image that could not be tested. One is left out for
+this already: Vasco Road on 2024-04-08, where another aircraft's flight has a plume.
+
+That leaves 22 days with a listed plume (18 of them with a rate) and 17 with none. The 17 are at
+seven landfills, and 11 of them at the two Zanker sites, so the result says little about false
+finds elsewhere.
 
 | The search must | Rule | With all days tested |
 |---|---|---|
 | find a plume on days with a listed one | at least 80% | at least 18 of 22 |
-| rarely find one on days with none listed | at most 10% | at most 1 of 18 |
+| rarely find one on days with none listed | at most 10% | at most 1 of 17 |
 | agree on the rate, where both have one | 90% intervals overlap on at least 80% of days | at most 18 days |
 | show no large bias in the rate | median ratio between 0.67 and 1.5 | same days |
 
@@ -107,7 +112,9 @@ false finds elsewhere.
   detection, while a missed plume can be allowed for by the detection curve. The 10% is Gate 5's.
 - **Not judged** with fewer than 15 days of either kind, or fewer than 40 control places. That
   is not a pass. Neither is having both rates on fewer than 10 days.
-- **What so few days can show.** Even no false find in 18 days leaves a rate of up to about 15%
+- **Rates are compared** on images where every plume beside the landfill is clearly its own and
+  has a published rate, so both sums are of the same plumes.
+- **What so few days can show.** Even no false find in 17 days leaves a rate of up to about 16%
   possible (one-sided 95%). The report prints the interval beside each share.
 - **Carbon Mapper is not the truth.** It removes doubtful plumes, so some "false" finds may be
   real. They still count against the search.
@@ -137,12 +144,15 @@ false finds elsewhere.
   `401 invalid_token: This access token has expired`. Only the owner can renew it. The code that
   reads and searches images is tested on small made-up ones only.
 - **The rule and every threshold were fixed before anyone here saw an image.** After the token
-  is renewed, `mw ingest aviris3-windows --probe` reads a corner of one image over 5 km from every
+  is renewed and the list rebuilt (`mw ingest aviris3 --offline`),
+  `mw ingest aviris3-windows --probe` reads a corner of one image over 5 km from every
   landfill, to check units and layout without looking at the places the test will use.
 
 ## Consequences
 
-- No pass, detection, estimate or page changes. Nothing is written to the footprint or plume
+- No pass, detection or estimate changes. The website's list of data credits shows every source
+  in `config/data_terms.yaml`, so this one joins it at the next publication, marked unconfirmed.
+  Nothing else on the site changes. Nothing is written to the footprint or plume
   tables, and the instrument list is unchanged.
 - The report goes to `reports/trials/aviris3/` and holds overall counts only (0017). Rows per
   image stay in `data/processed/validation/aviris3/`, which is not committed.

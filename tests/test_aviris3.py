@@ -278,7 +278,9 @@ def test_a_control_place_keeps_away_from_landfills_and_plumes():
 
 def plume_rows(*rows):
     cols = ["plume_id", "site_id", "attribution", "q_kg_hr", "q_sigma_kg_hr"]
-    return pd.DataFrame(rows, columns=cols).assign(source="carbonmapper")
+    return pd.DataFrame(rows, columns=cols).assign(
+        source="carbonmapper", acquired_utc=pd.Timestamp("2024-01-01T20:00Z")
+    )
 
 
 def test_listed_plumes_come_from_the_same_flight_line_with_or_without_a_rate():
@@ -290,12 +292,45 @@ def test_listed_plumes_come_from_the_same_flight_line_with_or_without_a_rate():
             ("av3z-A", "a", "inside", np.nan, np.nan),
             ("av3w-A", "a", "ambiguous", 50.0, 5.0),
             ("av3v-A", "a", "nearby", 50.0, 5.0),
+            ("av3u-A", "a", "inside", 70.0, 7.0),
+            ("av3u-B", "a", "ambiguous", 50.0, 5.0),
         )
     ).set_index("line")
+    # Beside an ambiguous plume the two sums would not be of the same plumes
+    assert out.loc["av3u", "label"] == "listed" and np.isnan(out.loc["av3u", "cm_q"])
     assert out.loc["av3x", ["label", "cm_q", "cm_sigma"]].tolist() == ["listed", 300.0, 50.0]
     assert out.loc["av3z", "label"] == "listed" and np.isnan(out.loc["av3z", "cm_q"])
     assert out.loc["av3w", "label"] == "unclear"
     assert "av3v" not in out.index
+
+
+def image_rows(*rows):
+    base = {"site_id": "a", "day": "2024-01-01", "found": True, "q": 1.0, "q_lo": 1.0,
+            "q_hi": 1.0, "cm_q": np.nan, "cm_sigma": np.nan}  # fmt: skip
+    return pd.DataFrame([base | {"status": s, "label": label} for s, label in rows])
+
+
+@pytest.mark.parametrize(
+    ("rows", "known", "label"),
+    [
+        ([("tested", "none")], False, "none"),
+        ([("tested", "none")], True, "unclear"),  # another aircraft or satellite lists one
+        ([("tested", "none"), ("tested", "listed")], True, "listed"),
+        ([("tested", "none"), (check.MASKED, "listed")], True, "unclear"),
+        ([("tested", "unclear")], True, "unclear"),
+    ],
+)
+def test_a_day_is_plume_free_only_when_nothing_lists_a_plume(rows, known, label):
+    seen = {("a", "2024-01-01")} if known else set()
+    assert check.by_day(image_rows(*rows), seen)["label"].tolist() == [label]
+
+
+def test_a_day_with_no_tested_image_is_not_counted():
+    assert check.by_day(image_rows((check.MASKED, "listed")), set()).empty
+
+
+def test_a_moved_control_place_is_read_again():
+    assert av3.control_file("a", "l", 1000, -4000) != av3.control_file("a", "l", 1000, 4000)
 
 
 def days(listed=20, found=20, none=18, false=0, overlap=20, ratio=1.0):
