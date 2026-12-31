@@ -132,7 +132,7 @@ mostly at 3 km with 3 m pixels, which is where Conrad's function was tested.
 - The older passes must be fitted again when the registry's outlines or the older lists change.
 - Whether any of this may be shown in public waits on Carbon Mapper's answer (0035, decision 7).
   The question must now cover estimates as well as counts.
-- **Also found:** the current fits treat unrated plumes the same way, and there it matters more. On
+- **Also found** (settled since by 0064, for both periods)**:** the current fits treat unrated plumes the same way, and there it matters more. On
   29 of the 176 usable current passes with an assigned plume, no plume has a rate, so all 29
   count as passes that saw nothing. This record changes nothing there. It needs its own
   decision.

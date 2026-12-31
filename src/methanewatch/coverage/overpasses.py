@@ -174,22 +174,34 @@ def build_detections(
     once, and their errors add in quadrature. Aircraft fly several lines over a
     site in one day, and each line sees the same sources again, so the per-scene
     totals of one day are averaged, not summed.
+
+    A pass with any attributed plume is ``detected``, whether or not a rate is published
+    (decision record 0064). When none of its plumes has a rate, ``q_obs_kg_hr`` and
+    ``q_sigma_log`` are missing, and ``n_plumes`` and ``n_scenes`` count the plumes seen.
+    When some do, the rate and both counts come from those alone, as they always have.
+    ``n_unrated`` counts the plumes with no rate on every pass.
     """
     usable = overpasses[overpasses["usable"]].copy()
     usable["day"] = pd.to_datetime(usable["acquired_utc"], utc=True).dt.floor("D")
 
     pl = plumes[plumes["attribution"].isin(["inside", "buffer"])].copy()
     pl["day"] = pd.to_datetime(pl["acquired_utc"], utc=True).dt.floor("D")
-    # A detection without a rate can't enter the likelihood; report it instead.
-    no_rate = pl[pl["q_kg_hr"].isna()].assign(reason="no emission rate")
-    pl = pl[pl["q_kg_hr"].notna()]
-    pl["var"] = pl["q_sigma_kg_hr"] ** 2
-    per_scene = pl.groupby(["site_id", "instrument", "day", "acquired_utc"], as_index=False).agg(
+    keys = ["site_id", "instrument", "day"]
+    # Plumes with no rate mark the pass as a detection but never touch its rate: a sum over
+    # them would read as zero.
+    no_rate = (
+        pl[pl["q_kg_hr"].isna()]
+        .groupby(keys, as_index=False)
+        .agg(n_unrated=("plume_id", "size"), n_scenes_no_rate=("acquired_utc", "nunique"))
+    )
+    rated = pl[pl["q_kg_hr"].notna()].copy()
+    rated["var"] = rated["q_sigma_kg_hr"] ** 2
+    per_scene = rated.groupby([*keys, "acquired_utc"], as_index=False).agg(
         q=("q_kg_hr", "sum"),
         var=("var", lambda v: v.sum(min_count=len(v))),  # NaN if any error is missing
         n_plumes=("plume_id", "size"),
     )
-    per_pass = per_scene.groupby(["site_id", "instrument", "day"], as_index=False).agg(
+    per_pass = per_scene.groupby(keys, as_index=False).agg(
         q_obs_kg_hr=("q", "mean"),
         var=("var", lambda v: v.sum(min_count=len(v)) / len(v) ** 2),
         n_plumes=("n_plumes", "sum"),
@@ -197,19 +209,21 @@ def build_detections(
     )
     per_pass["q_sigma_kg_hr"] = np.sqrt(per_pass["var"])
 
-    keys = ["site_id", "instrument", "day"]
-    det = usable.merge(per_pass, on=keys, how="left")
-    det["detected"] = det["q_obs_kg_hr"].notna()
+    det = usable.merge(per_pass, on=keys, how="left").merge(no_rate, on=keys, how="left")
+    det["n_unrated"] = det["n_unrated"].fillna(0).astype(int)
+    only_unrated = det["q_obs_kg_hr"].isna() & (det["n_unrated"] > 0)
+    det["detected"] = det["q_obs_kg_hr"].notna() | only_unrated
     # Missing reported errors stay NaN; the model falls back to the instrument default.
     det["q_sigma_log"] = q_sigma_log(det["q_obs_kg_hr"], det["q_sigma_kg_hr"])
-    det["n_plumes"] = det["n_plumes"].fillna(0).astype(int)
-    det["n_scenes"] = det["n_scenes"].fillna(0).astype(int)
+    det["n_plumes"] = det["n_plumes"].mask(only_unrated, det["n_unrated"]).fillna(0).astype(int)
+    det["n_scenes"] = (
+        det["n_scenes"].mask(only_unrated, det["n_scenes_no_rate"]).fillna(0).astype(int)
+    )
     det["multi_plume"] = det["n_plumes"] > 1
 
-    matched = per_pass.merge(usable[keys], on=keys, how="left", indicator=True)
-    unmatched_keys = matched.loc[matched["_merge"] == "left_only", keys]
-    unmatched = pl.merge(unmatched_keys, on=keys).assign(reason="no usable overpass")
-    unmatched = pd.concat([unmatched, no_rate], ignore_index=True).drop(columns=["day", "var"])
+    matched = pl.merge(usable[keys], on=keys, how="left", indicator=True)
+    unmatched = matched[matched["_merge"] == "left_only"].drop(columns=["day", "_merge"])
+    unmatched = unmatched.assign(reason="no usable overpass").reset_index(drop=True)
 
     cols = [
         "overpass_id",
@@ -222,5 +236,6 @@ def build_detections(
         "n_plumes",
         "n_scenes",
         "multi_plume",
+        "n_unrated",
     ]
     return schema.validate(det[cols]), unmatched

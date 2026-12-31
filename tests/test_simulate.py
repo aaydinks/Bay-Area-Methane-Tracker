@@ -50,3 +50,42 @@ def test_gate_evaluation():
     gate = evaluate(res, SYN)
     assert gate.coverage["f"] == pytest.approx(0.9)
     assert not gate.passed
+
+
+def test_rates_are_lost_by_chance_and_only_from_detections():
+    rng = np.random.default_rng(0)
+    sites = pd.DataFrame({"site_id": ["x"], "f": [0.4], "mu": [np.log(3000)], "sigma": [0.3]})
+    schedule = pd.DataFrame([{"site_id": "x", "instrument": "aircraft", "n_overpasses": 4000}])
+    det = simulate.simulate_detections(sites, schedule, SYN, rng)
+    before = det.copy()
+    out = simulate.without_rates(det, 0.165, np.random.default_rng(1))
+    schemas.detections.validate(out)
+    pd.testing.assert_frame_equal(det, before)  # the input is left alone
+    assert out["detected"].equals(det["detected"])
+    lost = det["detected"] & out["q_obs_kg_hr"].isna()
+    assert lost.sum() / det["detected"].sum() == pytest.approx(0.165, abs=0.03)
+    kept = out["q_obs_kg_hr"].notna()
+    cols = ["q_obs_kg_hr", "q_sigma_log"]
+    pd.testing.assert_frame_equal(out.loc[kept, cols], det.loc[kept, cols])
+
+
+def test_the_same_worlds_are_simulated_whatever_the_share(monkeypatch):
+    """Gate 3 with and without missing rates differs in the rates alone, fit by fit."""
+    from methanewatch.validate import synthetic
+
+    seen = {}
+
+    def prepare(det, *args, **kwargs):
+        seen.setdefault(share, []).append(det)
+        raise StopIteration
+
+    monkeypatch.setattr(synthetic.persistence, "prepare", prepare)
+    for share in (0.0, 0.5):
+        with pytest.raises(StopIteration):
+            synthetic.run(1, seed=7, progress=False, no_rate_share=share)
+    full, some = seen[0.0][0], seen[0.5][0]
+    cols = ["overpass_id", "detected", "acquired_utc"]
+    pd.testing.assert_frame_equal(full[cols], some[cols])
+    assert some["q_obs_kg_hr"].count() < full["q_obs_kg_hr"].count() == full["detected"].sum()
+    with pytest.raises(ValueError, match="below 1"):
+        synthetic.run(1, progress=False, no_rate_share=1.0)

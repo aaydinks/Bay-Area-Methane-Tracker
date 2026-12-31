@@ -150,6 +150,7 @@ def _results(bay_covered: float, valley_covered: float, n: int = 200) -> pd.Data
                     "replicate": np.arange(n) // 2,
                     "diag_ok": True,
                     "n_detections": np.arange(n) % 20,
+                    "n_with_rate": np.arange(n) % 20 - (np.arange(n) % 20 > 9),
                     **{f"{q}_covered": covered for q in synthetic.QUANTITIES},
                     "E_t_yr_true": 100.0,
                     "E_t_yr_med": 110.0,
@@ -190,6 +191,7 @@ def test_the_report_at_scale_shows_each_region_and_names_no_site(tmp_path):
     assert "**Result: PASS**" in text and "100 replicates x 4 sites = 400 site fits" in text
     assert "Site covariates: north_valley (each site in its real region;" in text
     assert "| bay-area | 200 | 0.900 | 0.900 | 0.900 |" in text
+    assert "Detections with no rate: 200 of 3,800 (5.3%)" in text
     assert "| north-valley | 200 | 0.910 | 0.910 | 0.910 |" in text
     assert "made-up passes" in text and not any(name in text for name in REAL)
     assert not any(name in (tmp_path / "synthetic-test.csv").read_text() for name in REAL)
@@ -199,7 +201,7 @@ def test_the_test_at_scale_writes_outside_the_published_folder(tmp_path, monkeyp
     seen = {}
 
     def fake_gate(n_replicates, out_root, *, layout=None, **kwargs):
-        seen.update(n=n_replicates, out_root=out_root, layout=layout)
+        seen.update(n=n_replicates, out_root=out_root, layout=layout, **kwargs)
         return synthetic.evaluate(_results(0.9, 0.9), load_synthetic())
 
     _registry_inputs(tmp_path)
@@ -217,6 +219,12 @@ def test_the_test_at_scale_writes_outside_the_published_folder(tmp_path, monkeyp
     assert layout.sites["region"].tolist() == ["bay-area", "bay-area", "north-valley"]
     assert set(layout.schedule["instrument"]) <= {"aircraft", "emit", "tanager1"}
     assert layout.source.startswith("usable passes of ")
+    assert seen["no_rate_share"] is None  # the configured share
+
+    # Gate 3 itself is published; the same test with another share of missing rates is a trial
+    assert gates.synthetic_recovery(7) and seen["out_root"].name == "validation"
+    assert gates.synthetic_recovery(7, no_rate_share=0.0)
+    assert seen["out_root"].name == "trials" and seen["no_rate_share"] == 0.0
 
 
 # --- a real fit that pools regions -------------------------------------------------------

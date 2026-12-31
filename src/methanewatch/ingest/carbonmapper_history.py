@@ -260,9 +260,10 @@ def earlier_passes(
     ``attributed`` is the plume table with each plume's landfill; ``rates`` holds ``plume_id``,
     ``q_kg_hr`` and ``q_sigma_kg_hr``. The coverage step's functions do the work: one scene must
     cover the outline, same-day scenes are one pass, plumes in one scene are summed and the
-    day's scenes averaged. A pass whose only plumes have no rate is a pass with no detection
-    there, and so it is here. ``n_unrated`` on a detection row counts the plumes left out for that,
-    so a check can say what it changes. Returns the two tables and counts for the step to print.
+    day's scenes averaged. A pass whose only plumes have no rate is a detection with no rate
+    there, and so it is here (ADR 0064). ``n_unrated`` on a detection row counts the plumes with
+    no rate, so a check can say what they change. Returns the two tables and counts for the step
+    to print.
     """
     fp = scenes.assign(instrument=instrument_keys(scenes), valid_frac=1.0)
     overpasses = from_footprints(
@@ -284,18 +285,7 @@ def earlier_passes(
     # It is left out here, and its day still shows in the yearly counts.
     pl = pl[pl["instrument"].notna()]
     detections, unmatched = build_detections(overpasses, pl, schema=schemas.earlier_detections)
-
-    keys = ["site_id", "instrument", "day"]
-    mine = pl[pl["attribution"].isin(["inside", "buffer"]) & pl["q_kg_hr"].isna()]
-    mine = mine.assign(day=mine["acquired_utc"].dt.floor("D"))
-    unrated = mine.groupby(keys).size().rename("n_unrated").reset_index()
-    detections = (
-        detections.assign(day=detections["acquired_utc"].dt.floor("D"))
-        .merge(unrated, on=keys, how="left")
-        .drop(columns="day")
-    )
-    detections["n_unrated"] = detections["n_unrated"].fillna(0).astype(int)
-    no_rate_only = (detections["n_unrated"] > 0) & ~detections["detected"]
+    no_rate_only = detections["detected"] & detections["q_obs_kg_hr"].isna()
     return (
         overpasses,
         detections,
@@ -304,9 +294,7 @@ def earlier_passes(
             "fit_detections": int(detections["detected"].sum()),
             "fit_passes_by_instrument": detections["instrument"].value_counts().to_dict(),
             "fit_passes_whose_only_plumes_have_no_rate": int(no_rate_only.sum()),
-            "fit_plumes_with_no_counted_pass": int(
-                (unmatched["reason"] == "no usable overpass").sum()
-            ),
+            "fit_plumes_with_no_counted_pass": len(unmatched),
         },
     )
 

@@ -258,7 +258,7 @@ def test_each_day_is_set_beside_what_the_project_holds(tmp_path, monkeypatch):
     assert rows["outcome"].to_dict() == {
         "2024-06-11": check.NO_INSTRUMENT,
         "2025-01-05": check.RECORDED,
-        "2025-01-19": check.NO_PLUME,  # Carbon Mapper's plume that day has no rate
+        "2025-01-19": check.RECORDED,  # Carbon Mapper's plume that day has no rate (0064)
         "2025-02-02": check.NO_PLUME,
         "2026-09-26": check.HELD_BACK,
     }
@@ -271,13 +271,14 @@ def test_each_day_is_set_beside_what_the_project_holds(tmp_path, monkeypatch):
 
     summary = json.loads(re.search(r"```json\n(.*)\n```", path.read_text(), re.S)[1])["summary"]
     missed = summary["possible_missed"]
-    assert missed["days"] == 2 and missed["by_pass_instrument"] == {"emit": 2}
-    assert (missed["carbon_mapper"], missed["nasa_only"], missed["neither"]) == (1, 1, 0)
-    assert missed["credited_to_nasa_by_unep"] == 1 and missed["carbon_mapper_with_no_rate"] == 1
+    assert missed["days"] == 1 and missed["by_pass_instrument"] == {"emit": 1}
+    assert (missed["carbon_mapper"], missed["nasa_only"], missed["neither"]) == (0, 1, 0)
+    assert missed["credited_to_nasa_by_unep"] == 0 and missed["carbon_mapper_with_no_rate"] == 0
+    assert "gives no rate" not in path.read_text()
     assert summary["held_back"]["days"] == 1
-    # the fixture has ten passes over each of two landfills; one has a rated plume
+    # the fixture has ten passes over each of two landfills; two have a plume
     assert summary["project_emit"]["usable_passes"] == 20
-    assert summary["project_emit"]["of_these_in_unep"] == 1
+    assert summary["project_emit"]["of_these_in_unep"] == 2
 
 
 def test_another_scene_on_the_same_day_is_told_apart(tmp_path, monkeypatch):

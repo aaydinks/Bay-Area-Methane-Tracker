@@ -123,11 +123,14 @@ TIMELINE_WIDTH = 820
 
 
 def timeline_chart(det: pd.DataFrame) -> dict:
-    """Detections with rates above, every overpass with nothing seen below, on one time axis."""
+    """Detections with rates above, then any with no published rate, then every overpass with
+    nothing seen, on one time axis."""
     d = det.assign(
         acquired_utc=pd.to_datetime(det["acquired_utc"], utc=True).dt.strftime("%Y-%m-%dT%H:%M:%SZ")
     )
     hits, misses = d[d["detected"]], d[~d["detected"]]
+    unrated = hits[hits["q_obs_kg_hr"].isna()]
+    hits = hits[hits["q_obs_kg_hr"].notna()]
     x = alt.X("acquired_utc:T", title=None)
     color = alt.Color("instrument:N", legend=alt.Legend(orient="bottom", title=None))
     ticks = (
@@ -136,7 +139,21 @@ def timeline_chart(det: pd.DataFrame) -> dict:
         .encode(x=x, y=alt.Y("instrument:N", title="no plume seen"), color=color)
         .properties(width=TIMELINE_WIDTH, height=90)
     )
-    if hits.empty:
+    panels = [ticks]
+    if len(unrated):
+        panels.insert(
+            0,
+            alt.Chart(unrated)
+            .mark_point(size=50)
+            .encode(
+                x=x,
+                y=alt.Y("instrument:N", title="plume, no rate"),
+                color=color,
+                tooltip=[alt.Tooltip("acquired_utc:T", title="date"), "instrument:N"],
+            )
+            .properties(width=TIMELINE_WIDTH, height=90),
+        )
+    if hits.empty and unrated.empty:
         return ticks.to_dict()
     pts = (
         alt.Chart(hits)
@@ -153,7 +170,9 @@ def timeline_chart(det: pd.DataFrame) -> dict:
         )
         .properties(width=TIMELINE_WIDTH, height=220)
     )
-    return alt.vconcat(pts, ticks).resolve_scale(x="shared", color="shared").to_dict()
+    if len(hits):
+        panels.insert(0, pts)
+    return alt.vconcat(*panels).resolve_scale(x="shared", color="shared").to_dict()
 
 
 def validation_summaries(reports_root: Path) -> list[dict]:
