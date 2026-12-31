@@ -285,12 +285,13 @@ def test_nasas_plumes_count_once_and_only_where_carbon_mapper_has_none(tmp_path,
     search(raw, "20261130T000000Z", [*listed, withdrawn])
     search(raw, "20261207T000000Z", listed)
 
-    # Before the metadata files are read: no plume table, and Carbon Mapper's detection alone
+    # Before the metadata files are read: no plume table, and Carbon Mapper's detections alone,
+    # one of them with no rate (decision record 0064)
     pipeline.write_emit(project)
     assert not (interim / "plumes" / "emit-v2.parquet").exists()
     counts = build.build(project)
     assert "emit_plumes_repeated" not in counts
-    assert detections(interim) == {DAYS[0]: 700.0}
+    assert detections(interim) == pytest.approx({DAYS[0]: 700.0, DAYS[1]: math.nan}, nan_ok=True)
     before = pd.read_parquet(interim / "detections.parquet")
 
     # Day 1-3: Carbon Mapper has a plume. Day 4: NASA alone, with a rate. Day 5: NASA, no rate.
@@ -302,15 +303,16 @@ def test_nasas_plumes_count_once_and_only_where_carbon_mapper_has_none(tmp_path,
     assert (done["emit_plume_complexes"], done["emit_complexes_withdrawn"]) == (6, 1)
 
     counts = build.build(project)
-    assert counts["emit_plumes_repeated"] == 3 and counts["detections"] == 2
-    assert detections(interim) == {DAYS[0]: 700.0, DAYS[3]: 1000.0}
+    assert counts["emit_plumes_repeated"] == 3 and counts["detections"] == 4
+    assert detections(interim) == pytest.approx(
+        {DAYS[0]: 700.0, DAYS[1]: math.nan, DAYS[3]: 1000.0, DAYS[4]: math.nan}, nan_ok=True
+    )
     repeated = pd.read_parquet(interim / "emit_plumes_repeated.parquet").set_index("plume_id")
     assert repeated["same_as"].tolist() == ["cm-rated", "cm-no-rate", "cm-other"]
-    unmatched = pd.read_parquet(interim / "unmatched_plumes.parquet").set_index("plume_id")
-    assert unmatched.loc[f"emit-5-{DAYS[4]}", "reason"] == "no emission rate"
+    assert pd.read_parquet(interim / "unmatched_plumes.parquet").empty
     # Every other pass is untouched
     after = pd.read_parquet(interim / "detections.parquet")
-    other = before["acquired_utc"].dt.strftime("%Y-%m-%d") != DAYS[3]
+    other = ~before["acquired_utc"].dt.strftime("%Y-%m-%d").isin([DAYS[3], DAYS[4]])
     pd.testing.assert_frame_equal(before[other], after[other])
 
     # The snapshot reads every complex NASA still lists, set aside or not

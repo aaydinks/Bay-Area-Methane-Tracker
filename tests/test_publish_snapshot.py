@@ -380,8 +380,28 @@ def test_restricted_plumes_never_mark_an_open_pass(tmp_path, with_open_plume):
     assert (tanager["detected"], tanager["q_obs_kg_hr"], tanager["n_plumes"]) == (True, 1500.0, 1)
 
 
+def test_a_detection_with_no_published_rate_is_published_as_a_detection(tmp_path):
+    _write_inputs(tmp_path)
+    interim = tmp_path / "interim"
+    plumes = pd.read_parquet(interim / "plumes_attributed.parquet")
+    plumes[["q_kg_hr", "q_sigma_kg_hr"]] = float("nan")
+    plumes.to_parquet(interim / "plumes_attributed.parquet")
+    ov = pd.read_parquet(interim / "overpasses.parquet")
+    build_detections(ov, plumes)[0].to_parquet(interim / "detections.parquet")
+
+    s = snap.build(_project(tmp_path), load_data_terms(), load_impact(), publish_id="pub-test")
+    passes = s.tables["passes"].set_index("instrument")
+    assert passes["detected"].to_dict() == {"emit": True, "tanager1": True, "sentinel2": False}
+    assert passes["q_obs_kg_hr"].isna().all()
+    assert passes["n_plumes"].to_dict() == {"emit": 1, "tanager1": 1, "sentinel2": 0}
+
+
 def test_nasa_emit_complexes_are_listed_as_open_plumes(tmp_path):
     _write_inputs(tmp_path)
+    # Only the complexes themselves: no plume of a search on the EMIT pass
+    pl_path = tmp_path / "interim" / "plumes_attributed.parquet"
+    attributed = pd.read_parquet(pl_path)
+    attributed[attributed["source"] != "emit-v2"].to_parquet(pl_path)
     t = pd.Timestamp("2025-06-01T18:00:00Z")
     lon, lat = SITES["newby-island"]
     gpd.GeoDataFrame(
@@ -411,10 +431,11 @@ def test_nasa_emit_complexes_are_listed_as_open_plumes(tmp_path):
     # may be one the public website does not show yet.
     assert near["distance_m"] == 0.0
     assert pd.isna(far["site_id"]) and pd.isna(far["distance_m"])
-    # Listed, not counted: a complex has no rate, so it does not mark its pass.
+    # Listed, not counted: a complex is not from a plume table a search wrote, so it does not
+    # mark its pass.
     emit = s.tables["passes"].set_index("instrument").loc["emit"]
     assert not emit["detected"] and emit["n_plumes"] == 0
-    assert len(plumes) == 4  # the two attributed plumes are still there
+    assert len(plumes) == 3  # the attributed plume is still there
 
 
 def test_a_plume_both_emit_lists_have_is_published_once(tmp_path):

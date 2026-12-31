@@ -118,3 +118,12 @@ def test_matched_pairs():
     assert summary.loc["2000-5000", "pairs"] == 1 and summary.loc["2000-5000", "s2_detected"] == 1
     fp = summary.loc["no plume (false positives)"]
     assert fp["pairs"] == 1 and fp["s2_detected"] == 1
+    assert summary.loc["rate not published", "pairs"] == 0
+
+    # A reference plume with no published rate is still a plume: it keeps a row of its own
+    det.loc[det["overpass_id"] == "b", "q_obs_kg_hr"] = np.nan
+    again = matched_pairs.summarize(matched_pairs.pair(det, max_days=1))
+    again = again.set_index("reference_rate_kg_hr")
+    assert again["pairs"].sum() == summary["pairs"].sum()
+    row = again.loc["rate not published"]
+    assert row["pairs"] == 1 and row["s2_detected"] == 1 and again.loc["2000-5000", "pairs"] == 0

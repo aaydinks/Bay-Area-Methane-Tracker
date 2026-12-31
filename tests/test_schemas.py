@@ -5,7 +5,7 @@ import pytest
 from methanewatch import schemas
 
 
-def test_detections_require_rate_exactly_when_detected():
+def test_a_rate_needs_a_detection_but_a_detection_needs_no_rate():
     good = pd.DataFrame(
         {
             "overpass_id": ["a:emit:2025-01-01", "a:emit:2025-02-01"],
@@ -17,9 +17,14 @@ def test_detections_require_rate_exactly_when_detected():
         }
     )
     schemas.detections.validate(good)
-    bad = good.assign(q_obs_kg_hr=[None, 100.0])
-    with pytest.raises(pandera.errors.SchemaError):
-        schemas.detections.validate(bad)
+    # Detected, rate not published
+    schemas.detections.validate(good.assign(q_obs_kg_hr=None, q_sigma_log=None))
+    # A rate on a pass that saw nothing
+    with pytest.raises(pandera.errors.SchemaError, match="detected is False"):
+        schemas.detections.validate(good.assign(q_obs_kg_hr=[450.0, 100.0]))
+    # An error with no rate to go with it
+    with pytest.raises(pandera.errors.SchemaError, match="q_sigma_log must be missing"):
+        schemas.detections.validate(good.assign(q_obs_kg_hr=None))
 
 
 def _check_row(**kw) -> dict:

@@ -97,7 +97,8 @@ On the website, the next publication would show 7 NASA plumes instead of 43: 25 
 
 ## What this does not settle
 
-- **A plume with no rate still leaves its pass reading "looked and saw nothing".** The model can
+- **A plume with no rate still leaves its pass reading "looked and saw nothing".** (Settled since
+  by 0064: such a pass is a detection with no rate.) The model can
   only take a detection with a rate. That is wrong for these passes, and already so for Carbon
   Mapper's plumes with no rate. The choices are to leave such passes out of the fit or to teach
   the model "a plume of unknown size". Either changes estimates and needs its own decision. It

@@ -37,6 +37,9 @@ def reference_loglik(df, f, mu, sigma):
         if not row.detected:
             a, _ = quad(lambda q, g=g, p=p: g(q) * p(q), lo, hi, limit=200, points=[inst.q50_kg_hr])
             total += np.log1p(-f[s] * r * a)
+        elif np.isnan(row.q_obs_kg_hr):
+            a, _ = quad(lambda q, g=g, p=p: g(q) * p(q), lo, hi, limit=200, points=[inst.q50_kg_hr])
+            total += np.log(f[s] * r * a)
         else:
             tau = row.q_sigma_log
 
@@ -85,6 +88,58 @@ def test_loglik_matches_reference(small_dataset):
     ).eval()
     want = reference_loglik(df, f, mu, sigma)
     assert got == pytest.approx(want, abs=0.05, rel=1e-3)
+
+
+def _one_pass(detected, q_obs=np.nan, tau=np.nan):
+    return pd.DataFrame(
+        {
+            "site_id": ["a"],
+            "instrument": ["tanager1"],
+            "detected": [detected],
+            "q_obs_kg_hr": [q_obs],
+            "q_sigma_log": [tau],
+        }
+    )
+
+
+def _loglik_of(df, f=0.35, mu=5.5, sigma=0.9):
+    data = persistence.prepare(df, GRID, CURVES, release=RELEASE, meas_sigma_log=TAU)
+    n = data.n_sites
+    return float(persistence.loglik(np.full(n, f), np.full(n, mu), sigma, data).eval())
+
+
+def test_loglik_matches_reference_with_rates_missing(small_dataset):
+    df = small_dataset.copy()
+    hits = df.index[df["detected"]]
+    df.loc[hits[::2], ["q_obs_kg_hr", "q_sigma_log"]] = np.nan
+    assert df.loc[hits, "q_obs_kg_hr"].isna().any() and df.loc[hits, "q_obs_kg_hr"].notna().any()
+    f, mu, sigma = 0.35, np.log(250), 0.9
+    want = reference_loglik(df, dict.fromkeys("abc", f), dict.fromkeys("abc", mu), sigma)
+    assert _loglik_of(df, f, mu, sigma) == pytest.approx(want, abs=0.05, rel=1e-3)
+
+
+def test_a_detection_with_no_rate_is_the_rated_term_over_every_rate():
+    unrated = np.exp(_loglik_of(_one_pass(True)))
+    # Together with "saw nothing" it covers every outcome of a pass
+    assert unrated + np.exp(_loglik_of(_one_pass(False))) == pytest.approx(1, abs=1e-12)
+    # Trapezoid in x = ln q_obs, so each density is multiplied by q_obs
+    x = np.linspace(np.log(SYN.q_min_kg_hr) - 3, np.log(SYN.q_max_kg_hr) + 3, 400)
+    dens = [np.exp(_loglik_of(_one_pass(True, np.exp(v), 0.35)) + v) for v in x]
+    assert np.trapezoid(dens, x) == pytest.approx(unrated, rel=1e-6)
+
+
+def test_prepare_leaves_rated_detections_as_they_were(small_dataset):
+    args = {"release": RELEASE, "meas_sigma_log": TAU}
+    full = persistence.prepare(small_dataset, GRID, CURVES, **args)
+    df = small_dataset.copy()
+    first = df.index[df["detected"]][0]
+    df.loc[first, ["q_obs_kg_hr", "q_sigma_log"]] = np.nan
+    # An unrated detection needs no error, so none has to be configured for it alone
+    data = persistence.prepare(df, GRID, CURVES, release=RELEASE, meas_sigma_log={})
+    assert (data.log_meas[0] == 0).all()
+    assert np.array_equal(data.log_meas[1:], full.log_meas[1:])
+    for name in ("n_overpasses", "n_nondetect", "det_site", "det_inst"):
+        assert np.array_equal(getattr(data, name), getattr(full, name))
 
 
 def test_mean_rate_matches_fine_grid():
@@ -153,5 +208,18 @@ def test_single_fit_recovers_scenarios():
     cfg = load_model()
     sites = simulate.sites_from_scenarios(SYN)
     out = fit_replicate(sites, SYN, cfg, np.random.default_rng(5), seed=5)
+    assert out["diag_ok"].all()
+    assert out["E_t_yr_covered"].sum() >= 2
+
+
+@pytest.mark.slow
+def test_a_fit_recovers_scenarios_with_rates_missing():
+    from methanewatch.validate.synthetic import fit_replicate
+
+    # Half the detections without a rate, three times the real share
+    syn = SYN.model_copy(update={"no_rate_share": 0.5})
+    sites = simulate.sites_from_scenarios(syn)
+    out = fit_replicate(sites, syn, load_model(), np.random.default_rng(5), seed=5)
+    assert (out["n_with_rate"] < out["n_detections"]).any()
     assert out["diag_ok"].all()
     assert out["E_t_yr_covered"].sum() >= 2

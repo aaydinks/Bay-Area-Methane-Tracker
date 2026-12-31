@@ -169,3 +169,14 @@ def simulate_detections(
             )
         )
     return pd.concat(frames, ignore_index=True)
+
+
+def without_rates(det: pd.DataFrame, share: float, rng: np.random.Generator) -> pd.DataFrame:
+    """``det`` with about ``share`` of its detections stripped of their rate (ADR 0064).
+
+    Which ones is pure chance, whatever their size: the model's own assumption about plumes
+    that are published without a rate.
+    """
+    lost = det["detected"].to_numpy(bool) & (rng.random(len(det)) < share)
+    cols = ["q_obs_kg_hr", "q_sigma_log"]
+    return det.assign(**{c: det[c].mask(lost) for c in cols})

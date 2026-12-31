@@ -207,7 +207,7 @@ One row per (site, instrument, observation day), not per scene. Same-day repeat 
 
 ### 4.4 `detections` (model input, built by joining 4.2 + 4.3)
 
-`overpass_id, site_id, instrument, detected: bool, q_obs_kg_hr?, q_sigma_log?, n_plumes, n_scenes`. Several attributed plumes in one scene are summed (separate sources seen at once), and a flag is set for them. Aircraft fly several lines over a site in one day and see the same sources each time, so the per-scene totals of one day are averaged, not summed.
+`overpass_id, site_id, instrument, detected: bool, q_obs_kg_hr?, q_sigma_log?, n_plumes, n_scenes, n_unrated`. A pass with any attributed plume is a detection; when none of its plumes has a published rate, the rate is missing (ADR 0064). Several attributed plumes in one scene are summed (separate sources seen at once), and a flag is set for them. Aircraft fly several lines over a site in one day and see the same sources each time, so the per-scene totals of one day are averaged, not summed.
 
 ### 4.5 `s2_retrievals`
 
@@ -343,6 +343,7 @@ The project plan calls its model structure a proposal to be tested on simulated 
 - **Detection with measured rate `q_obs` and log-scale error `τ_i`:**
   `log f_s + log ∫ POD_j(q) · g_s(q) · LogNormal(q_obs | ln q, τ_i) dq`
   Here `τ_i` is taken from the reported uncertainty when it exists, or from the instrument default in config. This is the "weighted by detectability" form, not a hard truncation.
+- **Detection with no published rate:** `log p_sj`. This is the line above summed over every rate that could have been reported: the measurement factor integrates to 1, so it drops out (ADR 0064). It assumes that a missing rate says nothing about the plume's size.
 - **Optional (v2):** make POD depend on wind, POD_j(q/u). Do it only if the synthetic tests show it matters.
 
 ### 6.3 Numerical integration on a log-rate grid (`model/grid.py`)
@@ -376,6 +377,7 @@ Sampler: 4 chains × 1000 draws after 1000 tuning steps, `target_accept=0.95` (0
 | Manual review: some real plumes never released | Sensitivity run with a release probability r_j ∈ {0.7, 0.85, 1.0} multiplying POD |
 | POD curve uncertainty | Rerun with q50 × {0.5, 1, 2}. Report rank stability. Set the assumed curves beside Carbon Mapper's own per-scene figures and rerun under them (§8.7) |
 | Neighbor contamination | Only `inside`/`buffer` plumes. Count `ambiguous` per site on the dashboard |
+| Plumes published without a rate | They count as detections of unknown size (ADR 0064). Gate 3 strips the rate from the real share of simulated detections |
 | Passes nobody searched counted as "saw nothing" | An instrument enters a real fit only once a plume table from one of its sources exists (ADR 0016); the run manifest and site pages name any instrument left out |
 
 The POD and release-probability checks are `mw validate sensitivity` (ADR 0041): the passes of a named model run, the official fit by default, are refitted with every instrument's q50 × {0.5, 2} and release probability {0.85, 0.7}, one input at a time, and compared with a refit as configured. No pass mark. The public report gives overall figures only: whether the order of the landfills holds and how far the medians move. First run (2026-12-08, five pilots): order unchanged in all four scenarios, and no median annual total moved by more than a factor of 1.81. On the 52-landfill screening fit (ADR 0042): rank correlation with the baseline at least 0.97 in the three scenarios that passed the sampler checks; the fit with the limits doubled failed them; landfills with no detection moved most.
@@ -384,7 +386,7 @@ The POD and release-probability checks are `mw validate sensitivity` (ADR 0041):
 
 A site is reported as `insufficient_data` instead of a number when any of these holds:
 - it has fewer than 8 usable overpasses in the period,
-- it has no usable overpass with a detected plume (ADR 0044),
+- it has no usable overpass with a detected plume (ADR 0044); a plume with no published rate counts as one (ADR 0064),
 - the 90% interval for E_s spans more than 2 orders of magnitude,
 - it failed the diagnostics.
 
@@ -426,6 +428,7 @@ All tests live under `mw validate <name>`. Each writes `reports/validation/<name
 
 - The simulator (`model/simulate.py`) draws S sites with known (f_s, μ_s, σ). **Draw the truths from the prior's hyperparameters, not from fixed values.** That is the setting where 85–95% coverage of 90% intervals is the right expectation. Also run a fixed-truth scenario set (for example, one rare large emitter and one frequent small emitter) and report it separately. Overpass schedules are resampled from the real `overpasses` table once it exists, or drawn from assumed rates before then. It applies `POD_j`, release probability, and measurement error, and emits `detections` in the real schema.
 - Run R = 200 replicate datasets with S = 10 sites each. Fit each one. Record whether the 90% interval contains the truth for f_s, Q̄_s, and E_s.
+- A share of the simulated detections lose their rate before the fit, as 29 of the 176 real passes with a plume have none (ADR 0064). `--no-rate-share` runs another share as a trial, under `reports/trials/`.
 - **Pass:** coverage within [85%, 95%] for each quantity, pooled over sites and replicates, with a binomial CI shown.
 - Also run: rank-based simulation-based calibration histograms (diagnostic only) and the misspecification scenarios from §6.5. These are reported, not gated.
 - Run cost: the grid model fits in seconds to tens of seconds, so 200 fits can run overnight. `--quick` (R = 20) runs in CI.
@@ -435,7 +438,7 @@ All tests live under `mw validate <name>`. Each writes `reports/validation/<name
 
 - Pair each S2 scene with Carbon Mapper/EMIT overpasses at the same site within ±1 day, preferring the same day.
 - Binned by reference rate (`<500, 500–1000, 1000–2000, 2000–5000, >5000 kg/hr`):
-  - **Hit rate:** S2 detection when the reference saw a plume.
+  - **Hit rate:** S2 detection when the reference saw a plume. A reference plume with no published rate has a row of its own.
   - **False-positive rate:** S2 detection when the reference had a usable overpass and saw no plume. This needs reference coverage, so it is only possible for EMIT if the Carbon Mapper footprints are unavailable.
 - Report counts and Wilson intervals. There is no minimum, per the project plan.
 
@@ -909,7 +912,7 @@ The last case is a warning, not a failure: the tables are still built. A schedul
 - **Step.** `mw ingest emit-plumes` saves the files and writes `data/interim/plumes/emit-v2.parquet`; run `mw coverage build` after it. It is not part of a refresh, which reuses the files already saved.
 - **Rules.** A complex NASA no longer lists is kept on record and not counted. A complex is tied to a landfill by its outline. Where Carbon Mapper has the same plume, NASA's is set aside.
 - **Status.** Built and tested; the files are not read yet, because the Earthdata token expired on 2026-12-16. Until they are, no pass changes. At most four can: Forward on 2023-06-22, 2025-06-15 and 2025-08-22, and Kiefer on 2026-04-18.
-- **Open.** A plume with no rate leaves its pass counted as "looked and saw nothing".
+- **No rate.** A NASA plume with no rate counts as a detection of unknown size once the plume table exists (ADR 0064).
 
 ### 18.10 An earlier-period estimate from the older aircraft passes (ADR 0060)
 
@@ -920,7 +923,14 @@ Carbon Mapper's aircraft campaigns from before the project's window (section 17.
 - **Result:** 117 passes at 22 landfills, 1 to 10 each, in 11 calendar months from June 2017 to May 2022. Four landfills get an estimate; 18 are insufficient data.
 - **Shown:** in review copies only, under its own heading below the yearly pass counts, until Carbon Mapper confirms its terms cover these campaigns.
 
-### 18.11 NASA's AVIRIS-3 images that nobody has searched (ADR 0063)
+### 18.11 Plumes with no published rate (ADR 0064)
+
+- **Rule.** A usable pass with any plume assigned to the landfill is a detection. When none of its plumes has a rate, the model takes it as a detection of unknown size (section 6.2). Both periods and every plume source follow it.
+- **Assumption.** A missing rate says nothing about the plume's size. Not confirmed.
+- **Status.** Built. It turns 29 of 2,287 usable passes from "no plume" into detections. Gate 3 passes with one rate in six missing. The three named fits have to be remade, checked and named.
+- **Open.** On 52 passes some plumes have a rate and some do not, and the pass's rate counts only those that do.
+
+### 18.13 NASA's AVIRIS-3 images that nobody has searched (ADR 0063)
 
 - **Source:** NASA's AVIRIS-3 methane images at the ORNL DAAC (`AV3_L2B_GHG_2358`). The list needs no login; the images need an Earthdata token.
 - **What it could add:** 34 landfill-days at 15 landfills that no other source covers. None has a plume list, so none counts as a pass yet.
