@@ -292,8 +292,8 @@ def _estimates():
             "site_id": ["newby-island", "sonoma-central"],
             "period": "2017 to 2022",
             "run_id": "fit-e",
-            "n_usable_overpasses": [9, 3],
-            "n_detections": [9, 0],
+            "n_usable_overpasses": [12, 4],
+            "n_detections": [5, 0],
             "f_med": [0.9, 0.1],
             "f_lo": [0.7, 0.01],
             "f_hi": [0.98, 0.4],
@@ -338,9 +338,9 @@ def test_the_rows_give_the_range_or_the_reason_and_stay_in_review(tmp_path):
     assert cell["newby-island", rows.TOTAL] == (8000.0, "5,000 to 12,000")
     assert cell["newby-island", rows.SHARE] == (90.0, "70 to 98")
     value, reason = cell["sonoma-central", rows.TOTAL]
-    assert np.isnan(value) and reason.startswith("insufficient data: too few usable passes (3;")
+    assert np.isnan(value) and reason.startswith("insufficient data: too few usable passes (4;")
     assert ("sonoma-central", rows.SHARE) not in cell
-    assert cell["sonoma-central", rows.PASSES][0] == 3
+    assert cell["sonoma-central", rows.PASSES][0] == 4
     # nothing else in the copy moves: no estimate, no run
     pd.testing.assert_frame_equal(after.tables["site_estimates"], before.tables["site_estimates"])
     assert after.runs == before.runs
@@ -377,9 +377,9 @@ def test_the_report_gives_overall_figures_and_names_no_landfill(tmp_path, monkey
         tmp_path,
         diagnostics={"ok": True, "rhat_max": 1.0, "ess_bulk_min": 900.0, "divergences": 0},
     )
-    a = _earlier_detections(9).assign(site_id="newby-island")
-    b = _earlier_detections(3).assign(site_id="sonoma-central")
-    b = b.assign(detected=False, q_obs_kg_hr=np.nan, n_unrated=[1, 0, 0])
+    a = _earlier_detections(12).assign(site_id="newby-island")
+    b = _earlier_detections(4).assign(site_id="sonoma-central")
+    b = b.assign(detected=False, q_obs_kg_hr=np.nan, n_unrated=[1, 0, 0, 0])
     det = pd.concat([a, b.assign(overpass_id=b["overpass_id"] + "b")], ignore_index=True)
     det.to_parquet(tmp_path / "processed" / "runs" / "fit-e-detections.parquet")
     kept = {}
@@ -390,10 +390,10 @@ def test_the_report_gives_overall_figures_and_names_no_landfill(tmp_path, monkey
 
     monkeypatch.setattr(check.sensitivity, "fit_once", refit)
     path = check.report(project, tmp_path / "out", "fit-e", allow_unconfirmed=True)
-    assert kept["n"] == 11  # the one pass whose plume has no rate is left out
+    assert kept["n"] == 15  # the one pass whose plume has no rate is left out
     text = path.read_text()
     assert "**1 of 2 landfills end with an estimate; 1 are marked" in text
-    assert "Passes for each landfill: 3 to 9" in text
+    assert "Passes for each landfill: 4 to 12" in text
     assert "x1.10 to x1.10" in text
     for private in ("newby", "sonoma", "8000", "8,000", "12000", "12,000"):
         assert private not in text.lower()
