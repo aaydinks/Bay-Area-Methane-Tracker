@@ -275,6 +275,7 @@ One row per (site, instrument, observation day), not per scene. Same-day repeat 
   2. Use Tanager/aircraft detections for the rate distribution only (μ, σ). Estimate f from instruments with known coverage (EMIT, Sentinel-2).
   3. As a last resort, infer coverage from plumes at *other* sites on the same scene/day (`coverage_source=inferred`). Flag the result and run a sensitivity check.
 - Sentinel-2: every scene from search is an overpass. `valid_frac` is Sen2Cor's clear share over the site (`mw s2 site-clear`, run by `mw refresh`; ADR 0014). The cloud model is not used: it failed its check on recent passes.
+- A plume never creates a pass. `coverage build` lists every plume on a landfill that no pass counts, with the reason, so a scene list that was not read shows up (§18.5).
 
 **2d. Attribution (`attribution.py`)**
 - `inside`: origin within polygon. `buffer`: within polygon + 500 m and no other registry/neighbor polygon is closer. `ambiguous`: within the buffer of two candidates, or a known neighbor is closer. `nearby`: within 5 km but outside the buffer.
@@ -867,3 +868,19 @@ CalRecycle's Solid Waste Information System (SWIS) is already the source of the 
 - **Wording:** the inspector's note on the day, the agency's own record, not a finding by this project, and not a survey of methane at the landfill's surface. SWIS's own heading for the first kind of item is never printed.
 - **Terms:** the landfill details are CalRecycle's own information, which its Conditions of Use call public domain, so they are open. The inspection records are filed by the local agencies, so everything counted from them (the yearly counts, and the number, oldest and newest of the inspections on file) stays in review copies until CalRecycle confirms it may be shown.
 - **Not used:** the inspection records are not proposed as dated records for `checks.csv` in this step; an inspection is a visit, not a repair, and the before/after test would need a hand check of each.
+
+### 18.5 Plumes on a landfill that no pass counts
+
+A plume never creates a pass, so a plume on a day the pass table does not hold drops out of the estimates without a trace. In December 2026 three of Carbon Mapper's scene collections were not being searched, and 81 plumes on 12 landfill-days had no pass without anything saying so (PR 128).
+
+`coverage build` (and so `mw refresh`, `mw rebuild` and the scheduled run) now looks up every plume marked `inside` or `buffer`, with or without a rate, by landfill, instrument and UTC day. It writes those with no usable pass to `data/interim/plumes_without_pass.parquet`, and counts them by reason and instrument.
+
+| Reason | Expected? |
+|---|---|
+| There is a pass, but too little of the landfill was in view, or it was too cloudy | yes |
+| Sentinel-2 passes are not built for the landfill's tier | yes |
+| An EMIT day after the last one a plume search covers (ADR 0057) | yes |
+| A scene holds the plume but does not reach the landfill outline (a plume in the 500 m margin) | yes |
+| No scene on file that day holds the plume | **no: a scene list may be missing** |
+
+The last case is a warning, not a failure: the tables are still built. A scheduled run that finds one loads its copy as a draft and stops at `review`, as it does when the official fit no longer matches.

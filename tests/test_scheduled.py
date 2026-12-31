@@ -740,3 +740,36 @@ def test_touch_runs_a_read_only_select(monkeypatch):
     monkeypatch.setattr(psycopg, "connect", connect)
     load.touch(DSN)
     assert seen == {"sql": "select 1", "kw": {"connect_timeout": 10, "autocommit": True}}
+
+
+def test_a_plume_with_no_scene_on_file_leaves_the_copy_a_draft(world, monkeypatch):
+    project, root, calls = world
+    usual = pipeline.ingest_carbonmapper
+
+    def with_unlisted_plume(project, bbox, start, end):
+        result = usual(project, bbox, start, end)
+        path = root / "interim" / "plumes" / "carbonmapper.parquet"
+        table = pd.read_parquet(path)
+        extra = table.assign(plume_id="p2", acquired_utc=DAYS[2] + pd.Timedelta(days=3))
+        pd.concat([table, extra]).to_parquet(path)
+        return result
+
+    monkeypatch.setattr(pipeline, "ingest_carbonmapper", with_unlisted_plume)
+    m = scheduled.run(project)
+
+    # The plume matches no pass, so the fit's detections are unchanged and it is still carried
+    assert m["model_run_id"] == FIT
+    refreshed = m["steps"]["refresh"]
+    assert refreshed["ok"] and refreshed["plumes_scene_missing"] == 1
+    assert "emit: 1 on 1 landfill-day(s)" in refreshed["warning"]
+    assert calls["push"] == [DSN] and calls["visibility"] == [] and calls["hook"] == []
+    assert not m["ok"] and m["stopped_at"] == "review" and m["visibility"] is None
+    assert f"{m['publish_id']} stays a draft" in m["reason"]
+    assert "no scene on file" in m["reason"]
+    assert f"mw publish set-visibility {m['publish_id']} review" in m["reason"]
+
+    # Without a push there is no review step, so the warning is printed with the refresh
+    monkeypatch.setattr("methanewatch.config.load_project", lambda: project)
+    result = CliRunner().invoke(app, ["scheduled-run", "--no-push"])
+    assert result.exit_code == 0, result.output
+    assert "WARNING: 1 plume(s)" in result.output
