@@ -47,13 +47,14 @@ Read on 2026-12-30 from NASA's documents and code:
    provisional circle for an outline, and two of those take in much of the Bay: by the Census water map,
    40% of Burlingame's circle and 38% of Third Avenue's is water (no other outline in the nine Bay Area
    counties is above 20%; the water map on disk does not cover the North Valley). They would have failed
-   0.7 on every pass. A point is left out when it has data less than half as often, over all of the
+   0.7 on most passes. A point is left out when it has data less than half as often, over all of the
    landfill's passes, as the outline's best-seen point: cloud comes and goes over the whole landfill,
    water stays. The table records how much of each outline was scored (`outline_scored`).
 3. **The pass mark stays at 0.7.** The documents give no reason for another.
 4. **All of a day's scenes are read together.** A point is clear if any of them shows it. This matters:
    a scene's file can be empty over a landfill that lies inside its catalogue outline. On 14 of the 17
-   pilot passes with two scenes, one file is empty there and the other shows the landfill whole. If one of the day's scenes has not been read, the pass has no share.
+   pilot passes with two scenes, one file is empty there and the other shows the landfill whole. If one
+   of the day's scenes has not been read, the pass has no share.
 5. **Only passes with enough footprint coverage are read:** 1,229 of 1,271, from 400 scenes, 1,421 small
    windows in all (the outline's bounding box plus 1 km). The others cannot be usable either way.
 6. **`mw ingest emit-clear` reads the windows,** four scenes at a time, asking again only after a temporary
