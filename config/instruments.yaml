@@ -58,7 +58,7 @@ instruments:
       value: 1.0
       source: "assumption; EMIT plumes are manually reviewed before release"
       confirmed: false
-    plume_sources: [carbonmapper, emit-v2] # Carbon Mapper republishes EMIT plumes with rates
+    plume_sources: [carbonmapper, emit-v2] # where both have a plume, Carbon Mapper wins (ADR 0061)
 
   aircraft:
     platform: aircraft # Carbon Mapper's GAO and AVIRIS-3 flights

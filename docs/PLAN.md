@@ -275,6 +275,7 @@ One row per (site, instrument, observation day), not per scene. Same-day repeat 
   2. Use Tanager/aircraft detections for the rate distribution only (μ, σ). Estimate f from instruments with known coverage (EMIT, Sentinel-2).
   3. As a last resort, infer coverage from plumes at *other* sites on the same scene/day (`coverage_source=inferred`). Flag the result and run a sensitivity check.
 - Sentinel-2: every scene from search is an overpass. `valid_frac` is Sen2Cor's clear share over the site (`mw s2 site-clear`, run by `mw refresh`; ADR 0014). The cloud model is not used: it failed its check on recent passes.
+- A plume never creates a pass. `coverage build` lists every plume on a landfill that no pass counts, with the reason, so a scene list that was not read shows up (§18.5).
 
 **2d. Attribution (`attribution.py`)**
 - `inside`: origin within polygon. `buffer`: within polygon + 500 m and no other registry/neighbor polygon is closer. `ambiguous`: within the buffer of two candidates, or a known neighbor is closer. `nearby`: within 5 km but outside the buffer.
@@ -868,7 +869,49 @@ CalRecycle's Solid Waste Information System (SWIS) is already the source of the 
 - **Terms:** the landfill details are CalRecycle's own information, which its Conditions of Use call public domain, so they are open. The inspection records are filed by the local agencies, so everything counted from them (the yearly counts, and the number, oldest and newest of the inspections on file) stays in review copies until CalRecycle confirms it may be shown.
 - **Not used:** the inspection records are not proposed as dated records for `checks.csv` in this step; an inspection is a visit, not a repair, and the before/after test would need a hand check of each.
 
-### 18.5 NASA's AVIRIS-3 images that nobody has searched (ADR 0063)
+### 18.5 Plumes on a landfill that no pass counts
+
+A plume never creates a pass, so a plume on a day the pass table does not hold drops out of the estimates without a trace. In December 2026 three of Carbon Mapper's scene collections were not being searched, and 81 plumes on 12 landfill-days had no pass without anything saying so (PR 128).
+
+`coverage build` (and so `mw refresh`, `mw rebuild` and the scheduled run) now looks up every plume marked `inside` or `buffer`, with or without a rate, by landfill, instrument and UTC day. It writes those with no usable pass to `data/interim/plumes_without_pass.parquet`, and counts them by reason and instrument.
+
+| Reason | Expected? |
+|---|---|
+| There is a pass, but too little of the landfill was in view, or it was too cloudy | yes |
+| Sentinel-2 passes are not built for the landfill's tier | yes |
+| An EMIT day after the last one a plume search covers (ADR 0057) | yes |
+| A scene holds the plume but does not reach the landfill outline (a plume in the 500 m margin) | yes |
+| No scene on file that day holds the plume | **no: a scene list may be missing** |
+
+The last case is a warning, not a failure: the tables are still built. A scheduled run that finds one loads its copy as a draft and stops at `review`, as it does when the official fit no longer matches.
+
+### 18.6 Flights that measured a whole landfill (ADR 0058)
+
+- **Source:** four documents that list aircraft flights of 2016 to 2021 around landfills: Guha et al. 2020 (Supporting Information, table S4) and three reports on CARB's site (16RD018, 16ISD006, 18RD032). Each flight gives the landfill's whole methane emission on one day, in kg/hr, with an uncertainty.
+- **Step:** `mw ingest whole-site-flights` downloads them, reads the tables, checks each against other figures in the same document, matches names through `data/registry/whole_site_flights_crosswalk.csv` and counts a flight listed twice once. `--offline` rebuilds from the newest pull. First pull: 92 usable flights at 16 landfills; none at Acme Fill or Shoreline.
+- **On the landfill's page:** a section of their own with each flight, the number of flights, their years, the middle value and the range. It says these are whole-site totals on single days, not comparable one to one with the estimate. They are never a pass, a detection or an input of a fit.
+- **Terms:** Guha et al. is open (CC BY-NC 4.0). The three reports state no licence, so their figures stay in review copies and out of the repository.
+- **Open:** a hand check of every row; CARB's answer on reuse.
+
+### 18.8 UNEP's plume list, a second list of detections (ADR 0059)
+
+- **Source:** the plume file of UNEP's Eye on Methane site, one open zip replaced in place (checked live 2026-12-30). It lists plumes only. It does not say which scenes were searched.
+- **Steps:**
+  - `mw ingest unep-plumes` keeps satellites with a ground pixel of 60 m or finer, places plumes with the project's own rule, and writes yearly counts of days per landfill: all, EMIT, EnMAP, and those with no Carbon Mapper plume. `--offline` recounts.
+  - `mw validate unep-plumes` sets each UNEP day beside the project's own record for that satellite, landfill and day. No pass mark.
+- **First run:** 39 landfill-days at 6 landfills. On 18 of the project's 566 usable EMIT passes recorded with no plume, UNEP lists one; four more fall on EMIT scenes held back by ADR 0057.
+- **Not in the model:** with no list of searched scenes it can add no pass, and it cannot release the held-back EMIT scenes.
+- **Terms:** not confirmed, so the counts stay in review copies and no rate is shown.
+
+### 18.9 NASA's reviewed EMIT plumes (ADR 0061)
+
+- **Source.** `EMITL2BCH4PLM` version 002: NASA's reviewed plume complexes, already pulled as outlines. Each has a metadata file with NASA's rate and uncertainty in kg/hr, behind a free Earthdata login.
+- **Step.** `mw ingest emit-plumes` saves the files and writes `data/interim/plumes/emit-v2.parquet`; run `mw coverage build` after it. It is not part of a refresh, which reuses the files already saved.
+- **Rules.** A complex NASA no longer lists is kept on record and not counted. A complex is tied to a landfill by its outline. Where Carbon Mapper has the same plume, NASA's is set aside.
+- **Status.** Built and tested; the files are not read yet, because the Earthdata token expired on 2026-12-16. Until they are, no pass changes. At most four can: Forward on 2023-06-22, 2025-06-15 and 2025-08-22, and Kiefer on 2026-04-18.
+- **Open.** A plume with no rate leaves its pass counted as "looked and saw nothing".
+
+### 18.11 NASA's AVIRIS-3 images that nobody has searched (ADR 0063)
 
 - **Source:** NASA's AVIRIS-3 methane images at the ORNL DAAC (`AV3_L2B_GHG_2358`). The list needs no login; the images need an Earthdata token.
 - **What it could add:** 34 landfill-days at 15 landfills that no other source covers. None has a plume list, so none counts as a pass yet.

@@ -417,6 +417,32 @@ def test_nasa_emit_complexes_are_listed_as_open_plumes(tmp_path):
     assert len(plumes) == 4  # the two attributed plumes are still there
 
 
+def test_a_plume_both_emit_lists_have_is_published_once(tmp_path):
+    """The map counts a landfill's plumes by row; NASA's withdrawn complexes are not shown."""
+    _write_inputs(tmp_path)
+    t = pd.Timestamp("2025-06-01T18:00:00Z")
+    path = tmp_path / "interim" / "plumes_attributed.parquet"
+    plumes = pd.read_parquet(path)
+    theirs = plumes[plumes["plume_id"] == "cm1"].assign(
+        plume_id="cm-emit", instrument="emit", acquired_utc=t
+    )
+    pd.concat([plumes, theirs], ignore_index=True).to_parquet(path)
+    lon, lat = SITES["newby-island"]
+    gpd.GeoDataFrame(
+        {
+            "plume_id": ["emit-1", "emit-2", "emit-3"],
+            "granule_ur": [f"EMIT_L2B_CH4PLM_002_20250601T180000_00000{i}" for i in (1, 2, 3)],
+            "acquired_utc": [t, t + pd.Timedelta(days=9), t + pd.Timedelta(days=9)],
+            "listed": [True, True, False],
+        },
+        geometry=[Point(lon, lat).buffer(0.001)] * 3,
+        crs="EPSG:4326",
+    ).to_parquet(tmp_path / "interim" / "emit_plume_outlines.parquet")
+    s = snap.build(_project(tmp_path), load_data_terms(), load_impact(), publish_id="pub-test")
+    shown = set(s.tables["plumes"]["plume_id"])
+    assert {"cm-emit", "emit-2"} <= shown and not {"emit-1", "emit-3"} & shown
+
+
 def test_banned_wording_in_a_description_stops_the_build(tmp_path):
     _write_inputs(tmp_path, bad_description=True)
     # The official title may say "Violation"; the project's own description may not say "limit"-type
