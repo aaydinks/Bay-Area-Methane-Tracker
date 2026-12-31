@@ -1,0 +1,99 @@
+publication,landfill,site_id,confirmed,notes
+guha-2020,Altamont,altamont,false,Matched by name.
+guha-2020,Vasco,vasco-road,false,Matched by name.
+guha-2020,Keller Canyon,keller-canyon,false,Matched by name.
+guha-2020,Newby Island,newby-island,false,Matched by name.
+guha-2020,Potrero Hills,potrero-hills,false,Matched by name.
+guha-2020,Redwood,redwood,false,Matched by name.
+guha-2020,Sonoma County,sonoma-central,false,"Table S3 lists it as Republic Services of Sonoma County, Petaluma."
+guha-2020,Kirby Canyon,kirby-canyon,false,Matched by name.
+guha-2020,Guadalupe,guadalupe,false,Matched by name.
+guha-2020,Half Moon Bay (Ox Mountain),ox-mountain,false,Named in the table.
+16RD018,Forward,forward,false,Matched by name and point.
+16RD018,Keller Canyon,keller-canyon,false,Matched by name and point.
+16RD018,Kiefer,kiefer,false,Matched by name and point.
+16RD018,Newby Island,newby-island,false,Matched by name and point.
+16RD018,Olinda Alpha,,false,Outside the counties the project covers.
+16RD018,Potrero Hills,potrero-hills,false,Matched by name and point.
+16RD018,Scholl Canyon,,false,Outside the counties the project covers.
+16RD018,Toland Road,,false,Outside the counties the project covers.
+16RD018,Altamont,altamont,false,Matched by name and point.
+16RD018,BKK West Covina,,false,Outside the counties the project covers.
+16RD018,Chiquita Canyon,,false,Outside the counties the project covers.
+16RD018,Foothill,foothill,false,Matched by name and point.
+16RD018,Lopez Canyon,,false,Outside the counties the project covers.
+16RD018,Ostrom Road,,false,"In Yuba County, outside the counties the project covers."
+16RD018,Ox Mountain,ox-mountain,false,Matched by name and point.
+16RD018,Puente Hills,,false,Outside the counties the project covers.
+16RD018,Simi Valley,,false,Outside the counties the project covers.
+16RD018,Sunshine Canyon,,false,Outside the counties the project covers.
+16ISD006,Stonyford Disposal Site,,false,Outside the counties the project covers.
+16ISD006,Salton City LF,,false,Outside the counties the project covers.
+16ISD006,Borrego LF,,false,Outside the counties the project covers.
+16ISD006,Pumice Valley Landfill,,false,Outside the counties the project covers.
+16ISD006,Mariposa County LF,,false,Outside the counties the project covers.
+16ISD006,Taft Recycling Center,,false,Outside the counties the project covers.
+16ISD006,Teapot Dome LF,,false,Outside the counties the project covers.
+16ISD006,Santa Maria Regional LF,,false,Outside the counties the project covers.
+16ISD006,Santa Maria Reginal LF,,false,Outside the counties the project covers.
+16ISD006,Redwood Landfill,redwood,false,Matched by name.
+16ISD006,Simi Valley LF,,false,Outside the counties the project covers.
+16ISD006,Yolo County Central Landfill,yolo-central,false,Matched by name.
+16ISD006,Chiquita Canyon LF,,false,Outside the counties the project covers.
+16ISD006,Sunshine Canyon LF,,false,Outside the counties the project covers.
+16ISD006,Site A,,false,"The slides withhold this landfill's name, so it is not matched. Guha et al. 2020 already lists flights with these dates and rates, so no flight is lost."
+16ISD006,Frank R Bowerman LF,,false,Outside the counties the project covers.
+16ISD006,Potrero Hills LF,potrero-hills,false,Matched by name.
+18RD032,Altamont,altamont,false,Matched by name and point.
+18RD032,American Ave,,false,Outside the counties the project covers.
+18RD032,Arizona St,,false,Outside the counties the project covers.
+18RD032,BKK West Covina,,false,Outside the counties the project covers.
+18RD032,Bradley Ave,,false,Outside the counties the project covers.
+18RD032,Central,sonoma-central,false,The report's point is at the Sonoma County landfill near Petaluma.
+18RD032,Chiquita Canyon,,false,Outside the counties the project covers.
+18RD032,City of Fresno,,false,Outside the counties the project covers.
+18RD032,Compost Solutions Inc,,false,Outside the counties the project covers.
+18RD032,Corinda Los Trancos,ox-mountain,false,CalRecycle lists Ox Mountain as 'Corinda Los Trancos Landfill ( Ox Mtn)'; the report gives both names the same point.
+18RD032,Corona Disposal Site,,false,Outside the counties the project covers.
+18RD032,Coyote Canyon,,false,Outside the counties the project covers.
+18RD032,El Sobrante,,false,Outside the counties the project covers.
+18RD032,Foothill,foothill,false,Matched by name and point.
+18RD032,Forward,forward,false,Matched by name and point.
+18RD032,Frank R. Bowerman,,false,Outside the counties the project covers.
+18RD032,Guadalupe,guadalupe,false,Matched by name and point.
+18RD032,Keller Canyon,keller-canyon,false,Matched by name and point.
+18RD032,Kiefer,kiefer,false,Matched by name and point.
+18RD032,Kirby Canyon,kirby-canyon,false,Matched by name and point.
+18RD032,Las Pulgas,,false,Outside the counties the project covers.
+18RD032,Lopez Canyon,,false,Outside the counties the project covers.
+18RD032,MidValley,,false,Outside the counties the project covers.
+18RD032,Miramar,,false,Outside the counties the project covers.
+18RD032,Monterey Peninsula,,false,Outside the counties the project covers.
+18RD032,Napa Mtrl Diversion Fclty,,false,"A recycling facility in Napa County, not a landfill in the registry."
+18RD032,Newby Island,newby-island,false,Matched by name and point.
+18RD032,North County,north-county,false,Matched by name and point.
+18RD032,Northern Recycling Compost,,false,"A compost site, not a landfill in the registry."
+18RD032,Novato Redwood,redwood,false,Redwood Landfill is in Novato; the report's point is Redwood's.
+18RD032,Olinda Alpha,,false,Outside the counties the project covers.
+18RD032,Ostrom Rd,,false,"In Yuba County, outside the counties the project covers."
+18RD032,Otay,,false,Outside the counties the project covers.
+18RD032,Ox Mountain,ox-mountain,false,Matched by name and point.
+18RD032,Potrero Hills,potrero-hills,false,Matched by name and point.
+18RD032,Puente Hills,,false,Outside the counties the project covers.
+18RD032,Redwood,redwood,false,Matched by name and point.
+18RD032,San Marcos,,false,Outside the counties the project covers.
+18RD032,Scholl Canyon,,false,Outside the counties the project covers.
+18RD032,Shafter Wasco,,false,Outside the counties the project covers.
+18RD032,Simi Valley,,false,Outside the counties the project covers.
+18RD032,South Chollas,,false,Outside the counties the project covers.
+18RD032,South Kern Compost,,false,Outside the counties the project covers.
+18RD032,Spadra,,false,Outside the counties the project covers.
+18RD032,Sunshine Canyon,,false,Outside the counties the project covers.
+18RD032,Sycamore,,false,Outside the counties the project covers.
+18RD032,Toland Rd,,false,Outside the counties the project covers.
+18RD032,Vasco,vasco-road,false,Matched by name and point.
+18RD032,Visalia,,false,Outside the counties the project covers.
+18RD032,W Contra Costa,west-contra-costa,false,Matched by name and point.
+18RD032,West Valley Recovery Facility,,false,Outside the counties the project covers.
+18RD032,Western Regional,,false,"In Placer County, outside the counties the project covers."
+18RD032,Yolo,yolo-central,false,Matched by name and point.

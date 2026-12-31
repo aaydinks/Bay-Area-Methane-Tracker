@@ -1,0 +1,11 @@
+ 
+Table 1. Summary of individual results sorted by source type. 
+CH4 Em. Radius Site Date Lat. Lon. (m) (kg/hr) Uncertainty (kg/hr) CO2 Em. (kg/hr) Uncertainty (kg/hr) Lap # Wind Dir. Wind Spd. (m/s) 
+Landfills 
+Potrero Hills 12/9/2017 38.21 -121.98 1,111 1,900 910 11,000 12,000 13 300 1.5 
+Potrero Hills 5/8/2018 38.21 -121.98 1,222 2,100 444 13,000 14,000 20 290 2.5 
+Newby 
+Island 5/11/2018 37.46 -121.94 1,333 801 150 -1,000 2,000 15 30 3.5 
+Far 
+Canyon 10/16/2017 34.33 -118.51 3,333 1,400 222 -- -- 22 340 4.5 
+ 

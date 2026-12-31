@@ -1,0 +1,8 @@
+Landfills cont.
+Site Date Lat. Lon. Laps Wind Dir. Wind Spd. Pg. No.
+Newby Island 04/22/20 37.46 -121.94 1900 ± 700 21 ± 12 15 320 1.5 59
+Newby Island* 11/22/19 37.46 -121.94 attempted- not successful 0 2 3 200 4 64
+Newby Island** 02/17/21 37.46 -121.94 2400 ± 600 1 ± 4 -5 ± 8 12 280 4.5 60
+Potrero Hills 04/15/20 38.21 -121.98 2050 ± 505 11 ± 6 20 20 1.5 76
+CH4 Em.            
+(kg h-1)
