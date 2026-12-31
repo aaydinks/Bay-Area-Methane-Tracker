@@ -14,6 +14,9 @@ give the same tables whenever it runs on the same downloads:
 - Sentinel-2 passes take Sen2Cor's clear share over each site (ADR 0014). Its
   scene classification is read for new passes only, before the coverage step;
   a pass it could not read keeps the tile figure, and the run exits non-zero.
+- EMIT passes take the clear share over each landfill from the windows that
+  ``mw ingest emit-clear`` saved, if it has been run (ADR 0062). A refresh never
+  downloads them; a pass with no saved window then makes the run exit non-zero.
 - Each refresh writes a manifest (code version, config hashes, every step's
   result and row counts) to ``interim/refresh/``.
 
@@ -66,6 +69,12 @@ def _s2_site_clear(project: ProjectConfig) -> dict[str, Any]:
     from methanewatch.sentinel2 import siteclear  # reads rasters; keep it out of the import
 
     return siteclear.refresh_step(project)
+
+
+def _emit_site_clear(project: ProjectConfig) -> dict[str, Any]:
+    from methanewatch.ingest import emit_clear  # reads rasters; keep it out of the import
+
+    return emit_clear.build(project)
 
 
 def _features(project: ProjectConfig) -> dict[str, Any]:
@@ -143,6 +152,8 @@ def run(
     if built and "sentinel2" not in skip:
         # A failure here leaves the earlier table in place; coverage still builds from it
         step("s2_site_clear", _s2_site_clear, project)
+    if built and "emit" not in skip:
+        step("emit_site_clear", _emit_site_clear, project)  # saved windows only, no network
     built = (
         built and step("coverage", coverage.build, project) and step("features", _features, project)
     )

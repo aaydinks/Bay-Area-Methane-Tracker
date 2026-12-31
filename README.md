@@ -60,6 +60,7 @@ docs/               plan, decision records, technical note, briefing
 | Map layer about the air (context) | `mw context pm25-layer` (writes `web/public/context/`, committed) | — |
 | County and air district lines on the map | `mw publish boundaries` (dry run; `--apply` writes the database's `boundaries` table) | public scope and confirmed terms only |
 | Overpasses | `mw coverage build`; `mw rebuild` builds the same table from the downloads saved under `data/raw` with the network forbidden (`--through YYYY-MM-DD` reads only downloads started by then; ADR 0046) | `mw validate gate1` |
+| Cloud over each landfill on EMIT passes | `mw ingest emit-clear` (needs `EARTHDATA_TOKEN`; `--trial` shows the effect at the pilots without it; ADR 0062) | — |
 | Sentinel-2 | `mw s2 search …`, `mw s2 site-clear` | `mw validate gate2` |
 | Persistence model | `mw model fit` | `mw validate synthetic` (85–95% coverage), `mw validate holdout` (checks the official fit; `--run-id` for another), `mw validate operator --run-id <fit>`, `mw validate sensitivity` (refits with the detection limits halved and doubled and with fewer plumes released; no pass mark), `mw validate reproduce` (fits each named run again and requires its stored figures back exactly; `make all` runs `mw rebuild` and then this), `mw validate detection-limits` (sets the assumed detection limits beside Carbon Mapper's own per-scene figures and refits under them; no pass mark, changes nothing) |
 | Dashboard preview | `mw model demo`, then `mw report build --run-id demo-…` | — (SYNTHETIC, labelled) |

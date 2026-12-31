@@ -13,6 +13,8 @@ Steps, in order:
   Mapper's plumes) from every finished pull of that source. Each pull's files are checked
   against the hashes in its manifest first.
 - ``s2_site_clear``: Sen2Cor's clear share for each Sentinel-2 pass, from the saved windows.
+- ``emit_site_clear``: the clear share over each landfill for each EMIT pass, from the saved
+  windows (ADR 0062). With no finished pull of windows, EMIT passes keep their scene figure.
 - ``coverage``: the pass table, the attributed plumes and the detections.
 - ``features``: the site traits the repeat check needs to rebuild a fit's covariates.
 
@@ -27,7 +29,7 @@ Rules:
 - **Every source is tried** even after one fails, so one run lists every problem.
 - ``through`` rebuilds the table as it stood at an earlier time: only pulls started at or
   before it are read. Saved Sen2Cor windows are filed by landfill and scene, not by time, so
-  they are used whenever they exist.
+  they are used whenever they exist. Saved EMIT windows are used only from pulls that old.
 
 Each run writes a manifest to ``data/interim/rebuild/``.
 """
@@ -65,6 +67,12 @@ def _s2_site_clear(project: ProjectConfig) -> dict[str, Any]:
     from methanewatch.sentinel2 import siteclear  # reads rasters; keep it out of the import
 
     return siteclear.pull(project, offline=True)
+
+
+def _emit_site_clear(project: ProjectConfig, **pulls: Any) -> dict[str, Any]:
+    from methanewatch.ingest import emit_clear  # reads rasters; keep it out of the import
+
+    return emit_clear.build(project, **pulls)
 
 
 def _features(project: ProjectConfig) -> dict[str, Any]:
@@ -120,7 +128,9 @@ def run(project: ProjectConfig, *, through: datetime | None = None) -> dict[str,
         step("sentinel2", (), pipeline.write_sentinel2, **pulls)
         step("carbonmapper", (), pipeline.write_carbonmapper, **pulls)
         step("s2_site_clear", ("sites", "sentinel2"), _s2_site_clear)
-        step("coverage", ("sites", *SOURCES, "s2_site_clear"), coverage.build)
+        step("emit_site_clear", ("sites", "emit"), _emit_site_clear, **pulls)
+        shares = ("s2_site_clear", "emit_site_clear")
+        step("coverage", ("sites", *SOURCES, *shares), coverage.build)
         step("features", ("sites",), _features)
 
     manifest = run_manifest(

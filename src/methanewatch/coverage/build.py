@@ -11,6 +11,9 @@ Sentinel-2 passes are built only for sites of the tiers in
 share over each site from ``data/interim/s2_site_clear.parquet`` (``mw s2 site-clear``,
 ADR 0014) before detections are joined, so both tables count the same passes. This step
 reads that table only; it never goes to the network.
+
+EMIT passes take the clear share over each landfill from ``data/interim/emit_site_clear.parquet``
+in the same way, when that table exists (``mw ingest emit-clear``, ADR 0062).
 """
 
 from __future__ import annotations
@@ -24,6 +27,7 @@ from methanewatch import schemas
 from methanewatch.attribution import attribute_plumes
 from methanewatch.config import ProjectConfig
 from methanewatch.coverage.overpasses import (
+    apply_emit_clear,
     apply_site_clear,
     build_detections,
     from_footprints,
@@ -33,6 +37,7 @@ from methanewatch.coverage.overpasses import (
 # Footprint file stem -> coverage_source label
 SOURCES = {"emit": "cmr-granule", "sentinel2": "s2-scene", "carbonmapper": "stac-footprint"}
 SITE_CLEAR = "s2_site_clear.parquet"  # sentinel2/siteclear.TABLE, without its imports
+EMIT_CLEAR = "emit_site_clear.parquet"  # ingest/emit_clear.TABLE, without its imports
 
 
 def build(project: ProjectConfig) -> dict[str, int]:
@@ -61,6 +66,9 @@ def build(project: ProjectConfig) -> dict[str, int]:
     site_clear_path = interim / SITE_CLEAR
     site_clear = pd.read_parquet(site_clear_path) if site_clear_path.exists() else None
     overpasses = apply_site_clear(overpasses, site_clear, project.coverage)
+    emit_clear_path = interim / EMIT_CLEAR
+    emit_clear = pd.read_parquet(emit_clear_path) if emit_clear_path.exists() else None
+    overpasses = apply_emit_clear(overpasses, emit_clear, project.coverage)
 
     plume_files = sorted((interim / "plumes").glob("*.parquet"))
     plumes = (
@@ -93,6 +101,7 @@ def build(project: ProjectConfig) -> dict[str, int]:
         "usable": int(overpasses["usable"].sum()),
         "s2_site_share": int((source == schemas.VALID_FRAC_SITE).sum()),
         "s2_tile_fallback": int((s2 & (source == schemas.VALID_FRAC_TILE)).sum()),
+        "emit_site_share": int((source == schemas.VALID_FRAC_EMIT).sum()),
         "detections": int(detections["detected"].sum()),
         "unmatched_plumes": len(unmatched),
     }

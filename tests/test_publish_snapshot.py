@@ -321,6 +321,27 @@ def test_build_marks_restricted_rows_and_labels_results(tmp_path):
     assert (cloud.loc[["emit", "tanager1"], "valid_frac_source"] == "scene").all()
 
 
+def test_emits_share_over_the_landfill_is_published_without_a_source_name(tmp_path):
+    """The website's database accepts three names only (migration 0006, ADR 0062)."""
+    _write_inputs(tmp_path)
+    path = tmp_path / "interim" / "overpasses.parquet"
+    ov = pd.read_parquet(path)
+    ov.loc[ov["instrument"] == "emit", "valid_frac_source"] = "site-emit"
+    ov.to_parquet(path)
+    s = snap.build(
+        _project(tmp_path),
+        load_data_terms(),
+        load_impact(),
+        model_run_id="model-1",
+        check_run_id="repairs-1",
+        publish_id="pub-emit",
+    )
+    passes = s.tables["passes"].set_index("instrument")
+    assert passes.loc["emit", "valid_frac"] == 0.9
+    assert pd.isna(passes.loc["emit", "valid_frac_source"])
+    assert passes.loc["sentinel2", "valid_frac_source"] == "site-sen2cor"
+
+
 def test_overpass_tables_from_before_the_cloud_columns_publish_them_as_null(tmp_path):
     _write_inputs(tmp_path, cloud_detail=False)
     s = snap.build(

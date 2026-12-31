@@ -587,6 +587,9 @@ def build(
         if "valid_frac_source" in ov
         else pd.Series(None, index=ov.index, dtype=object)
     )
+    # The database has no name yet for EMIT's share over the landfill (ADR 0062), so it is null
+    known = frac_source.isin(base_schemas.PUBLISHED_VALID_FRAC_SOURCES)
+    frac_source = frac_source.astype(object).where(known, None)
     tables["passes"] = pd.DataFrame(
         {
             "overpass_id": ov["overpass_id"],

@@ -113,6 +113,30 @@ def apply_site_clear(
     return schemas.overpasses.validate(ov)
 
 
+def apply_emit_clear(
+    overpasses: pd.DataFrame, emit_clear: pd.DataFrame | None, coverage: Coverage
+) -> pd.DataFrame:
+    """EMIT passes take the clear share over the landfill as ``valid_frac`` (ADR 0062).
+
+    ``emit_clear`` is ``ingest/emit_clear``'s table. The scene figure is kept in
+    ``valid_frac_scene``. An EMIT pass with no share keeps the scene figure, still marked
+    ``"scene"``. With no table the passes are returned as they came.
+    """
+    if emit_clear is None or emit_clear.empty:
+        return overpasses
+    ov = overpasses.copy()
+    is_emit = ov["instrument"] == "emit"
+    share = ov["overpass_id"].map(emit_clear.set_index("overpass_id")["valid_frac_site"])
+    has = is_emit & share.notna()
+    ov["valid_frac_scene"] = ov["valid_frac"].where(is_emit)
+    ov.loc[has, "valid_frac"] = share[has]
+    ov.loc[has, "valid_frac_source"] = schemas.VALID_FRAC_EMIT
+    ov["usable"] = (ov["coverage_frac"] >= coverage.min_coverage_frac) & (
+        ov["valid_frac"] >= coverage.min_valid_frac
+    )
+    return schemas.overpasses.validate(ov)
+
+
 def _empty() -> pd.DataFrame:
     cols = [
         "overpass_id",

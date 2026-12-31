@@ -105,7 +105,7 @@ passes = pa.DataFrameSchema(
         # so snapshots written before them still load.
         "valid_frac_tile": pa.Column(float, _frac, nullable=True, required=False),
         "valid_frac_source": pa.Column(
-            str, pa.Check.isin(base.VALID_FRAC_SOURCES), nullable=True, required=False
+            str, pa.Check.isin(base.PUBLISHED_VALID_FRAC_SOURCES), nullable=True, required=False
         ),
         "coverage_source": pa.Column(str, pa.Check.isin(base.COVERAGE_SOURCES), nullable=True),
         "detected": pa.Column(bool),

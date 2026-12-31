@@ -181,9 +181,10 @@ One row per (site, instrument, observation day), not per scene. Same-day repeat 
 | acquired_utc | timestamp | first acquisition that day |
 | scene_ids | list[str] | |
 | coverage_frac | float | fraction of site polygon inside the footprint |
-| valid_frac | float | fraction cloud-free / unmasked. Sentinel-2: Sen2Cor's clear share over the central 5.08 km around the site (ADR 0014), else the tile figure |
+| valid_frac | float | fraction cloud-free / unmasked. Sentinel-2: Sen2Cor's clear share over the central 5.08 km around the site (ADR 0014), else the tile figure. EMIT: the clear share of the landfill's outline once its windows are read (ADR 0062), until then the scene figure |
 | valid_frac_tile | float | Sentinel-2 only: the tile-level figure (`1 − eo:cloud_cover/100`), kept for comparison |
-| valid_frac_source | enum | `site-sen2cor`, `tile` (Sentinel-2 pass with no Sen2Cor share), `scene` (other instruments) |
+| valid_frac_source | enum | `site-sen2cor`, `tile` (Sentinel-2 pass with no Sen2Cor share), `site-emit` (EMIT, clear share over the landfill), `scene` (other instruments, and EMIT until then) |
+| valid_frac_scene | float | EMIT only, once its windows are read: the scene figure, kept for comparison |
 | usable | bool | `coverage_frac ≥ 0.8 and valid_frac ≥ 0.7` (config) |
 | coverage_source | enum | `stac-footprint`, `cmr-granule`, `s2-scene`, `inferred` |
 
@@ -269,7 +270,7 @@ One row per (site, instrument, observation day), not per scene. Same-day repeat 
 - Granule footprints give EMIT's overpass coverage directly. That makes EMIT the most reliable denominator, even though EMIT plumes are manually reviewed before release.
 
 **2c. Coverage (`coverage/`)**: builds `overpasses`:
-- EMIT: CMR granule polygons ∩ site polygons, with the EMIT cloud mask where available.
+- EMIT: CMR granule polygons ∩ site polygons, with NASA's per-pixel cloud mask over the outline once `mw ingest emit-clear` has read it (ADR 0062).
 - Carbon Mapper instruments (Tanager-1, aircraft): from footprints if the API or STAC exposes them. **If not, use the fallback ladder:**
   1. Ask Carbon Mapper for acquisition lists. This is outreach step 5 in the project plan.
   2. Use Tanager/aircraft detections for the rate distribution only (μ, σ). Estimate f from instruments with known coverage (EMIT, Sentinel-2).
@@ -867,3 +868,11 @@ CalRecycle's Solid Waste Information System (SWIS) is already the source of the 
 - **Wording:** the inspector's note on the day, the agency's own record, not a finding by this project, and not a survey of methane at the landfill's surface. SWIS's own heading for the first kind of item is never printed.
 - **Terms:** the landfill details are CalRecycle's own information, which its Conditions of Use call public domain, so they are open. The inspection records are filed by the local agencies, so everything counted from them (the yearly counts, and the number, oldest and newest of the inspections on file) stays in review copies until CalRecycle confirms it may be shown.
 - **Not used:** the inspection records are not proposed as dated records for `checks.csv` in this step; an inspection is a visit, not a repair, and the before/after test would need a hand check of each.
+
+### 18.5 The cloud over each landfill on EMIT passes (ADR 0062)
+
+- **Why:** 646 of the 688 EMIT passes set aside fail only on one cloud figure for a scene about 72 km across.
+- **Step:** `mw ingest emit-clear` saves a small window of NASA's methane file per landfill and scene, and takes the share of the outline that has data. NASA has already masked cloud, cirrus and water there. `--offline` rebuilds from the saved windows, and `--trial` shows the effect at the five pilots without a login.
+- **Status:** built, not in use. The full read needs a new Earthdata token. Until it has finished, every table is as before.
+- **At the pilots:** usable EMIT passes go from 41 to 110 of 126, and no pass is lost.
+- **Then:** decide whether passes in very cloudy scenes count, build the pass table, and fit and check both named models again.

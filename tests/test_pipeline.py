@@ -90,6 +90,7 @@ def test_pipeline_on_fixture(tmp_path):
         "usable": 20,
         "s2_site_share": 0,
         "s2_tile_fallback": 0,
+        "emit_site_share": 0,
         "detections": 1,
         "unmatched_plumes": 1,
     }
