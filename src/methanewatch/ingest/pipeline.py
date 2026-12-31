@@ -1345,6 +1345,9 @@ def write_whole_site_flights(project: ProjectConfig) -> dict:
         "usable_flights_per_landfill": ", ".join(f"{k} {n}" for k, n in per_site.items()),
         "names_not_in_the_registry": len(unmatched),
         "rows": len(rows),
+    }
+
+
 def ingest_unep_plumes(project: ProjectConfig) -> dict:
     """Pull UNEP's plume list, then read it."""
     from methanewatch.ingest import unep_plumes

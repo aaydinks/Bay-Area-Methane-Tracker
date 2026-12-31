@@ -703,6 +703,9 @@ whole_site_flights = pa.DataFrameSchema(
         lambda df: ~df["usable"] | (df["ch4_kg_hr"].notna() & df["uncertainty_kg_hr"].notna()),
         error="a usable flight needs a rate and an uncertainty",
     ),
+    strict=True,
+    coerce=True,
+)
 
 # UNEP's plume list near the registry's landfills (ADR 0059): one row per plume from a satellite
 # with a fine enough pixel. ``origin_lon`` and ``origin_lat`` are UNEP's point for the source,
