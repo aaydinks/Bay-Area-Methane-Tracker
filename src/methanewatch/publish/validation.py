@@ -12,6 +12,8 @@ from collections.abc import Iterable
 from pathlib import Path
 
 GATE_BY_FOLDER = {"synthetic": "gate3", "holdout": "holdout"}
+# Reports that never become a row on the website: UNEP's terms are not confirmed (ADR 0059)
+NOT_PUBLISHED = {"unep-plumes"}
 
 
 def _manifest(text: str) -> dict:
@@ -545,6 +547,8 @@ def _rows(reports_root: Path) -> list[dict]:
     for md in sorted((reports_root / "validation").glob("*/*.md")):
         text = md.read_text()
         folder = md.parent.name
+        if folder in NOT_PUBLISHED:
+            continue
         run_id = _title_run_id(text) or md.stem
         manifest = _manifest(text)
         if manifest.get("period", "current") != "current":

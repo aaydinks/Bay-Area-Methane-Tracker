@@ -131,6 +131,31 @@ def _empty() -> pd.DataFrame:
     return pd.DataFrame(columns=cols)
 
 
+def split_repeated_emit(plumes: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Attributed plumes to count, and NASA's EMIT complexes that Carbon Mapper already has.
+
+    Carbon Mapper and NASA each publish plumes from the same EMIT scenes. Where Carbon Mapper
+    has an EMIT plume tied to a landfill on a day, NASA's complexes at that landfill on that
+    day are set aside, so the plume counts once and Carbon Mapper's row stands (decision
+    record 0061). That holds for a Carbon Mapper plume with no rate, and for one marked
+    ambiguous: a plume held back by its sector tag must not come back through NASA's list,
+    which has no tags. The match is by day, not second, since NASA dates a complex by the
+    first scene it touches.
+
+    The second table's ``same_as`` names the Carbon Mapper plumes.
+    """
+    keys = ["site_id", "instrument", "day"]
+    pl = plumes.assign(day=pd.to_datetime(plumes["acquired_utc"], utc=True).dt.floor("D"))
+    tied = pl["attribution"].isin(["inside", "buffer", "ambiguous"])
+    emit = pl[tied & (pl["instrument"] == "emit")]
+    theirs = emit[emit["source"] == "carbonmapper"]
+    names = theirs.groupby(keys)["plume_id"].agg(lambda s: ", ".join(sorted(s)))
+    nasa = emit[emit["source"] == "emit-v2"]
+    same_as = nasa.join(names.rename("same_as"), on=keys)["same_as"].dropna()
+    repeated = plumes.loc[same_as.index].assign(same_as=same_as)
+    return plumes.drop(index=same_as.index), repeated
+
+
 def q_sigma_log(q: pd.Series, q_sigma: pd.Series) -> pd.Series:
     """Log-scale error from a reported absolute 1-sigma error (log-normal moment match)."""
     return np.sqrt(np.log1p((q_sigma / q) ** 2))

@@ -92,6 +92,7 @@ def test_pipeline_on_fixture(tmp_path):
         "s2_tile_fallback": 0,
         "detections": 1,
         "unmatched_plumes": 1,
+        "emit_plumes_repeated": 0,
         "plumes_scene_missing": 1,  # p3 falls on a day with no scene
         "plumes_without_pass": {plume_gaps.NOT_LISTED: {"emit": {"plumes": 1, "landfill_days": 1}}},
     }

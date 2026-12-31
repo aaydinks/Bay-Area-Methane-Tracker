@@ -110,6 +110,14 @@ export const OBSERVED_NOTE: Record<string, string> = {
     'An aircraft campaign flew over a place on a few days in a few years. These earlier passes are not part of the methane estimate above.',
 };
 
+// Counted sources that list detections only and do not say which scenes were searched (ADR 0059).
+// For them a year with no row, or a landfill with none, is "none listed", never "not searched".
+// The text stands in for the caption's sentence about years that are not listed.
+export const DETECTIONS_ONLY: Record<string, string> = {
+  'unep-plumes':
+    'This list holds plumes only and does not say which days were searched, so a year that is not listed means no plume is listed, not that there was none. It is a second list beside the methane estimate above, not part of it.',
+};
+
 // The estimate made from the older aircraft passes (ADR 0060): its measures, in the order shown,
 // and the text above them. They share the older passes' source, so they are drawn in its
 // section, but under their own heading and never in its table of yearly counts.
@@ -145,4 +153,21 @@ export const YEAR_LIST: Record<string, string> = {
 export const MODELLED: Record<string, string> = {
   'climate-trace':
     "Climate TRACE, a coalition of research groups, publishes its own model of each landfill's emissions. These are its figures, not measurements and not this project's estimate. They are shown here as outside context only: they are not part of this project's estimate above, not compared with it and not used to rank landfills.",
+};
+
+// Published flights that measured a landfill's whole methane emission on one day (ADR 0058).
+// Their rows are stored as context, but they get their own section on a landfill's page, never
+// the section about the area around it. `note` is printed at the top of a source's list, and
+// `none` where that source has no flight at the landfill: it speaks for that source only,
+// because a public build leaves the other one out.
+export const WHOLE_SITE_FLIGHTS: Record<string, { note: string; none: string; licence?: { name: string; url: string } }> = {
+  'guha-2020-flights': {
+    note: 'A published study flew an aircraft around ten Bay Area landfills and measured all the methane leaving each one on the day.',
+    none: 'This study did not fly around this landfill.',
+    licence: { name: 'Creative Commons Attribution-NonCommercial 4.0', url: 'https://creativecommons.org/licenses/by-nc/4.0/' },
+  },
+  'carb-flights': {
+    note: 'More flights by the same method, from reports to the California Air Resources Board.',
+    none: 'These reports list no further flight around this landfill.',
+  },
 };

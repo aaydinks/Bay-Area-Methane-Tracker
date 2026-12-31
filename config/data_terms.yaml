@@ -54,10 +54,16 @@ sources:
     instruments: [emit]
     raw_publishable: true
     derived_publishable: true
-    confirmed: true # NASA open data; only the citation wording is still to check
-    checked_on: 2026-10-30
-    terms_url: "https://lpdaac.usgs.gov/products/emitl2bch4plmv002/"
-    credit_line: "NASA EMIT L2B methane products (v002), NASA LP DAAC" # exact citation: check
+    # NASA's scene list and its reviewed plume complexes, with NASA's own rates (ADR 0061).
+    # NASA's open data portal, read 2026-12-30, lists the plume product with access level
+    # "public" and the licence "https://www.usa.gov/government-works". NASA's data use policy
+    # says data from its missions are CC0 unless marked otherwise; that page turns away
+    # automated readers, so this comes from a search result: check by hand. The DOIs are from
+    # NASA's catalogue record. Carbon Mapper's copies of EMIT plumes stay under `carbonmapper`.
+    confirmed: true
+    checked_on: 2026-12-30
+    terms_url: "https://data.nasa.gov/dataset/emit-l2b-estimated-methane-plume-complexes-60-m-v002"
+    credit_line: "NASA EMIT L2B methane products (v002), NASA LP DAAC, doi:10.5067/EMIT/EMITL2BCH4ENH.002 and doi:10.5067/EMIT/EMITL2BCH4PLM.002"
   s2-local:
     display_name: "ESA Copernicus Sentinel-2 L1C"
     instruments: [sentinel2]
@@ -452,3 +458,54 @@ sources:
     checked_on: 2026-10-31
     terms_url: "https://huggingface.co/datasets/tacofoundation/cloudsen12"
     credit_line: "CloudSEN12+ (Aybar et al. 2024, Data in Brief 56:110852), CC0"
+  # Published flights that measured a landfill's whole methane emission on one day (ADR 0058).
+  # Two entries because the terms differ. The figures of the two are never combined.
+  guha-2020-flights:
+    display_name: "Whole-landfill methane flights, 2016 to 2019 (Guha et al. 2020)"
+    instruments: []
+    raw_publishable: true
+    derived_publishable: true
+    # Read 2026-12-30: the publisher's record of the paper's Supporting Information
+    # (https://api.figshare.com/v2/articles/12674546, ACS Publications on figshare) gives the
+    # licence as "CC BY-NC 4.0". The project is non-commercial. Each pull keeps that record and
+    # stops if the licence has changed.
+    confirmed: true
+    checked_on: 2026-12-30
+    terms_url: "https://creativecommons.org/licenses/by-nc/4.0/"
+    credit_line: "Guha et al. 2020, Environmental Science & Technology, Supporting Information table S4 (doi.org/10.1021/acs.est.0c01212.s001), CC BY-NC 4.0. This project matched the flights to its list of landfills and worked out each landfill's middle value and range."
+  carb-flights:
+    display_name: "Whole-landfill methane flights, 2017 to 2021 (reports to the California Air Resources Board)"
+    instruments: []
+    raw_publishable: false
+    derived_publishable: false
+    # Three reports on CARB's site: contracts 16RD018 and 18RD032 (Scientific Aviation) and
+    # 16ISD006 (Cal Poly, with CalRecycle contract DRR16109). None states a licence. CARB's
+    # "Privacy & Conditions of Use" (effective 2026-06-25, read 2026-12-30) says: "we ask you not
+    # to lift information from this site for placement on another website." Whether figures from
+    # the reports may be shown: check, by asking CARB. Until then these rows stay in review
+    # copies, and none of the figures is written into this repository.
+    display_publishable: false
+    confirmed: false
+    checked_on: 2026-12-30
+    terms_url: "https://ww2.arb.ca.gov/privacy-conditions-use"
+    credit_line: "Scientific Aviation reports to the California Air Resources Board (16RD018, 18RD032) and California Polytechnic State University for CalRecycle and the Board (16ISD006)"
+  unep-plumes:
+    display_name: "UNEP Eye on Methane, plumes listed in satellite scenes"
+    # No instrument of the methane model: a list of detections, never a pass (ADR 0059).
+    instruments: []
+    # Read 2026-12-30 inside the download: the licence file is Creative Commons BY-NC-SA 4.0, and
+    # the data dictionary says the data "may not be used for any commercial purposes", with
+    # credit to UNEP's International Methane Emissions Observatory and a note of any changes. An
+    # earlier reading (2026-12-29) found "CC BY-NC" on the website's terms page. That page turns
+    # away scripts, so it was not read again: check.
+    raw_publishable: false
+    derived_publishable: false
+    display_publishable: false
+    # Not confirmed, so the counts stay in review copies and no rate is shown anywhere. To ask
+    # UNEP (unep-mars@un.org): which licence governs the file; whether its share-alike condition
+    # reaches yearly counts on a website; and whether a plume's rate and day may be shown. One of
+    # the counts also reads Carbon Mapper's list, so ADR 0017 applies to it whatever UNEP says.
+    confirmed: false
+    checked_on: 2026-12-30
+    terms_url: "https://methanedata.unep.org/download-dataset"
+    credit_line: "UNEP International Methane Emissions Observatory (IMEO), Eye on Methane. Counts made by this project from UNEP's plume list."

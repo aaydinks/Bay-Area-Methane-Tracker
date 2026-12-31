@@ -788,7 +788,7 @@ Each is its own pull request from `main`. Sources were checked live on 2026-12-0
 | 2 | The same reports, shown and used | Counts per period on a landfill's page; dated records proposed for `data/registry/checks.csv` after a hand check | Counts shown (ADR 0029). Dated records proposed by `mw repair propose` (ADR 0030); entering them in `checks.csv` waits on the owner's hand check |
 | 3 | Air district notices and EPA's ECHO service | Dated notices by rule section | Read (ADR 0032): yearly notice counts on a landfill's page in review copies until the district's terms are confirmed; notices and inspections proposed by `mw repair propose`, entered in `checks.csv` only after a hand check |
 | 4 | CARB's satellite plume notices | What each operator reported after a notice. Its emission rates are Carbon Mapper's, so they stay display-only (ADR 0017) | Read (ADR 0034): yearly counts of the plumes CARB told operators about, and of what each operator reported, on a landfill's page in review copies until CARB's terms are confirmed; the rates are never read; each plume proposed by `mw repair propose`, dated by the day it was seen (the file gives no notice or repair date) |
-| 5 | Carbon Mapper, 2016 to mid-2022 | Older aircraft passes, with the passes that saw nothing. Each older instrument needs its own sourced detection limit before it enters a fit | Counted (ADR 0035): `mw ingest carbonmapper-history` writes, per landfill and year, the days an AVIRIS-NG or Global Airborne Observatory scene covered it and the days with a plume on or beside it; never part of the current estimate; review copies only until Carbon Mapper confirms its terms cover these campaigns. Fitted as a period of their own since ADR 0060 (section 18.6) |
+| 5 | Carbon Mapper, 2016 to mid-2022 | Older aircraft passes, with the passes that saw nothing. Each older instrument needs its own sourced detection limit before it enters a fit | Counted (ADR 0035): `mw ingest carbonmapper-history` writes, per landfill and year, the days an AVIRIS-NG or Global Airborne Observatory scene covered it and the days with a plume on or beside it; never part of the current estimate; review copies only until Carbon Mapper confirms its terms cover these campaigns. Fitted as a period of their own since ADR 0060 (section 18.10) |
 | 6 | EPA subpart HH detail tables | Collection efficiency and methane recovered, for the operator comparison | Shown as a yearly table on a landfill's page (ADR 0031). Not used by the operator comparison |
 | 7 | CARB and air district emission inventories | Each landfill's own reported air pollutants, one year at a time | Pulled by `mw ingest pollutants` and shown as a list of measure and figure for CARB's newest inventory year (ADR 0033); the air district's workbook checks CARB's toxic figures and is not shown. Review copies only until CARB's terms are confirmed |
 | 8 | Washington University's satellite-derived fine particles (SatPM V6.GL.03) | A layer on the map showing the region's air, as context (ADR 0020 amended) | Built (ADR 0036): `mw context pm25-layer` writes the 2024 average as a picture and its key into `web/public/context/`, committed; off by default; never read at a landfill. The source is open (CC BY 4.0) |
@@ -885,7 +885,33 @@ A plume never creates a pass, so a plume on a day the pass table does not hold d
 
 The last case is a warning, not a failure: the tables are still built. A scheduled run that finds one loads its copy as a draft and stops at `review`, as it does when the official fit no longer matches.
 
-### 18.6 An earlier-period estimate from the older aircraft passes (ADR 0060)
+### 18.6 Flights that measured a whole landfill (ADR 0058)
+
+- **Source:** four documents that list aircraft flights of 2016 to 2021 around landfills: Guha et al. 2020 (Supporting Information, table S4) and three reports on CARB's site (16RD018, 16ISD006, 18RD032). Each flight gives the landfill's whole methane emission on one day, in kg/hr, with an uncertainty.
+- **Step:** `mw ingest whole-site-flights` downloads them, reads the tables, checks each against other figures in the same document, matches names through `data/registry/whole_site_flights_crosswalk.csv` and counts a flight listed twice once. `--offline` rebuilds from the newest pull. First pull: 92 usable flights at 16 landfills; none at Acme Fill or Shoreline.
+- **On the landfill's page:** a section of their own with each flight, the number of flights, their years, the middle value and the range. It says these are whole-site totals on single days, not comparable one to one with the estimate. They are never a pass, a detection or an input of a fit.
+- **Terms:** Guha et al. is open (CC BY-NC 4.0). The three reports state no licence, so their figures stay in review copies and out of the repository.
+- **Open:** a hand check of every row; CARB's answer on reuse.
+
+### 18.8 UNEP's plume list, a second list of detections (ADR 0059)
+
+- **Source:** the plume file of UNEP's Eye on Methane site, one open zip replaced in place (checked live 2026-12-30). It lists plumes only. It does not say which scenes were searched.
+- **Steps:**
+  - `mw ingest unep-plumes` keeps satellites with a ground pixel of 60 m or finer, places plumes with the project's own rule, and writes yearly counts of days per landfill: all, EMIT, EnMAP, and those with no Carbon Mapper plume. `--offline` recounts.
+  - `mw validate unep-plumes` sets each UNEP day beside the project's own record for that satellite, landfill and day. No pass mark.
+- **First run:** 39 landfill-days at 6 landfills. On 18 of the project's 566 usable EMIT passes recorded with no plume, UNEP lists one; four more fall on EMIT scenes held back by ADR 0057.
+- **Not in the model:** with no list of searched scenes it can add no pass, and it cannot release the held-back EMIT scenes.
+- **Terms:** not confirmed, so the counts stay in review copies and no rate is shown.
+
+### 18.9 NASA's reviewed EMIT plumes (ADR 0061)
+
+- **Source.** `EMITL2BCH4PLM` version 002: NASA's reviewed plume complexes, already pulled as outlines. Each has a metadata file with NASA's rate and uncertainty in kg/hr, behind a free Earthdata login.
+- **Step.** `mw ingest emit-plumes` saves the files and writes `data/interim/plumes/emit-v2.parquet`; run `mw coverage build` after it. It is not part of a refresh, which reuses the files already saved.
+- **Rules.** A complex NASA no longer lists is kept on record and not counted. A complex is tied to a landfill by its outline. Where Carbon Mapper has the same plume, NASA's is set aside.
+- **Status.** Built and tested; the files are not read yet, because the Earthdata token expired on 2026-12-16. Until they are, no pass changes. At most four can: Forward on 2023-06-22, 2025-06-15 and 2025-08-22, and Kiefer on 2026-04-18.
+- **Open.** A plume with no rate leaves its pass counted as "looked and saw nothing".
+
+### 18.10 An earlier-period estimate from the older aircraft passes (ADR 0060)
 
 Carbon Mapper's aircraft campaigns from before the project's window (section 17.1, row 5) now have a fit of their own, so a landfill can have a history. It is the same model with the same priors and rules, run on other passes and other instruments. Nothing in the current estimates changes.
 

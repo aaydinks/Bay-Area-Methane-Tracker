@@ -6,8 +6,10 @@ new pull and then calls it. ``mw rebuild`` calls only the ``write_*`` steps (ADR
 
 - EMIT: scene footprints -> ``interim/footprints/emit.parquet``; scenes after the last day a
   plume search covers -> ``interim/emit_scenes_not_searched.parquet``, which no later step
-  reads (ADR 0057); plume-complex outlines (no rates yet) ->
-  ``interim/emit_plume_outlines.parquet``.
+  reads (ADR 0057); every plume complex NASA has listed, with whether it still does ->
+  ``interim/emit_plume_outlines.parquet``. Once the complexes' metadata files are downloaded
+  (`mw ingest emit-plumes`, Earthdata login), those still listed, with NASA's rates ->
+  ``interim/plumes/emit-v2.parquet`` (ADR 0061).
 - Sentinel-2: scene footprints -> ``interim/footprints/sentinel2.parquet``.
 - Carbon Mapper: aircraft and Tanager scene footprints ->
   ``interim/footprints/carbonmapper.parquet``; plumes with rates ->
@@ -76,6 +78,16 @@ new pull and then calls it. ``mw rebuild`` calls only the ``write_*`` steps (ADR
   inspections in ``interim/site_metrics/calrecycle-inspections.parquet``, the landfill's
   details as of the pull in ``interim/site_metrics/calrecycle-site-details.parquet`` and the
   facts about its inspections on file in ``calrecycle-inspections-on-file.parquet``.
+- Whole-site flights (ADR 0058): four publications of aircraft flights that measured a
+  landfill's whole emission on one day -> every flight in
+  ``interim/whole_site_flights/flights.parquet`` and, for each landfill in
+  ``data/registry/whole_site_flights_crosswalk.csv``, its flights and their range in
+  ``interim/site_metrics/guha-2020-flights.parquet`` (open) and ``carb-flights.parquet``
+  (review only). Never a pass or a detection.
+- UNEP's plume list (ADR 0059): the plumes UNEP lists from satellites with a fine pixel ->
+  ``interim/unep_plumes/plumes.parquet``, placed against the registry outlines, and yearly
+  counts of days with one in ``interim/site_metrics/unep-plumes.parquet``. A list of detections
+  only: never the footprint, plume, pass or detection tables.
 
 Footprint tables are rebuilt from every raw pull of that source, deduplicated by
 scene, so repeated or overlapping pulls are safe.
@@ -109,6 +121,7 @@ from methanewatch.ingest import (
     nei,
     pollutants,
     webfire,
+    whole_site_flights,
 )
 from methanewatch.provenance import PullManifest
 from methanewatch.sentinel2 import search as s2
@@ -162,6 +175,8 @@ EMIT_COUNTS = (
     "emit_scenes_held_back",
     "held_back_because",
     "emit_plume_complexes",
+    "emit_complexes_withdrawn",
+    "emit_complexes_by_rate",
 )
 
 
@@ -173,13 +188,36 @@ def ingest_emit(project: ProjectConfig, bbox: BBox, start: date, end: date) -> d
     return {k: counts[k] for k in EMIT_COUNTS if k in counts}
 
 
+def ingest_emit_plumes(project: ProjectConfig) -> dict:
+    """Download the metadata file of every complex in the saved searches, then rebuild.
+
+    Kept out of ``ingest_emit``, which a refresh calls: this step needs an Earthdata login,
+    and one that has expired must not stop the scene list from being read.
+    """
+    raw = project.resolve(project.paths.raw)
+    found = emit_pulls(raw, emit.PLM)
+    if not found:
+        raise FileNotFoundError("no saved EMIT plume search yet; run `mw ingest emit`")
+    records = [r for p in found for r in emit.load_pull(p)]
+    pull = emit.pull_plume_metadata(records, raw, emit.earthdata_session())
+    gone = json.loads((pull / "manifest.json").read_text())["params"]["not_available"]
+    counts = write_emit(project)
+    return {
+        "pull": pull.name,
+        "files_not_available": len(gone),
+        **{k: counts[k] for k in EMIT_COUNTS if k in counts},
+    }
+
+
 def write_emit(
     project: ProjectConfig, *, through: datetime | None = None, verify: bool = False
 ) -> dict:
     """Interim EMIT footprints and plume-complex outlines from every finished pull on disk.
 
     Scenes dated after ``ingest.emit_plume_search_through`` go to their own table instead of
-    the footprints, so they never become passes (ADR 0057).
+    the footprints, so they never become passes (ADR 0057). The plume table is written only
+    when the complexes' metadata files have been downloaded, and removed otherwise, so the
+    tables always follow from the pulls that were read (ADR 0061).
 
     Reads ``data/raw/emit`` only. ``through`` keeps the pulls started at or before that time;
     ``verify`` checks each pull's files against its manifest first.
@@ -194,7 +232,8 @@ def write_emit(
                 + (f" started by {through:%Y-%m-%d %H:%M:%S} UTC" if through else "")
                 + "; run `mw ingest emit`"
             )
-    checked = _checked([p for found in pulls.values() for p in found], verify)
+    metadata = provenance.finished_pulls(raw / "emit", f"{emit.METADATA_PULL}-", through)
+    checked = _checked([*(p for found in pulls.values() for p in found), *metadata], verify)
 
     def records(name: str) -> list[dict]:
         return [r for p in pulls[name] for r in emit.load_pull(p)]
@@ -209,8 +248,19 @@ def write_emit(
     held_back: dict = {"emit_scenes_held_back": n_held}
     if n_held:
         held_back["held_back_because"] = f"no plume search covers scenes after {through_day}"
-    outlines = emit.plume_outlines(records(emit.PLM)).drop_duplicates("granule_ur")
+    outlines = emit.complexes(pulls[emit.PLM])
     outlines.to_parquet(interim / "emit_plume_outlines.parquet")
+    plume_path = interim / "plumes" / "emit-v2.parquet"
+    by_rate = {}
+    if metadata:
+        plumes = emit.complex_plumes(
+            outlines, emit.load_plume_metadata(metadata), project.crs_metric
+        )
+        plume_path.parent.mkdir(parents=True, exist_ok=True)
+        plumes.to_parquet(plume_path)
+        by_rate["emit_complexes_by_rate"] = plumes["rate_status"].value_counts().to_dict()
+    else:
+        plume_path.unlink(missing_ok=True)
     return {
         "pulls": sum(len(found) for found in pulls.values()),
         "newest_pull": max(found[-1].name for found in pulls.values()),
@@ -218,6 +268,8 @@ def write_emit(
         "emit_scenes": n_fp,
         **held_back,
         "emit_plume_complexes": len(outlines),
+        "emit_complexes_withdrawn": int((~outlines["listed"]).sum()),
+        **by_rate,
     }
 
 
@@ -1298,4 +1350,134 @@ def write_calsmp(project: ProjectConfig) -> dict:
             f"{s} = {loc}"
             for s, loc in sorted(set(zip(at["site_id"], at["location"], strict=True)))
         ),
+    }
+
+
+def ingest_whole_site_flights(project: ProjectConfig) -> dict:
+    _sites(project)
+    whole_site_flights.pull(project.resolve(project.paths.raw))
+    return write_whole_site_flights(project)
+
+
+def write_whole_site_flights(project: ProjectConfig) -> dict:
+    """Published flights that measured a whole landfill, from the newest pull (ADR 0058).
+
+    Only a change to the registry or its crosswalk needs a rerun; no download is needed.
+    """
+    pulls = whole_site_flights.pulls(project.resolve(project.paths.raw))
+    if not pulls:
+        raise FileNotFoundError("no pull yet; run `mw ingest whole-site-flights`")
+    registry = project.resolve(project.paths.registry)
+    keyed = whole_site_flights.read_guha_keyed(registry / whole_site_flights.GUHA_FILE)
+    crosswalk = whole_site_flights.read_crosswalk(registry / whole_site_flights.CROSSWALK_FILE)
+    provenance.verify_pull(pulls[-1])
+    flights, unmatched = whole_site_flights.read_pull(pulls[-1], keyed, crosswalk, _sites(project))
+    rows = whole_site_flights.measures(flights)
+    interim = project.resolve(project.paths.interim)
+    out_dir = interim / "whole_site_flights"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    flights.to_parquet(out_dir / "flights.parquet")
+    unmatched.to_csv(out_dir / "unmatched_names.csv", index=False)
+    (interim / "site_metrics").mkdir(parents=True, exist_ok=True)
+    for source in whole_site_flights.SOURCES:
+        mine = rows[rows["source"] == source].reset_index(drop=True)
+        mine.to_parquet(interim / "site_metrics" / f"{source}.parquet")
+    ours = flights[flights["site_id"].notna()]
+    kept = ours[ours["repeat_of"].isna()]
+    usable = kept[kept["usable"]]
+    per_site = usable["site_id"].value_counts().sort_index()
+    return {
+        "newest_pull": pulls[-1].name,
+        "flights_read": "; ".join(
+            f"{k}: {n}" for k, n in flights["publication"].value_counts(sort=False).items()
+        ),
+        "flights_at_registry_landfills": len(ours),
+        "repeats_left_out": int(ours["repeat_of"].notna().sum()),
+        "flagged_not_quantitative": int((~kept["usable"]).sum()),
+        "usable_flights": len(usable),
+        "of_these_open": int((usable["publication"] == "guha-2020").sum()),
+        "landfills": len(per_site),
+        "usable_flights_per_landfill": ", ".join(f"{k} {n}" for k, n in per_site.items()),
+        "names_not_in_the_registry": len(unmatched),
+        "rows": len(rows),
+    }
+
+
+def ingest_unep_plumes(project: ProjectConfig) -> dict:
+    """Pull UNEP's plume list, then read it."""
+    from methanewatch.ingest import unep_plumes
+
+    unep_plumes.pull(project.resolve(project.paths.raw))
+    return write_unep_plumes(project)
+
+
+def write_unep_plumes(project: ProjectConfig) -> dict:
+    """UNEP's plumes at the landfills and their yearly counts, from the newest pull (ADR 0059).
+
+    Writes ``interim/unep_plumes/plumes.parquet`` and ``interim/site_metrics/unep-plumes
+    .parquet`` and nothing else. One count says how many of the days have no Carbon Mapper plume,
+    so rerun this after ``mw coverage build`` as well as after the registry outlines change.
+    """
+    from methanewatch.ingest import unep_plumes as unep
+
+    pulls = unep.finished_pulls(project.resolve(project.paths.raw))
+    if not pulls:
+        raise FileNotFoundError("no pull of UNEP's plume list yet; run `mw ingest unep-plumes`")
+    interim = project.resolve(project.paths.interim)
+    bbox = registry_bbox(project)
+    if bbox is None:
+        raise FileNotFoundError("no site table yet; run `mw sites build`")
+    if not (interim / "plumes_attributed.parquet").exists():
+        raise FileNotFoundError("no plumes_attributed.parquet yet; run `mw coverage build`")
+    sites = gpd.read_parquet(interim / "sites.parquet")
+    nb_path = interim / "neighbors.parquet"
+    neighbors = gpd.read_parquet(nb_path) if nb_path.exists() else sites.iloc[0:0]
+    newest = pulls[-1]
+    provenance.verify_pull(newest)
+    world = unep.read_table(newest / unep.CONTENTS / unep.PLUME_FILE)
+    near = unep.in_box(world, bbox)
+    placed = unep.place(
+        near,
+        sites,
+        neighbors,
+        buffer_m=project.attribution.buffer_m,
+        search_radius_m=project.attribution.search_radius_km * 1000,
+        metric_crs=project.crs_metric,
+    )
+    counted = unep.assigned(placed)
+    days = unep.plume_days(counted)
+    cm_days = unep.carbon_mapper_days(pd.read_parquet(interim / "plumes_attributed.parquet"))
+    rows = unep.yearly_counts(days, cm_days, newest.name)
+
+    out = interim / unep.INTERIM
+    out.mkdir(parents=True, exist_ok=True)
+    placed.to_parquet(out / "plumes.parquet")
+    (interim / "site_metrics").mkdir(parents=True, exist_ok=True)
+    rows.to_parquet(interim / "site_metrics" / f"{unep.SOURCE}.parquet")
+
+    params = json.loads((newest / "manifest.json").read_text())["params"]
+    coarse = near[near["satellite"].isin(unep.TOO_COARSE)]
+    each = days[["site_id", "day"]].drop_duplicates()
+    return {
+        "newest_pull": newest.name,
+        "unep_file_dated": params.get("last_modified"),
+        "licence_in_zip": params.get("licence_in_zip"),
+        "plumes_in_the_world_list": len(world),
+        "plumes_in_the_box": len(near),
+        "left_out_as_too_coarse": coarse["satellite"].value_counts().to_dict(),
+        "kept_by_satellite": placed["platform"].value_counts().to_dict(),
+        "kept_by_who_detected": placed["detected_by"].value_counts().to_dict(),
+        "at_a_landfill": len(counted),
+        "at_a_landfill_by_satellite": counted["platform"].value_counts().to_dict(),
+        "at_a_landfill_ambiguous": int((placed["attribution"] == "ambiguous").sum()),
+        "not_at_a_landfill": int(placed["attribution"].isin(["nearby", "none"]).sum()),
+        "landfills": int(counted["site_id"].nunique()),
+        "landfill_days": len(each),
+        "landfill_days_with_no_carbon_mapper_plume": int(
+            rows.loc[rows["metric_id"] == unep.DAYS_NEW, "value"].sum()
+        ),
+        "satellites_with_no_count_of_their_own": sorted(
+            set(days["platform"]) - set(unep.DAYS_BY_PLATFORM)
+        ),
+        "page_rows": len(rows),
     }

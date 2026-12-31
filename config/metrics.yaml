@@ -9,7 +9,8 @@
 #   kind     reported (an operator or agency says so), observed (the project counted it in
 #            public data) or context (describes the surroundings, never the landfill; or, for
 #            Climate TRACE, another group's model of the landfill, shown in its own section,
-#            ADR 0053)
+#            ADR 0053; and for the published flights that measured a whole landfill, also in a
+#            section of their own, ADR 0058)
 #   source   a key of config/data_terms.yaml, which decides whether rows may be shown
 #   caveat   the sentence shown beside the measure
 #
@@ -988,6 +989,162 @@ measures:
     caveat: >-
       Climate TRACE works this out as a fixed share of its methane figure, the same share at every
       California landfill. It is not a separate estimate or a measurement.
+  # Published flights that measured a landfill's whole methane emission on one day (ADR 0058),
+  # written by `mw ingest whole-site-flights`. All the publications give kilograms an hour. Kind
+  # context, but the page shows them in their own section, never under "The area around this
+  # landfill". One set of ids for each source, because their terms differ; the two are never
+  # combined. A flight's own rows carry its date as their period.
+  guha_flights:
+    label: "Flights that measured the whole landfill"
+    unit: "count"
+    kind: context
+    source: guha-2020-flights
+    caveat: >-
+      Each figure is the landfill's whole emission during one flight on one day. This project's
+      estimates cover only methane above what plume-imaging instruments can detect, over other
+      years and by another method. The two are not comparable one to one, and these flights are not part of
+      any estimate here.
+  guha_flight_years:
+    label: "Years of those flights"
+    unit: "years"
+    kind: context
+    source: guha-2020-flights
+  guha_ch4_median:
+    label: "Middle value of the measured rates"
+    unit: "kg/hr"
+    kind: context
+    source: guha-2020-flights
+    caveat: >-
+      Given from two flights up. A few flights on chosen days do not make a yearly average.
+  guha_ch4_low:
+    label: "Lowest measured rate"
+    unit: "kg/hr"
+    kind: context
+    source: guha-2020-flights
+  guha_ch4_high:
+    label: "Highest measured rate"
+    unit: "kg/hr"
+    kind: context
+    source: guha-2020-flights
+  guha_flight_ch4:
+    label: "Methane from the whole landfill on the day of the flight"
+    unit: "kg/hr"
+    kind: context
+    source: guha-2020-flights
+    caveat: >-
+      The aircraft circles the landfill at rising heights and works out how much methane leaves
+      the circle. Wind, hills and other sources upwind can make a figure too low or too high.
+  guha_flight_ch4_pm:
+    label: "Uncertainty of that rate, as published"
+    unit: "kg/hr"
+    kind: context
+    source: guha-2020-flights
+    caveat: >-
+      The plus-or-minus figure the authors give. It is not this project's 90% range.
+  guha_flight_report:
+    label: "Publication"
+    unit: "publication"
+    kind: context
+    source: guha-2020-flights
+  carb_flights:
+    label: "Flights that measured the whole landfill"
+    unit: "count"
+    kind: context
+    source: carb-flights
+    caveat: >-
+      Each figure is the landfill's whole emission during one flight on one day. This project's
+      estimates cover only methane above what plume-imaging instruments can detect, over other
+      years and by another method. The two are not comparable one to one, and these flights are not part of
+      any estimate here. Flights that Guha et al. 2020 also
+      list are left out here.
+  carb_flight_years:
+    label: "Years of those flights"
+    unit: "years"
+    kind: context
+    source: carb-flights
+  carb_ch4_median:
+    label: "Middle value of the measured rates"
+    unit: "kg/hr"
+    kind: context
+    source: carb-flights
+    caveat: >-
+      Given from two flights up. A few flights on chosen days do not make a yearly average.
+  carb_ch4_low:
+    label: "Lowest measured rate"
+    unit: "kg/hr"
+    kind: context
+    source: carb-flights
+  carb_ch4_high:
+    label: "Highest measured rate"
+    unit: "kg/hr"
+    kind: context
+    source: carb-flights
+  carb_flights_unusable:
+    label: "Other flights the reports say not to use for figures"
+    unit: "count"
+    kind: context
+    source: carb-flights
+    caveat: >-
+      Flights that were cut short, or that the wind or the ground kept from catching the whole
+      plume. They are counted here and give no figure.
+  carb_flight_ch4:
+    label: "Methane from the whole landfill on the day of the flight"
+    unit: "kg/hr"
+    kind: context
+    source: carb-flights
+    caveat: >-
+      The aircraft circles the landfill at rising heights and works out how much methane leaves
+      the circle. Wind, hills and other sources upwind can make a figure too low or too high.
+  carb_flight_ch4_pm:
+    label: "Uncertainty of that rate, as published"
+    unit: "kg/hr"
+    kind: context
+    source: carb-flights
+    caveat: >-
+      The plus-or-minus figure the authors give. It is not this project's 90% range.
+  carb_flight_report:
+    label: "Publication"
+    unit: "publication"
+    kind: context
+    source: carb-flights
+  # UNEP's plume list (ADR 0059), as counts of days per landfill and year. Counted by
+  # `mw ingest unep-plumes`; never part of the estimate. The list holds detections only, so a year
+  # with no plume has no row and never a 0. "500 m" is attribution.buffer_m in project.yaml, and a
+  # test keeps them in step.
+  unep_plume_days:
+    label: "Days UNEP lists a methane plume at the landfill"
+    unit: "count"
+    kind: observed
+    source: unep-plumes
+    caveat: >-
+      Days on which UNEP's list has at least one plume, from any satellite counted here, whose
+      source UNEP places on the landfill's outline or within 500 m of it. Satellites whose single
+      pixel is about as wide as that margin or wider are left out. UNEP credits a few of these
+      plumes to NASA's own team. The newest year runs only to the day the list was read.
+  unep_plume_days_emit:
+    label: "of these, seen by EMIT"
+    unit: "count"
+    kind: observed
+    source: unep-plumes
+    caveat: >-
+      EMIT is NASA's instrument on the space station. The methane estimate on this page also uses
+      EMIT passes, read from other lists, so this is a second reading of some of the same scenes.
+  unep_plume_days_enmap:
+    label: "of these, seen by EnMAP"
+    unit: "count"
+    kind: observed
+    source: unep-plumes
+    caveat: >-
+      EnMAP is a German research satellite. Its passes are not part of the methane estimate on this
+      page.
+  unep_plume_days_not_in_cm:
+    label: "of these, with no Carbon Mapper plume that day"
+    unit: "count"
+    kind: observed
+    source: unep-plumes
+    caveat: >-
+      Days on which UNEP lists a plume at the landfill and Carbon Mapper lists none there. Carbon
+      Mapper may not have looked that day: its list of EMIT scenes ends in August 2025.
   # The estimate of the earlier period, from Carbon Mapper's aircraft passes before the project's
   # window (ADR 0060). `mw model earlier-rows` writes these from the fit named in
   # publish.earlier_model_run: the median as the value, the 90% range as the text. `observed` is
