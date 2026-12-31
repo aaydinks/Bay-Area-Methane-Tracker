@@ -1,6 +1,7 @@
 # 0064: A plume with no published rate is a detection
 
-- **Status:** accepted
+- **Status:** accepted (settles what [0060](0060-earlier-period-fit.md) and
+  [0061](0061-nasa-emit-plumes.md) left open; amends 0060, decision 4)
 - **Date:** 2026-12-30
 
 ## Context
@@ -102,6 +103,9 @@ If one appears, its page should say that no rate was measured there.
 | Repair test and Gate 5 | Windows count passes, so none qualifies or drops out; the fits take the new term |
 | Smallest detectable drop | Its simulated passes all have a rate, so it is slightly optimistic |
 | Operator comparison | Reads the estimates only |
+| Fit of the older aircraft passes (0060) | Follows the current period's rules, so it takes this one: three passes at two landfills become detections |
+| NASA's EMIT plumes (0061) | One with no rate marks its pass once NASA's plume table exists. Until then neither the model nor the published pass count uses NASA's plumes |
+| Comparison with UNEP's list (0059) | Four of the 18 EMIT passes "with no plume" where UNEP lists one were such passes; the next run of it will not list them |
 | Matched pairs | A reference plume with no rate fits no rate bin and would have vanished; it has its own row |
 | Local dashboard | The timeline has a separate strip for plumes with no rate |
 | Published passes | `detected` is true with no rate; no change to the database. EMIT passes are counted from open sources alone, so Carbon Mapper's EMIT plumes still do not mark them; the 22 Tanager and aircraft passes will show in the monthly counts |
@@ -144,10 +148,14 @@ and no rate did. Two trial fits, made from a clean checkout and not named, again
   detected. Those with no plume get no estimate either way.
 - **No landfill's status changes.**
 
+**On the older aircraft passes.** A trial fit passes its sampler checks (largest r-hat 1.0010, no
+divergences). Three passes become detections, and the same 4 of 22 landfills get an estimate. The
+middle values rise by 1% to 16%.
+
 ## Consequences
 
-- The named fits describe passes that were entered the wrong way round. They have to be remade,
-  checked and named before a new copy can carry estimates.
+- The three named fits (official, screening and older passes) describe passes that were entered the
+  wrong way round. They have to be remade, checked and named before a new copy can carry estimates.
 - **Any plume source that gives no rate now counts.** NASA's EMIT plumes (0061) often have none. A
   source must therefore be sure of a plume and of its landfill before it writes to the plume table.
 - An unread rate and a rate that does not exist look the same to the model.
