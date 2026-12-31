@@ -55,3 +55,8 @@ covariates:
   names: []
   beta_sd: 0.5 # Normal(0, beta_sd) prior on each standardized coefficient
   target_accept: 0.95 # used instead of the sampler's when covariates are on (ADR 0008)
+  # Draws per chain for a fit that pools regions (ADR 0023: a fit that needs more draws gets
+  # them). 6000, not the 3000 used until Dec 2026: on the 953 passes of Dec 30, 2026 the
+  # 52-landfill fit at 3000 just missed its sampler checks (r-hat 1.012 against 1.01, bulk ESS
+  # 406 against 400, no divergences).
+  pooled_draws: 6000

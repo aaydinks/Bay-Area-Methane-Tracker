@@ -4,7 +4,8 @@ Ingest steps write scene footprints to ``data/interim/footprints/<source>.parque
 (GeoParquet with ``scene_id, instrument, acquired_utc, valid_frac, geometry``)
 and normalized plumes to ``data/interim/plumes/<source>.parquet``. This step
 writes ``overpasses.parquet``, ``detections.parquet`` and
-``unmatched_plumes.parquet`` to ``data/interim``.
+``unmatched_plumes.parquet`` to ``data/interim``. It also writes ``plumes_without_pass.parquet``,
+the plumes on a landfill that no pass counts, with the reason for each (``plume_gaps``).
 
 NASA's EMIT complexes, when their table exists, are attributed by outline. Those Carbon
 Mapper also has are set aside in ``emit_plumes_repeated.parquet`` before anything is counted
@@ -20,6 +21,7 @@ reads that table only; it never goes to the network.
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 import geopandas as gpd
 import pandas as pd
@@ -27,6 +29,7 @@ import pandas as pd
 from methanewatch import schemas
 from methanewatch.attribution import attribute_plumes
 from methanewatch.config import ProjectConfig
+from methanewatch.coverage import plume_gaps
 from methanewatch.coverage.overpasses import (
     apply_site_clear,
     build_detections,
@@ -40,17 +43,18 @@ SOURCES = {"emit": "cmr-granule", "sentinel2": "s2-scene", "carbonmapper": "stac
 SITE_CLEAR = "s2_site_clear.parquet"  # sentinel2/siteclear.TABLE, without its imports
 
 
-def build(project: ProjectConfig) -> dict[str, int]:
+def build(project: ProjectConfig) -> dict[str, Any]:
     interim = project.resolve(project.paths.interim)
     sites = gpd.read_parquet(interim / "sites.parquet")
     nb_path = interim / "neighbors.parquet"
     neighbors = gpd.read_parquet(nb_path) if nb_path.exists() else sites.iloc[0:0]
 
-    frames = []
+    frames, footprints = [], []
     for path in sorted((interim / "footprints").glob("*.parquet")):
         if path.stem not in SOURCES:
             raise ValueError(f"unknown footprint source {path.stem!r}")
         fp = gpd.read_parquet(path)
+        footprints.append(fp)
         frames.append(
             from_footprints(
                 fp,
@@ -95,11 +99,13 @@ def build(project: ProjectConfig) -> dict[str, int]:
     else:
         repeated_path.unlink(missing_ok=True)
     detections, unmatched = build_detections(overpasses, plumes)
+    gaps = plume_gaps.find(overpasses, plumes, footprints, sites, project)
 
     overpasses.to_parquet(interim / "overpasses.parquet")
     plumes.to_parquet(interim / "plumes_attributed.parquet")
     detections.to_parquet(interim / "detections.parquet")
     unmatched.to_parquet(interim / "unmatched_plumes.parquet")
+    gaps.to_parquet(interim / plume_gaps.TABLE)
     s2 = overpasses["instrument"] == "sentinel2"
     source = overpasses["valid_frac_source"]
     return {
@@ -110,6 +116,7 @@ def build(project: ProjectConfig) -> dict[str, int]:
         "detections": int(detections["detected"].sum()),
         "unmatched_plumes": len(unmatched),
         **counts,
+        **plume_gaps.summarise(gaps),
     }
 
 
