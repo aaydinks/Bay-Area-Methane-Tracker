@@ -867,3 +867,11 @@ CalRecycle's Solid Waste Information System (SWIS) is already the source of the 
 - **Wording:** the inspector's note on the day, the agency's own record, not a finding by this project, and not a survey of methane at the landfill's surface. SWIS's own heading for the first kind of item is never printed.
 - **Terms:** the landfill details are CalRecycle's own information, which its Conditions of Use call public domain, so they are open. The inspection records are filed by the local agencies, so everything counted from them (the yearly counts, and the number, oldest and newest of the inspections on file) stays in review copies until CalRecycle confirms it may be shown.
 - **Not used:** the inspection records are not proposed as dated records for `checks.csv` in this step; an inspection is a visit, not a repair, and the before/after test would need a hand check of each.
+
+### 18.5 NASA's AVIRIS-3 images that nobody has searched (ADR 0063)
+
+- **Source:** NASA's AVIRIS-3 methane images at the ORNL DAAC (`AV3_L2B_GHG_2358`). The list needs no login; the images need an Earthdata token.
+- **What it could add:** 34 landfill-days at 15 landfills that no other source covers. None has a plume list, so none counts as a pass yet.
+- **The gate:** the project's own plume search must first pass a test on 40 landfill-days whose flight lines Carbon Mapper searched too. The rule and thresholds were fixed before any image was read (`config/aviris3.yaml`).
+- **Status:** the list, the winds, the window reader, the search and the test are built. The test has not run: the Earthdata token has expired. After it is renewed: `mw ingest aviris3-windows --probe`, `mw ingest aviris3-windows`, `mw validate aviris3`.
+- **If the test passes,** the 34 days still need a sourced detection limit and a cloud check, and a source and instrument of their own.
