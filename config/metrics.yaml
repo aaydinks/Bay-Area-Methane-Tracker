@@ -148,7 +148,8 @@ measures:
       This search picks up only very large CO2 sources, such as power plants, so "none found"
       does not mean no CO2.
   # Carbon Mapper's aircraft passes from before the project's window, as counts per landfill and
-  # year (ADR 0035). Counted by `mw ingest carbonmapper-history`; never part of the estimate.
+  # year (ADR 0035). Counted by `mw ingest carbonmapper-history`; never part of the current
+  # estimate. The earlier period's own estimate is at the end of this file (ADR 0060).
   # "80%" is coverage.min_coverage_frac and "500 m" is attribution.buffer_m in project.yaml, and
   # a test keeps them in step. The instrument names are Carbon Mapper's own.
   cm_history_passes:
@@ -987,3 +988,43 @@ measures:
     caveat: >-
       Climate TRACE works this out as a fixed share of its methane figure, the same share at every
       California landfill. It is not a separate estimate or a measurement.
+  # The estimate of the earlier period, from Carbon Mapper's aircraft passes before the project's
+  # window (ADR 0060). `mw model earlier-rows` writes these from the fit named in
+  # publish.earlier_model_run: the median as the value, the 90% range as the text. `observed` is
+  # the nearest kind the database has. The landfill page shows them under their own heading
+  # (EARLIER_ESTIMATE in web/src/config.ts). Review copies only, as the source's terms are not
+  # confirmed.
+  cm_earlier_total:
+    label: "Annual methane above the floor, earlier period"
+    unit: "t/yr"
+    kind: observed
+    source: carbonmapper-history
+    caveat: >-
+      Methane above the detection floor in daytime, clear skies, not the landfill's total. It is
+      the middle value, with the 90% range beside it.
+  cm_earlier_share:
+    label: "Share of observed times emitting, earlier period"
+    unit: "%"
+    kind: observed
+    source: carbonmapper-history
+    caveat: >-
+      One share for the whole period. A pass on which Carbon Mapper lists a plume with no rate
+      counts as a pass that saw nothing, which pulls this share down.
+  cm_earlier_rate:
+    label: "Typical rate while emitting, earlier period"
+    unit: "kg/hr"
+    kind: observed
+    source: carbonmapper-history
+  cm_earlier_passes:
+    label: "Passes used, earlier period"
+    unit: "count"
+    kind: observed
+    source: carbonmapper-history
+    caveat: >-
+      Days on which one aircraft scene covered at least 80% of the landfill's outline. They fall
+      in a few campaign weeks, so they are not evenly spread looks.
+  cm_earlier_passes_with_plume:
+    label: "Passes with a plume that has a rate, earlier period"
+    unit: "count"
+    kind: observed
+    source: carbonmapper-history

@@ -1,9 +1,9 @@
-"""Carbon Mapper's older aircraft passes, before the project's window, as yearly counts (ADR 0035).
+"""Carbon Mapper's older aircraft passes, before the project's window (ADR 0035, ADR 0060).
 
 Carbon Mapper's API also serves methane scenes and plumes from aircraft campaigns flown before
-August 2022, when the project's window starts. This step counts them per landfill and year and
-writes nothing else: they are not part of the methane estimate, and they cannot be until each
-instrument has its own sourced detection limit (``config/instruments.yaml``).
+August 2022, when the project's window starts. This step counts them per landfill and year, and
+builds the passes and detections of the earlier period, which has a fit of its own
+(``mw model fit --period earlier``). They are never part of the current methane estimate.
 
 Checked live against the API on 2026-12-04, in the box around the registry's landfills:
 
@@ -23,11 +23,13 @@ The wall between these passes and the methane model:
   ``data/raw/carbonmapper/``.
 - The tables live under ``data/interim/carbonmapper_history/``. ``coverage build`` reads only
   ``interim/footprints/`` and ``interim/plumes/``.
-- Instrument codes are named here, in Carbon Mapper's words. They are never mapped to the keys of
-  ``config/instruments.yaml``, so no pass or plume of these years can be read as a model pass.
+- Instrument codes are named here, in Carbon Mapper's words. For the earlier fit they are mapped
+  to keys of ``config/instruments.yaml`` that belong to the earlier period alone; the current
+  tables' schemas and the current fit refuse those keys.
 - The window ends the day before ``ingest.start``. A pull or a table holding anything later
   stops, so no plume is counted both here and in the model.
-- The tables keep no emission rate (ADR 0017).
+- ``plumes.parquet`` and the yearly counts keep no emission rate. ``detections.parquet`` keeps the
+  total for each pass, for the earlier fit only; it is never published (ADR 0017, ADR 0060).
 """
 
 from __future__ import annotations
@@ -42,6 +44,8 @@ import httpx
 import pandas as pd
 
 from methanewatch import schemas
+from methanewatch.config import Coverage
+from methanewatch.coverage.overpasses import build_detections, from_footprints
 from methanewatch.ingest import carbonmapper
 from methanewatch.ingest.carbonmapper import API, PAGE, BBox
 from methanewatch.provenance import PullManifest
@@ -56,8 +60,11 @@ UNIT = "count"
 PASSES = "cm_history_passes"
 PLUME_DAYS = "cm_history_plume_days"
 # Carbon Mapper's instrument codes for these years -> its own names for them. Deliberately not
-# the keys of config/instruments.yaml: these passes have no detection limit of their own.
+# the keys of config/instruments.yaml; ``instrument_keys`` gives those for the earlier fit.
 PLATFORMS = {"ang": "AVIRIS-NG", "gao": "Global Airborne Observatory"}
+# AVIRIS-NG's releases were flown up to 3800 m (Conrad et al. 2023, Sect. 2.4), which is a pixel
+# of about 3.8 m. Coarser scenes were flown higher and have their own, extrapolated curve.
+TESTED_PIXEL_M = 3.8
 
 
 def window_end(model_start: date) -> date:
@@ -216,12 +223,105 @@ def plume_table(merged: pd.DataFrame) -> pd.DataFrame:
 
 
 def scene_table(scenes: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
-    """Scene footprints with Carbon Mapper's name for the instrument that flew them."""
-    cols = ["scene_id", "acquired_utc", "platform", "version", "geometry"]
+    """Scene footprints with Carbon Mapper's name for the instrument that flew them, and the
+    pixel size, from which the flying height is read (ADR 0060)."""
+    cols = ["scene_id", "acquired_utc", "platform", "version", "gsd_m", "geometry"]
     if scenes.empty:
         return gpd.GeoDataFrame(scenes[cols], geometry="geometry", crs="EPSG:4326")
     out = scenes.assign(platform=_platform(scenes["platform"], "scenes"))[cols]
     return gpd.GeoDataFrame(out, geometry="geometry", crs="EPSG:4326").reset_index(drop=True)
+
+
+def instrument_keys(scenes: pd.DataFrame) -> pd.Series:
+    """The earlier period's key in ``config/instruments.yaml`` for each scene (ADR 0060)."""
+    pixel = scenes["gsd_m"].astype(float)
+    if pixel.isna().any():
+        raise ValueError(
+            f"{int(pixel.isna().sum())} older scenes list no pixel size, so their flying height "
+            "and detection curve are not known"
+        )
+    ng = scenes["platform"] == PLATFORMS["ang"]
+    key = pd.Series("gao_early", index=scenes.index, dtype=object)
+    key[ng] = "aviris_ng"
+    key[ng & (pixel > TESTED_PIXEL_M)] = "aviris_ng_high"
+    return key
+
+
+def earlier_passes(
+    scenes: gpd.GeoDataFrame,
+    sites: gpd.GeoDataFrame,
+    attributed: pd.DataFrame,
+    rates: pd.DataFrame,
+    coverage: Coverage,
+    metric_crs: str,
+) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, int]]:
+    """Passes and detections of the earlier period, by the current period's own rules (ADR 0060).
+
+    ``attributed`` is the plume table with each plume's landfill; ``rates`` holds ``plume_id``,
+    ``q_kg_hr`` and ``q_sigma_kg_hr``. The coverage step's functions do the work: one scene must
+    cover the outline, same-day scenes are one pass, plumes in one scene are summed and the
+    day's scenes averaged. A pass whose only plumes have no rate is a pass with no detection
+    there, and so it is here. ``n_unrated`` on a detection row counts the plumes left out for that,
+    so a check can say what it changes. Returns the two tables and counts for the step to print.
+    """
+    fp = scenes.assign(instrument=instrument_keys(scenes), valid_frac=1.0)
+    overpasses = from_footprints(
+        fp,
+        sites,
+        coverage,
+        source="stac-footprint",
+        metric_crs=metric_crs,
+        schema=schemas.earlier_overpasses,
+    )
+    if overpasses.empty:
+        none = pd.DataFrame(columns=list(schemas.earlier_detections.columns))
+        none = schemas.earlier_detections.validate(none).assign(n_unrated=0)
+        return overpasses, none, {"fit_passes": 0, "fit_detections": 0}
+    by_line = fp.set_index("scene_id")["instrument"]
+    pl = attributed.merge(rates, on="plume_id", how="left", validate="one_to_one")
+    pl["instrument"] = pl["flight_line"].map(by_line)
+    # A plume whose flight line is not in the scene list has no pass of its own to belong to.
+    # It is left out here, and its day still shows in the yearly counts.
+    pl = pl[pl["instrument"].notna()]
+    detections, unmatched = build_detections(overpasses, pl, schema=schemas.earlier_detections)
+
+    keys = ["site_id", "instrument", "day"]
+    mine = pl[pl["attribution"].isin(["inside", "buffer"]) & pl["q_kg_hr"].isna()]
+    mine = mine.assign(day=mine["acquired_utc"].dt.floor("D"))
+    unrated = mine.groupby(keys).size().rename("n_unrated").reset_index()
+    detections = (
+        detections.assign(day=detections["acquired_utc"].dt.floor("D"))
+        .merge(unrated, on=keys, how="left")
+        .drop(columns="day")
+    )
+    detections["n_unrated"] = detections["n_unrated"].fillna(0).astype(int)
+    no_rate_only = (detections["n_unrated"] > 0) & ~detections["detected"]
+    return (
+        overpasses,
+        detections,
+        {
+            "fit_passes": len(detections),
+            "fit_detections": int(detections["detected"].sum()),
+            "fit_passes_by_instrument": detections["instrument"].value_counts().to_dict(),
+            "fit_passes_whose_only_plumes_have_no_rate": int(no_rate_only.sum()),
+            "fit_plumes_with_no_counted_pass": int(
+                (unmatched["reason"] == "no usable overpass").sum()
+            ),
+        },
+    )
+
+
+def plume_rates(merged: pd.DataFrame) -> pd.DataFrame:
+    """Each plume's listed rate and error, for ``earlier_passes`` alone."""
+    if merged.empty:
+        return pd.DataFrame(columns=["plume_id", "q_kg_hr", "q_sigma_kg_hr"])
+    return pd.DataFrame(
+        {
+            "plume_id": merged["plume_id"].astype(str),
+            "q_kg_hr": merged["emission_auto"].astype(float),
+            "q_sigma_kg_hr": merged["emission_uncertainty_auto"].astype(float),
+        }
+    )
 
 
 def plume_days(assigned: pd.DataFrame) -> pd.DataFrame:

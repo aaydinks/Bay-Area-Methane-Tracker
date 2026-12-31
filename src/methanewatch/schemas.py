@@ -11,6 +11,9 @@ import pandera.pandas as pa
 UTC_TS = "datetime64[ns, UTC]"
 
 INSTRUMENTS = ["tanager1", "emit", "aircraft", "sentinel2"]
+# Carbon Mapper's aircraft campaigns before the project's window (ADR 0060). Only the tables under
+# interim/carbonmapper_history/ may hold them; every other table refuses them.
+EARLIER_INSTRUMENTS = ["aviris_ng", "aviris_ng_high", "gao_early"]
 PLUME_SOURCES = ["carbonmapper", "emit-v2", "s2-local"]
 ATTRIBUTION = ["inside", "buffer", "ambiguous", "nearby", "none"]
 COVERAGE_SOURCES = ["stac-footprint", "cmr-granule", "s2-scene", "inferred"]
@@ -81,6 +84,11 @@ detections = pa.DataFrameSchema(
     strict=False,
     coerce=True,
 )
+
+# The same two tables for the earlier period (ADR 0060)
+_earlier = {"checks": [pa.Check.isin(EARLIER_INSTRUMENTS)]}
+earlier_overpasses = overpasses.update_column("instrument", **_earlier)
+earlier_detections = detections.update_column("instrument", **_earlier)
 
 site_features = pa.DataFrameSchema(
     {

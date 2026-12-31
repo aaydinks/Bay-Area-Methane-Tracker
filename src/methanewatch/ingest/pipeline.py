@@ -26,7 +26,8 @@ new pull and then calls it. ``mw rebuild`` calls only the ``write_*`` steps (ADR
 - Carbon Mapper before the model's window (2016 to July 2022): older aircraft plumes and scenes
   from their own raw folder -> ``interim/carbonmapper_history/`` and yearly counts of days flown
   over and days with a plume in ``interim/site_metrics/carbonmapper-history.parquet``; never
-  the footprint, plume, pass or detection tables (ADR 0035).
+  the current footprint, plume, pass or detection tables (ADR 0035). The earlier period's own
+  passes and detections go beside them in ``interim/carbonmapper_history/`` (ADR 0060).
 - EPA landfill gas program (LMOP): EPA's California workbook -> how each matched landfill is
   run, in ``interim/site_metrics/epa-lmop.parquet``, and the EPA landfills in the project's
   counties that no site is matched to in ``interim/lmop_unmatched.csv`` (ADR 0025).
@@ -320,7 +321,8 @@ def ingest_carbonmapper_history(project: ProjectConfig, bbox: BBox, start: date,
 
 
 def write_carbonmapper_history(project: ProjectConfig) -> dict:
-    """Yearly counts of the older aircraft passes and plume days, from every finished pull.
+    """Yearly counts of the older aircraft passes and plume days, from every finished pull, and
+    the passes and detections of the earlier period's own fit (ADR 0060).
 
     Writes ``interim/carbonmapper_history/`` and ``interim/site_metrics/carbonmapper-history
     .parquet`` and nothing else. Rerun it after the registry changes: the counts depend on each
@@ -339,7 +341,8 @@ def write_carbonmapper_history(project: ProjectConfig) -> dict:
     nb_path = interim / "neighbors.parquet"
     neighbors = gpd.read_parquet(nb_path) if nb_path.exists() else sites.iloc[0:0]
     last = hist.window_end(project.ingest.start)
-    plumes = hist.plume_table(hist.merged_plumes(pulls))
+    merged = hist.merged_plumes(pulls)
+    plumes = hist.plume_table(merged)
     scenes = hist.scene_table(hist.merged_scenes(pulls))
     hist.check_window(plumes["acquired_utc"], last, "a plume")
     hist.check_window(scenes["acquired_utc"], last, "a scene")
@@ -367,11 +370,21 @@ def write_carbonmapper_history(project: ProjectConfig) -> dict:
     )
     found = hist.plume_days(assigned)
     rows = hist.yearly_counts(passes, found, pulls[-1].name)
+    overpasses, detections, fit_counts = hist.earlier_passes(
+        scenes,
+        sites,
+        attributed,
+        hist.plume_rates(merged),
+        project.coverage,
+        project.crs_metric,
+    )
 
     out = interim / hist.INTERIM
     out.mkdir(parents=True, exist_ok=True)
     attributed.to_parquet(out / "plumes.parquet")
     scenes.to_parquet(out / "scenes.parquet")
+    overpasses.to_parquet(out / "overpasses.parquet")
+    detections.to_parquet(out / "detections.parquet")
     (interim / "site_metrics").mkdir(parents=True, exist_ok=True)
     rows.to_parquet(interim / "site_metrics" / f"{hist.SOURCE}.parquet")
 
@@ -402,6 +415,7 @@ def write_carbonmapper_history(project: ProjectConfig) -> dict:
         "plume_days": len(found),
         "plume_days_without_a_counted_pass": int((uncounted["_merge"] == "left_only").sum()),
         "rows": len(rows),
+        **fit_counts,
     }
 
 

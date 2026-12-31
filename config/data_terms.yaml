@@ -34,8 +34,8 @@ sources:
     credit_line: "Carbon Mapper (non-commercial use)"
   carbonmapper-history:
     display_name: "Carbon Mapper aircraft passes, 2016 to July 2022"
-    # No instrument of the methane model: these passes have no detection limit of their own and
-    # are never part of a fit (ADR 0035).
+    # No instrument of the current estimate (ADR 0035). The passes have a separate fit of their
+    # own period (ADR 0060); its figures are rows of this source, so they stay restricted too.
     instruments: []
     raw_publishable: false
     derived_publishable: false

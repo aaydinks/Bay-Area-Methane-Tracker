@@ -547,6 +547,10 @@ def _rows(reports_root: Path) -> list[dict]:
         folder = md.parent.name
         run_id = _title_run_id(text) or md.stem
         manifest = _manifest(text)
+        if manifest.get("period", "current") != "current":
+            # The method checks reach the public site, and nothing drawn from the earlier
+            # aircraft passes may until their terms are settled (ADR 0060)
+            continue
         created = manifest.get("created_at")
         if folder == "s2-cloud-model":
             rows.extend(_cloud_model_rows(md, run_id, created))

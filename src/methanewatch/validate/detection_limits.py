@@ -706,7 +706,10 @@ def report(
     }
     limits = limits.loc[~no_instrument]
     instruments = load_instruments()
-    configured = {k: v.pod for k, v in instruments.instruments.items() if v.pod.is_set}
+    current = instruments.of_period("current")  # the scenes compared are the current period's
+    configured = {
+        k: v.pod for k, v in instruments.instruments.items() if k in current and v.pod.is_set
+    }
     rows, modes = compare(overpasses, passes, configured), by_mode(passes)
     processed = project.resolve(project.paths.processed)
     rows_dir = processed / "validation" / "detection-limits"
