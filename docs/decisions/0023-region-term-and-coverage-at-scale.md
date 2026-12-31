@@ -50,7 +50,8 @@ shared centre (0005). Pooled over both regions without a region term, that centr
   in for one particular fit.
 - **A fit that pools regions draws 3,000 per chain** (`covariates.pooled_draws` in
   `config/model.yaml`), three times the usual. The first full run of this test showed why; see the
-  result below. The run manifest records the sampler a fit used.
+  result below. The run manifest records the sampler a fit used. Raised to 6,000 on 2026-12-30:
+  on 953 passes the 52-landfill fit at 3,000 just missed its sampler checks (summary 0131).
 - **Pass:** coverage of the 90% ranges inside 85 to 95% for the emitting share, the typical rate and
   the annual total, pooled over all sites **and within each region**, and at most 10% of fits
   failing their sampler checks.
