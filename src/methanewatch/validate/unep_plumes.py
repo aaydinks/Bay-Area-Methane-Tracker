@@ -293,8 +293,8 @@ def report_text(report_id: str, pull: dict, s: dict) -> str:
     ]
     if m["at_or_above_the_assumed_90_percent_rate"] is not None:
         lines.append(
-            f"- On {m['at_or_above_the_assumed_90_percent_rate']} of the {m['days']} UNEP's own rate "
-            "is at or above the rate the project assumes EMIT detects 90% of the time "
+            f"- On {m['at_or_above_the_assumed_90_percent_rate']} of the {m['days']} UNEP's own "
+            "rate is at or above the rate the project assumes EMIT detects 90% of the time "
             f"({m['assumed_90_percent_rate_kg_hr']:,} kg/h, "
             f"{'confirmed' if m['assumed_curve_confirmed'] else 'an unconfirmed figure'})."
         )
