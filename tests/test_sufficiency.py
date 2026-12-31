@@ -63,3 +63,38 @@ def test_todays_rule_only_ever_takes_a_number_away():
     kept = stored.assign(status="insufficient_data")
     assert (under_current_rule(kept, rule)["status"] == "insufficient_data").all()
     assert stored["status"].iloc[1] == "provisional"  # the input is not changed in place
+
+
+def test_a_detection_with_no_published_rate_counts_as_a_detected_plume():
+    """The rule asks whether a plume was seen, not whether its rate was published (ADR 0064)."""
+    from methanewatch.config import load_synthetic
+    from methanewatch.model import persistence
+    from methanewatch.model.grid import LogRateGrid
+
+    syn = load_synthetic()
+    det = pd.DataFrame(
+        {
+            "site_id": ["a"] * 9 + ["b"] * 9,
+            "instrument": "tanager1",
+            "detected": [True] + [False] * 17,
+            "q_obs_kg_hr": float("nan"),
+            "q_sigma_log": float("nan"),
+        }
+    )
+    data = persistence.prepare(
+        det,
+        LogRateGrid.build(syn.q_min_kg_hr, syn.q_max_kg_hr, 96),
+        {"tanager1": syn.instruments["tanager1"].pod},
+        release={"tanager1": 1.0},
+        meas_sigma_log={"tanager1": None},
+    )
+    est = pd.DataFrame(
+        {
+            "n_usable_overpasses": data.n_overpasses.sum(axis=1),
+            "n_detections": data.n_overpasses.sum(axis=1) - data.n_nondetect.sum(axis=1),
+            "E_t_yr_lo": 100.0,
+            "E_t_yr_hi": 900.0,
+        }
+    )
+    assert est["n_detections"].tolist() == [1, 0]
+    assert too_little_data(est, load_model().insufficient_data).tolist() == [False, True]

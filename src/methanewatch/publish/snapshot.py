@@ -608,7 +608,8 @@ def build(
     )
 
     # --- plumes --------------------------------------------------------------------------
-    # NASA's complexes are listed here only; they have no rate, so they never mark a pass.
+    # NASA's complexes are listed here only: they join after the passes are counted, so they
+    # never mark one.
     frames = [f for f in (pl, _emit_complexes(project, interim, sites)) if f is not None]
     if frames:
         pl = pd.concat(frames, ignore_index=True)

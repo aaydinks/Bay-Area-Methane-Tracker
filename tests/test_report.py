@@ -121,3 +121,24 @@ def test_superseded_repair_reports_are_labelled(tmp_path):
     out = {v["path"]: v["result"] for v in build.validation_summaries(tmp_path)}
     assert "superseded" in out["repair-synthetic/old.md"]
     assert out["repair-synthetic/new.md"] == "placebo FPR 0.020"
+
+
+def test_the_timeline_shows_a_plume_with_no_published_rate():
+    det = pd.DataFrame(
+        {
+            "instrument": "emit",
+            "acquired_utc": pd.date_range("2025-01-01", periods=3, freq="7D", tz="UTC"),
+            "detected": [True, True, False],
+            "q_obs_kg_hr": [600.0, np.nan, np.nan],
+        }
+    )
+
+    def titles(d):
+        chart = build.timeline_chart(d)
+        return [p["encoding"]["y"]["title"] for p in chart.get("vconcat", [chart])]
+
+    rated, unrated, nothing = "reported rate (kg/hr)", "plume, no rate", "no plume seen"
+    assert titles(det) == [rated, unrated, nothing]
+    assert titles(det.iloc[[0, 2]]) == [rated, nothing]
+    assert titles(det.iloc[[1, 2]]) == [unrated, nothing]
+    assert titles(det.iloc[[2]]) == [nothing]

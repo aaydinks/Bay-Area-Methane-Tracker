@@ -411,6 +411,7 @@ class SyntheticConfig(_Strict):
     years: float = Field(gt=0)
     n_sites: int = Field(ge=2)
     instruments: dict[str, SyntheticInstrument]
+    no_rate_share: float = Field(default=0.0, ge=0, lt=1)  # Gate 3 only (ADR 0064)
     sampler: Sampler
     coverage_target: tuple[float, float]
     scenarios: dict[str, Scenario]

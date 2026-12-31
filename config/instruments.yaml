@@ -7,7 +7,8 @@
 # with unconfirmed curves unless run with --allow-unconfirmed, which stamps output provisional.
 #
 # All curves are for a wind of about 3 m/s; the model has no wind term (PLAN 6.2).
-# meas_sigma_log is only a fallback: every detection row carries its own q_sigma_log.
+# meas_sigma_log is only a fallback: every detection with a rate carries its own q_sigma_log.
+# A detection with no published rate needs no error (decision record 0064).
 #
 # plume_sources: the sources whose plume search covers the instrument's scenes. A real fit takes
 # an instrument's passes only once one of them has written data/interim/plumes/<source>.parquet.

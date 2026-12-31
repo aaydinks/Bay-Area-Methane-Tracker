@@ -49,19 +49,30 @@ def gate2_s2_reproduction(
 
 
 def synthetic_recovery(
-    n_replicates: int = 200, n_scenario_replicates: int = 20, covariates: tuple[str, ...] = ()
+    n_replicates: int = 200,
+    n_scenario_replicates: int = 20,
+    covariates: tuple[str, ...] = (),
+    no_rate_share: float | None = None,
 ) -> bool:
+    """A ``no_rate_share`` other than the configured one is a trial: its report goes to
+    ``reports/trials``, since everything in ``reports/validation`` is published."""
     from methanewatch.config import load_project
     from methanewatch.validate import synthetic
 
     project = load_project()
-    out_root = project.resolve(project.paths.reports) / "validation"
+    folder = "validation" if no_rate_share is None else "trials"
     return synthetic.gate(
-        n_replicates, out_root, n_scenario_replicates=n_scenario_replicates, covariates=covariates
+        n_replicates,
+        project.resolve(project.paths.reports) / folder,
+        n_scenario_replicates=n_scenario_replicates,
+        covariates=covariates,
+        no_rate_share=no_rate_share,
     ).passed
 
 
-def synthetic_recovery_at_scale(n_replicates: int = 200) -> bool:
+def synthetic_recovery_at_scale(
+    n_replicates: int = 200, no_rate_share: float | None = None
+) -> bool:
     """Gate 3 with the sites, regions and pass counts of a fit of every registry site.
 
     Reads only the counts from ``interim/detections.parquet``, for the instruments a real fit
@@ -93,7 +104,7 @@ def synthetic_recovery_at_scale(n_replicates: int = 200) -> bool:
         source += f", through {pd.to_datetime(det['acquired_utc']).max().date()}"
     layout = synthetic.layout_from_detections(det, region_of, source)
     out_root = project.resolve(project.paths.reports) / "trials"
-    return synthetic.gate(n_replicates, out_root, layout=layout).passed
+    return synthetic.gate(n_replicates, out_root, layout=layout, no_rate_share=no_rate_share).passed
 
 
 def _out_root():
