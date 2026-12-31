@@ -499,6 +499,63 @@ class Sentinel2Config(_Strict):
     example: S2Example | None = None
 
 
+# --- aviris3.yaml -----------------------------------------------------------
+
+
+class Av3Window(_Strict):
+    margin_m: float = Field(gt=0)
+    min_line_coverage: float = Field(gt=0, le=1)
+
+
+class Av3Search(_Strict):
+    outline_sigma: float = Field(gt=0)
+    strong_sigma: float = Field(gt=0)
+    min_pixels: int = Field(ge=1)
+    dilate_pixels: int = Field(ge=0)
+    outline_source: str
+
+
+class Av3Controls(_Strict):
+    min_distance_landfill_m: float = Field(gt=0)
+    min_distance_plume_m: float = Field(ge=0)
+    max_distance_m: float = Field(gt=0)
+    step_m: float = Field(gt=0)
+    max_uncertainty_ratio: float = Field(ge=1)
+    quantile: float = Field(gt=0, lt=1)
+    min_controls: int = Field(ge=1)
+
+
+class Av3Rate(_Strict):
+    source: str
+    confirmed: bool = False
+    temperature_k: float = Field(gt=0)
+    outline_relative_sigma: float = Field(ge=0)
+
+
+class Av3Test(_Strict):
+    """The pass rule of decision record 0063."""
+
+    min_found_share: float = Field(gt=0, le=1)
+    max_false_share: float = Field(ge=0, lt=1)
+    min_agree_share: float = Field(gt=0, le=1)
+    median_ratio_range: tuple[float, float]
+    min_days_listed: int = Field(ge=1)
+    min_days_none: int = Field(ge=1)
+    min_days_rate: int = Field(ge=1)
+
+
+class Aviris3Config(_Strict):
+    """NASA AVIRIS-3 methane images: windows, plume search and its test."""
+
+    collection: str
+    concept_id: str
+    window: Av3Window
+    search: Av3Search
+    controls: Av3Controls
+    rate: Av3Rate
+    test: Av3Test
+
+
 # --- data_terms.yaml --------------------------------------------------------
 
 
@@ -648,3 +705,8 @@ def load_data_terms(config_dir: Path = CONFIG_DIR) -> DataTermsConfig:
 @lru_cache
 def load_metrics(config_dir: Path = CONFIG_DIR) -> MetricsConfig:
     return MetricsConfig.model_validate(_read("metrics.yaml", config_dir))
+
+
+@lru_cache
+def load_aviris3(config_dir: Path = CONFIG_DIR) -> Aviris3Config:
+    return Aviris3Config.model_validate(_read("aviris3.yaml", config_dir))
