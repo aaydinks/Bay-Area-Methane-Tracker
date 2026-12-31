@@ -1,6 +1,6 @@
 # PR #131: The two fits are remade with the newly read Carbon Mapper passes and named
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/131)
+**Status:** merged 2026-12-30 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/131)
 
 ## In one sentence
 
