@@ -7,7 +7,7 @@ import pytest
 from shapely.geometry import box
 
 from methanewatch.config import load_project
-from methanewatch.coverage import build
+from methanewatch.coverage import build, plume_gaps
 from methanewatch.sites import registry
 from methanewatch.validate import gate1
 
@@ -92,6 +92,8 @@ def test_pipeline_on_fixture(tmp_path):
         "s2_tile_fallback": 0,
         "detections": 1,
         "unmatched_plumes": 1,
+        "plumes_scene_missing": 1,  # p3 falls on a day with no scene
+        "plumes_without_pass": {plume_gaps.NOT_LISTED: {"emit": {"plumes": 1, "landfill_days": 1}}},
     }
     att = pd.read_parquet(interim / "plumes_attributed.parquet").set_index("plume_id")
     assert att.loc["p2", "attribution"] == "ambiguous"  # compost facility within the buffer
