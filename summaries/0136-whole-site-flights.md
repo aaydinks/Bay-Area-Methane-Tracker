@@ -1,6 +1,6 @@
 # PR #136: Published flights that measured a whole landfill
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/136)
+**Status:** merged 2026-12-30 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/136)
 
 ## In one sentence
 
