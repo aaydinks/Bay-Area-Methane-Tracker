@@ -1,10 +1,11 @@
 """What the fit of the earlier aircraft passes rests on (decision record 0060).
 
 Aircraft campaigns flew over a landfill on a few days in a few years, so most landfills have too
-few passes for a number. This report says how many, how the passes are spread, and what one
-known weakness changes: a pass whose only plumes have no listed rate enters the model as a pass
-that saw nothing, as it does in the current period. A refit without those passes shows the size
-of that. There is no pass mark.
+few passes for a number. This report says how many, how the passes are spread, and how much
+rests on the passes whose only plumes have no listed rate. They enter the model as detections of
+unknown size, as in the current period (decision record 0064); in a fit made before that rule,
+as passes that saw nothing. A refit without those passes shows what they change. There is no
+pass mark.
 
 The report under ``reports/validation`` is public, so it holds overall figures only (ADR 0038).
 Its manifest names the period, which keeps it off the website (``publish.validation``).
@@ -28,11 +29,16 @@ from methanewatch.validate.gate4 import _fit_passes, _fit_settings, _write
 WITHOUT_UNRATED = "without-unrated"
 
 
+def unrated_only(det: pd.DataFrame) -> pd.Series:
+    """Passes whose only plumes have no rate, however the fit's table marks them."""
+    return (det["n_unrated"] > 0) & det["q_obs_kg_hr"].isna()
+
+
 def spread(det: pd.DataFrame) -> pd.DataFrame:
     """Per landfill: passes, passes with a plume, and how many calendar months they fall in."""
     t = pd.to_datetime(det["acquired_utc"], utc=True)
     d = det.assign(month=t.dt.strftime("%Y-%m"), year=t.dt.year)
-    d["unrated_only"] = (d["n_unrated"] > 0) & ~d["detected"]
+    d["unrated_only"] = unrated_only(d)
     return d.groupby("site_id").agg(
         passes=("detected", "size"),
         with_plume=("detected", "sum"),
@@ -69,7 +75,8 @@ def report(
     given = est["status"] != "insufficient_data"
     why = why_insufficient(est, cfg.insufficient_data)
 
-    unrated = (det["n_unrated"] > 0) & ~det["detected"]
+    unrated = unrated_only(det)
+    as_detections = bool(det.loc[unrated, "detected"].all())
     kept = det[~unrated].reset_index(drop=True)
     refit = None
     if unrated.any() and set(kept["site_id"]) == set(det["site_id"]):
@@ -111,7 +118,7 @@ def report(
 
     by_inst = (
         det.groupby("instrument")
-        .agg(passes=("detected", "size"), seen=("detected", "sum"))
+        .agg(passes=("detected", "size"), seen=("q_obs_kg_hr", "count"))
         .assign(
             q50=lambda d: [f"{instruments.instruments[k].pod.q50_kg_hr:g}" for k in d.index],
             landfills=det.groupby("instrument")["site_id"].nunique(),
@@ -135,8 +142,8 @@ def report(
         "",
         f"**{int(given.sum())} of {len(est)} landfills end with an estimate; "
         f"{int((~given).sum())} are marked insufficient data.** The fit holds {len(det)} usable "
-        f"passes from {t.min():%Y-%m-%d} to {t.max():%Y-%m-%d}, {int(det['detected'].sum())} of "
-        "them with a plume that has a rate.",
+        f"passes from {t.min():%Y-%m-%d} to {t.max():%Y-%m-%d}, "
+        f"{int(det['q_obs_kg_hr'].count())} of them with a plume that has a rate.",
         "",
         f"- Passes for each landfill: {sites['passes'].min()} to {sites['passes'].max()}, "
         f"middle value {sites['passes'].median():g}.",
@@ -155,9 +162,14 @@ def report(
         "## Passes whose plumes have no rate",
         "",
         f"On {int(unrated.sum())} passes at {det.loc[unrated, 'site_id'].nunique()} landfills "
-        "Carbon Mapper lists a plume but gives none of them a rate. The model needs a rate, so "
-        "such a pass counts as one that saw nothing, by the rule the current period uses. That "
-        "pulls the emitting share down.",
+        "Carbon Mapper lists a plume but gives none of them a rate. "
+        + (
+            "Such a pass counts as a detection of unknown size, by the rule the current period "
+            "uses (decision record 0064)."
+            if as_detections
+            else "This fit was made before decision record 0064 and counts such a pass as one "
+            "that saw nothing. That pulls the emitting share down."
+        ),
     ]
     if changes:
         lines += [

@@ -129,7 +129,7 @@ def test_a_pass_total_follows_the_current_rule():
     assert (counts["fit_passes"], counts["fit_detections"]) == (2, 1)
 
 
-def test_a_pass_whose_plumes_have_no_rate_saw_nothing_but_is_counted_as_such():
+def test_a_pass_whose_plumes_have_no_rate_is_a_detection_with_no_rate():
     _, det, counts = _older(
         [
             ("l1-A", "l1", "inside", 100.0, 30.0),
@@ -138,8 +138,8 @@ def test_a_pass_whose_plumes_have_no_rate_saw_nothing_but_is_counted_as_such():
         ]
     )
     first, second = det.sort_values("acquired_utc").itertuples()
-    assert first.detected and first.n_unrated == 1
-    assert not second.detected and second.n_unrated == 1
+    assert first.detected and first.q_obs_kg_hr == 100 and first.n_unrated == 1
+    assert second.detected and np.isnan(second.q_obs_kg_hr) and second.n_unrated == 1
     assert counts["fit_passes_whose_only_plumes_have_no_rate"] == 1
 
 
@@ -372,14 +372,20 @@ def test_the_catalogue_describes_the_rows_as_they_are_written():
 # --- the report ----------------------------------------------------------------------------
 
 
-def test_the_report_gives_overall_figures_and_names_no_landfill(tmp_path, monkeypatch):
+@pytest.mark.parametrize("since_0064", [True, False], ids=["current-rule", "older-fit"])
+def test_the_report_gives_overall_figures_and_names_no_landfill(tmp_path, monkeypatch, since_0064):
     project = _earlier_run(
         tmp_path,
         diagnostics={"ok": True, "rhat_max": 1.0, "ess_bulk_min": 900.0, "divergences": 0},
     )
     a = _earlier_detections(12).assign(site_id="newby-island")
     b = _earlier_detections(4).assign(site_id="sonoma-central")
-    b = b.assign(detected=False, q_obs_kg_hr=np.nan, n_unrated=[1, 0, 0, 0])
+    b = b.assign(
+        detected=[since_0064, False, False, False],
+        q_obs_kg_hr=np.nan,
+        q_sigma_log=np.nan,
+        n_unrated=[1, 0, 0, 0],
+    )
     det = pd.concat([a, b.assign(overpass_id=b["overpass_id"] + "b")], ignore_index=True)
     det.to_parquet(tmp_path / "processed" / "runs" / "fit-e-detections.parquet")
     kept = {}
@@ -395,6 +401,11 @@ def test_the_report_gives_overall_figures_and_names_no_landfill(tmp_path, monkey
     assert "**1 of 2 landfills end with an estimate; 1 are marked" in text
     assert "Passes for each landfill: 4 to 12" in text
     assert "x1.10 to x1.10" in text
+    assert (
+        "On 1 passes at 1 landfills" in text and ", 6 of them with a plume that has a rate" in text
+    )
+    assert ("counts as a detection of unknown size" in text) == since_0064
+    assert ("as one that saw nothing" in text) != since_0064
     for private in ("newby", "sonoma", "8000", "8,000", "12000", "12,000"):
         assert private not in text.lower()
     written = tmp_path / "processed" / "validation" / "earlier-period"

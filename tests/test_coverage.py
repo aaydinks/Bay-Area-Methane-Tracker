@@ -140,6 +140,64 @@ def test_build_detections_averages_repeat_scenes_in_a_day():
     assert row["q_sigma_log"] == pytest.approx(np.sqrt(np.log1p(var / 600**2)))
 
 
+def test_a_pass_whose_plumes_have_no_rate_is_a_detection():
+    plumes = plume_table()
+    # Pass 1 at site a: one plume with a rate, one without. Pass 2: two plumes, no rate.
+    # Then a plume with no rate on site b's unusable pass.
+    plumes["acquired_utc"] = pd.to_datetime(
+        ["2025-03-01T18:00Z", "2025-03-01T18:00Z", "2025-03-01T18:00Z", "2025-04-01T18:00Z"],
+        utc=True,
+    )
+    plumes = pd.concat(
+        [plumes, plumes.tail(1).assign(plume_id="p5", attribution="buffer")], ignore_index=True
+    )
+    plumes["q_kg_hr"] = [300.0, None, None, None, None]
+    plumes["q_sigma_kg_hr"] = [30.0, None, None, None, None]
+    det, unmatched = build_detections(overpass_table(), plumes)
+    det = det.set_index("overpass_id")
+
+    mixed = det.loc["a:emit:2025-03-01"]  # the rate comes from the rated plume alone
+    assert mixed["detected"] and mixed["q_obs_kg_hr"] == 300 and mixed["n_plumes"] == 1
+    assert mixed["n_unrated"] == 1 and not mixed["multi_plume"]
+
+    unrated = det.loc["a:emit:2025-04-01"]
+    assert unrated["detected"] and unrated["multi_plume"]
+    assert pd.isna(unrated["q_obs_kg_hr"]) and pd.isna(unrated["q_sigma_log"])
+    assert (unrated["n_plumes"], unrated["n_scenes"], unrated["n_unrated"]) == (2, 1, 2)
+
+    # A plume on a usable pass is counted, rate or not; only p3 has no usable pass
+    assert unmatched[["plume_id", "reason"]].to_numpy().tolist() == [["p3", "no usable overpass"]]
+
+
+def test_ambiguous_plumes_with_no_rate_do_not_mark_a_pass():
+    plumes = plume_table().assign(q_kg_hr=np.nan, q_sigma_kg_hr=np.nan, attribution="ambiguous")
+    det, unmatched = build_detections(overpass_table(), plumes)
+    assert not det["detected"].any() and (det["n_unrated"] == 0).all()
+    assert unmatched.empty
+
+
+def test_a_scene_with_only_unrated_plumes_is_left_out_of_the_days_mean():
+    # Three aircraft lines in a day; the third saw a plume with no rate. The day's rate stays
+    # the mean of the two lines that have one: the third is unknown, not zero.
+    ov = overpass_table().assign(instrument="aircraft")
+    ov["overpass_id"] = ov["overpass_id"].str.replace("emit", "aircraft")
+    plumes = pd.DataFrame(
+        {
+            "plume_id": ["l1", "l2", "l3"],
+            "source": "carbonmapper",
+            "instrument": "aircraft",
+            "acquired_utc": pd.date_range("2025-03-01T18:00Z", periods=3, freq="1h"),
+            "q_kg_hr": [400.0, 800.0, None],
+            "q_sigma_kg_hr": [40.0, 80.0, None],
+            "site_id": "a",
+            "attribution": "inside",
+        }
+    )
+    row = build_detections(ov, plumes)[0].set_index("overpass_id").loc["a:aircraft:2025-03-01"]
+    assert row["q_obs_kg_hr"] == pytest.approx(600)
+    assert (row["n_plumes"], row["n_scenes"], row["n_unrated"]) == (2, 2, 1)
+
+
 def test_q_sigma_log_moment_match():
     got = q_sigma_log(pd.Series([100.0]), pd.Series([50.0])).iloc[0]
     assert got == pytest.approx(np.sqrt(np.log(1.25)))

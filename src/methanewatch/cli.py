@@ -1228,6 +1228,15 @@ def validate_synthetic(
             "otherwise). The report goes to reports/trials, which is not published."
         ),
     ] = False,
+    no_rate_share: Annotated[
+        float | None,
+        typer.Option(
+            min=0,
+            max=0.99,
+            help="Share of simulated detections that lose their rate (ADR 0064), in place of the "
+            "one in config/synthetic.yaml. The report then goes to reports/trials.",
+        ),
+    ] = None,
 ) -> None:
     """Gate 3: 90% intervals cover the truth 85-95% of the time on simulated data."""
     from methanewatch.validate import gates
@@ -1236,11 +1245,13 @@ def validate_synthetic(
         if covariates:
             typer.secho("--at-scale brings its own region term; drop --covariates", err=True)
             raise typer.Exit(code=1)
-        _gate(_run_or_exit(gates.synthetic_recovery_at_scale, replicates or (5 if quick else 200)))
+        n = replicates or (5 if quick else 200)
+        _gate(_run_or_exit(gates.synthetic_recovery_at_scale, n, no_rate_share))
         return
     n = replicates or (20 if quick else 200)
     names = tuple(c.strip() for c in covariates.split(",") if c.strip()) if covariates else ()
-    _gate(_run(gates.synthetic_recovery, n, 0 if quick else scenario_replicates, names))
+    scenarios = 0 if quick else scenario_replicates
+    _gate(_run(gates.synthetic_recovery, n, scenarios, names, no_rate_share))
 
 
 @validate_app.command("holdout")

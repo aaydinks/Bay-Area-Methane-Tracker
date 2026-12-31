@@ -84,10 +84,17 @@ detections = pa.DataFrameSchema(
         "q_obs_kg_hr": pa.Column(float, pa.Check.gt(0), nullable=True),
         "q_sigma_log": pa.Column(float, pa.Check.gt(0), nullable=True),
     },
-    checks=pa.Check(
-        lambda df: df["detected"] == df["q_obs_kg_hr"].notna(),
-        error="q_obs_kg_hr must be set exactly when detected is True",
-    ),
+    # A detection may have no rate: some plumes are published without one (ADR 0064)
+    checks=[
+        pa.Check(
+            lambda df: df["detected"] | df["q_obs_kg_hr"].isna(),
+            error="q_obs_kg_hr must be missing when detected is False",
+        ),
+        pa.Check(
+            lambda df: df["q_obs_kg_hr"].notna() | df["q_sigma_log"].isna(),
+            error="q_sigma_log must be missing when q_obs_kg_hr is",
+        ),
+    ],
     strict=False,
     coerce=True,
 )

@@ -6,6 +6,11 @@ model, and records whether each site's 90% interval contains the truth for
 f, Qbar and E. Pass when pooled coverage of every quantity is inside the
 target band and few fits fail diagnostics.
 
+Some real plumes are published without a rate, so a share of the simulated detections
+(``no_rate_share``) lose theirs before the fit (ADR 0064). Which ones is drawn from a
+generator of its own: the same seed gives the same worlds whatever the share, so runs with
+and without it can be compared fit by fit.
+
 At scale (ADR 0023) the simulated sites take the shape of a real fit instead of the
 ten sites in ``config/synthetic.yaml``: as many sites, in the same regions, each with
 the number of passes the real table has for it, and the model carries the region
@@ -119,6 +124,8 @@ def fit_replicate(
     if schedule is None:
         schedule = simulate.poisson_schedule(sites["site_id"].tolist(), syn, rng)
     det = simulate.simulate_detections(sites, schedule, syn, rng)
+    if syn.no_rate_share:
+        det = simulate.without_rates(det, syn.no_rate_share, np.random.default_rng([seed, 1]))
     data = persistence.prepare(
         det,
         model_grid(syn, cfg),
@@ -140,6 +147,7 @@ def fit_replicate(
             "site_id": data.site_ids,
             "n_overpasses": data.n_overpasses.sum(axis=1),
             "n_detections": data.n_overpasses.sum(axis=1) - data.n_nondetect.sum(axis=1),
+            "n_with_rate": det.groupby("site_id")["q_obs_kg_hr"].count()[data.site_ids].to_numpy(),
             "diag_ok": diag.ok,
             "rhat_max": diag.rhat_max,
             "ess_bulk_min": diag.ess_bulk_min,
@@ -164,14 +172,17 @@ def run(
     progress: bool = True,
     covariates: Sequence[str] = (),
     layout: Layout | None = None,
+    no_rate_share: float | None = None,
 ) -> pd.DataFrame:
     """Fit ``n_replicates`` simulated worlds.
+
+    ``no_rate_share`` replaces the share of ``config/synthetic.yaml``.
 
     With ``layout``, each has that layout's sites, regions and passes, the region terms are the
     covariates, and the chains are as long as a real fit's (``config/model.yaml``): the test
     stands in for that fit, and there are few enough fits to afford it.
     """
-    cfg, syn = load_model(), load_synthetic()
+    cfg, syn = load_model(), _with_share(load_synthetic(), no_rate_share)
     if layout is not None:
         if covariates:
             raise ValueError("a layout brings its own region terms; give no other covariates")
@@ -216,9 +227,19 @@ def run(
     return pd.concat(frames, ignore_index=True)
 
 
-def run_scenarios(n_replicates: int, *, seed: int = 1) -> pd.DataFrame:
+def _with_share(syn: SyntheticConfig, no_rate_share: float | None) -> SyntheticConfig:
+    if no_rate_share is None:
+        return syn
+    if not 0 <= no_rate_share < 1:
+        raise ValueError(f"no_rate_share must be at least 0 and below 1, not {no_rate_share}")
+    return syn.model_copy(update={"no_rate_share": no_rate_share})
+
+
+def run_scenarios(
+    n_replicates: int, *, seed: int = 1, no_rate_share: float | None = None
+) -> pd.DataFrame:
     """Fixed-truth cases (reported, not gated)."""
-    cfg, syn = load_model(), load_synthetic()
+    cfg, syn = load_model(), _with_share(load_synthetic(), no_rate_share)
     rng = np.random.default_rng(seed)
     sites = simulate.sites_from_scenarios(syn)
     frames = [
@@ -332,6 +353,8 @@ def write_report(
     band = syn.coverage_target
     n_sites = gate.n_site_fits // gate.n_fits
     extra = {"n_replicates": gate.n_fits, "gate": asdict(gate), "covariates": list(covariates)}
+    n_det, n_rated = int(results["n_detections"].sum()), int(results["n_with_rate"].sum())
+    extra["detections"] = {"total": n_det, "no_rate": n_det - n_rated}
     shape: list[str] = []
     if layout is not None:
         per_site = (
@@ -411,6 +434,9 @@ def write_report(
         if covariates
         else "Site covariates: none.",
         "",
+        f"Detections with no rate: {n_det - n_rated:,} of {n_det:,} "
+        f"({(n_det - n_rated) / max(n_det, 1):.1%}), chosen by chance (ADR 0064).",
+        "",
         "| Quantity | Coverage | 95% Wilson interval |",
         "|---|---|---|",
         *[
@@ -459,12 +485,17 @@ def gate(
     n_scenario_replicates: int = 0,
     covariates: Sequence[str] = (),
     layout: Layout | None = None,
+    no_rate_share: float | None = None,
 ) -> GateResult:
     """Run the test and write its report under ``out_root``: ``synthetic/`` for the ten made-up
     sites, ``synthetic-scale/`` with a ``layout``."""
     run_id = new_id("synthetic")
-    results = run(n_replicates, covariates=covariates, layout=layout)
-    scenarios = run_scenarios(n_scenario_replicates) if n_scenario_replicates else None
+    results = run(n_replicates, covariates=covariates, layout=layout, no_rate_share=no_rate_share)
+    scenarios = (
+        run_scenarios(n_scenario_replicates, no_rate_share=no_rate_share)
+        if n_scenario_replicates
+        else None
+    )
     result = evaluate(results, load_synthetic())
     if layout is not None:
         covariates = layout.covariates

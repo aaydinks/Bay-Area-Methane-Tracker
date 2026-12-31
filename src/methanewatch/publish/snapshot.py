@@ -580,14 +580,18 @@ def build(
         pl = pd.concat([f for f in (pl, complexes) if f is not None], ignore_index=True)
     # detections.parquet pools plumes from every source, so a pass by an open instrument can
     # carry a rate from Carbon Mapper's copy of the same plume. Those passes are counted again
-    # from the plumes of unrestricted sources only, with the coverage step's own rule.
+    # from the plumes of unrestricted sources only, with the coverage step's own rule. NASA's
+    # complexes count here only once their plume table exists, as in the coverage step: a plume
+    # with no rate marks its pass (ADR 0064), and until then the model counts none of them.
     pass_restricted = ov["instrument"].isin(restricted_instruments)
     recorded = _pass_detections(ov, det)
+    open_plumes = pl
+    if pl is not None:
+        open_plumes = pl[~pl["source"].isin(restricted_sources)]
+        if complexes is not None and not (interim / "plumes" / "emit-v2.parquet").exists():
+            open_plumes = open_plumes[~open_plumes["plume_id"].isin(complexes["plume_id"])]
     open_only = _pass_detections(
-        ov,
-        build_detections(ov, pl[~pl["source"].isin(restricted_sources)])[0]
-        if pl is not None
-        else pd.DataFrame(),
+        ov, build_detections(ov, open_plumes)[0] if pl is not None else pd.DataFrame()
     )
     seen = {c: recorded[c].where(pass_restricted, open_only[c]) for c in recorded.columns}
     # The tile figure and the source of valid_frac (ADR 0014). Overpass tables written before

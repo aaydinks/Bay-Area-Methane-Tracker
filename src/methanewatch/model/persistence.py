@@ -7,6 +7,11 @@ while emitting (Normal(mu_s, sigma) in x, truncated to the grid):
   non-detect: log(1 - f_s r_j A_sj)
   detect:     log f_s + log r_j
               + log sum_k w_k h_s(x_k) POD_j(q_k) LogNormal(q_obs | x_k, tau_i)
+  detect, no rate published:
+              log f_s + log r_j + log A_sj
+
+The last is the detection term summed over every rate that could have been reported: the
+measurement kernel integrates to 1 over q_obs (decision record 0064).
 
 Non-detections enter as counts per (site, instrument), so the cost scales with
 the number of detections, not overpasses.
@@ -47,7 +52,7 @@ class ModelData:
     n_nondetect: np.ndarray  # (S, J)
     det_site: np.ndarray  # (D,) site index of each detection
     det_inst: np.ndarray  # (D,) instrument index of each detection
-    log_meas: np.ndarray  # (D, K) log LogNormal(q_obs | x_k, tau)
+    log_meas: np.ndarray  # (D, K) log LogNormal(q_obs | x_k, tau); 0 where no rate is published
 
     @property
     def n_sites(self) -> int:
@@ -66,7 +71,8 @@ def prepare(
     """Turn a ``schemas.detections`` table into model arrays.
 
     ``q_sigma_log`` on a detection overrides the instrument's default
-    measurement error.
+    measurement error. A detection with a missing ``q_obs_kg_hr`` is one whose rate is not
+    published: it gets no measurement kernel and needs no error.
     """
     site_ids = sorted(detections["site_id"].unique())
     instruments = sorted(detections["instrument"].unique())
@@ -88,6 +94,9 @@ def prepare(
     np.add.at(n_nd, (si[~detected], ji[~detected]), 1)
 
     det = detections.loc[detected]
+    rated = det["q_obs_kg_hr"].notna().to_numpy()
+    log_meas = np.zeros((len(det), grid.x.size))  # log 1: no kernel where no rate is published
+    det = det.loc[rated]
     tau = det["q_sigma_log"].astype(float).to_numpy()
     default_tau = det["instrument"].map(meas_sigma_log).astype(float).to_numpy()
     tau = np.where(np.isnan(tau), default_tau, tau)
@@ -95,7 +104,7 @@ def prepare(
         raise ValueError("detections without q_sigma_log and no instrument default")
     log_q = np.log(det["q_obs_kg_hr"].to_numpy(float))
     z = (log_q[:, None] - grid.x[None, :]) / tau[:, None]
-    log_meas = -0.5 * z**2 - np.log(tau)[:, None] - log_q[:, None] - 0.5 * LOG_2PI
+    log_meas[rated] = -0.5 * z**2 - np.log(tau)[:, None] - log_q[:, None] - 0.5 * LOG_2PI
 
     return ModelData(
         site_ids=site_ids,

@@ -37,6 +37,11 @@ instruments:
     release_prob: 1.0
     overpasses_per_year: 50
 
+# Share of simulated detections that lose their rate before the Gate 3 fit, because some real
+# plumes are published without one: 29 of the 176 usable passes with a plume on 2026-12-30
+# (decision record 0064). `mw validate synthetic --no-rate-share 0` runs without it.
+no_rate_share: 0.165
+
 # Shorter chains than real fits; the coverage test runs hundreds of fits.
 sampler:
   chains: 4

@@ -5,6 +5,8 @@ Each usable Sentinel-2 overpass is paired with a usable reference overpass
 preferring the closest in time. Results are binned by the reference rate:
 
 - hit rate: Sentinel-2 detected when the reference saw a plume;
+- a reference plume with no published rate fits no bin, so those pairs get a row of their own
+  (decision record 0064);
 - false-positive rate: Sentinel-2 detected when the reference had a usable
   overpass and saw nothing.
 
@@ -21,6 +23,7 @@ from methanewatch.validate.synthetic import wilson
 
 RATE_BINS = [0, 500, 1000, 2000, 5000, np.inf]
 RATE_LABELS = ["<500", "500-1000", "1000-2000", "2000-5000", ">5000"]
+NO_RATE = "rate not published"
 REFERENCE = ("tanager1", "aircraft", "emit")
 
 
@@ -45,9 +48,10 @@ def pair(det: pd.DataFrame, max_days: float = 1.0) -> pd.DataFrame:
 def summarize(pairs: pd.DataFrame) -> pd.DataFrame:
     """Hit and false-positive rates by reference-rate bin."""
     hits = pairs[pairs["ref_detected"].astype(bool)].copy()
-    hits["bin"] = pd.cut(hits["ref_q_obs_kg_hr"], RATE_BINS, labels=RATE_LABELS, right=False)
+    bins = pd.cut(hits["ref_q_obs_kg_hr"], RATE_BINS, labels=RATE_LABELS, right=False)
+    hits["bin"] = bins.astype(object).where(hits["ref_q_obs_kg_hr"].notna(), NO_RATE)
     rows = []
-    for label in RATE_LABELS:
+    for label in [*RATE_LABELS, NO_RATE]:
         g = hits[hits["bin"] == label]
         k, n = int(g["detected"].sum()), len(g)
         lo, hi = wilson(k, n)

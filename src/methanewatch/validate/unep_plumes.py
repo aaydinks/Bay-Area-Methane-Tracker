@@ -285,12 +285,15 @@ def report_text(report_id: str, pull: dict, s: dict) -> str:
         f"{p['recorded_no_plume_after_carbon_mappers_list']} usable EMIT passes recorded with no "
         "plume after it. They rest on NASA's outlines, which the model does not read (decision "
         "record 0057).",
-        f"- On {m['carbon_mapper_with_no_rate']} of the {m['days']} Carbon Mapper itself lists a "
-        "plume but gives no rate. The project's detection step needs a rate, so it records such "
-        "a pass as having no plume.",
         f"- UNEP credits {m['credited_to_nasa_by_unep']} of the {m['days']} to NASA's EMIT team, "
         "so that is NASA's sighting and not a separate one.",
     ]
+    if m["carbon_mapper_with_no_rate"]:
+        lines.append(
+            f"- On {m['carbon_mapper_with_no_rate']} of the {m['days']} Carbon Mapper itself lists "
+            "a plume but gives no rate. The pass table was built before decision record 0064, "
+            "which counts such a pass as a detection: run `mw coverage build`."
+        )
     if m["at_or_above_the_assumed_90_percent_rate"] is not None:
         lines.append(
             f"- On {m['at_or_above_the_assumed_90_percent_rate']} of the {m['days']} UNEP's own "
