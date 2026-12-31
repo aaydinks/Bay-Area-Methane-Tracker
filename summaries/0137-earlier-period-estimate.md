@@ -1,6 +1,6 @@
 # PR #137: An estimate for 2017 to 2022 from older aircraft flights
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/137)
+**Status:** merged 2026-12-30 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/137)
 
 ## In one sentence
 
