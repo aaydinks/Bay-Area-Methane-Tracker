@@ -247,7 +247,7 @@ def test_a_fit_that_pools_regions_stops_without_the_region_term(tmp_path, monkey
     assert manifest["covariates"]["names"] == ["north_valley"]
     assert manifest["covariates"]["center"]["north_valley"] == pytest.approx(1 / 3)
     # A fit that pools regions gets longer chains; the manifest records them
-    assert manifest["sampler"]["draws"] == load_model().covariates.pooled_draws == 3000
+    assert manifest["sampler"]["draws"] == load_model().covariates.pooled_draws == 6000
 
 
 def test_a_fit_of_one_region_needs_no_term_and_refuses_one(tmp_path, monkeypatch):
@@ -305,6 +305,6 @@ def test_only_a_pooled_fit_gets_the_longer_chains():
     assert cfg.covariates.sampler(usual, active=False) is usual
     assert cfg.covariates.sampler(usual, active=True).draws == usual.draws
     pooled = cfg.covariates.sampler(usual, active=True, pooled=True)
-    assert pooled.draws == 3000 and pooled.tune == usual.tune and pooled.chains == usual.chains
-    longer = usual.model_copy(update={"draws": 5000})
-    assert cfg.covariates.sampler(longer, active=True, pooled=True).draws == 5000  # never shortened
+    assert pooled.draws == 6000 and pooled.tune == usual.tune and pooled.chains == usual.chains
+    longer = usual.model_copy(update={"draws": 9000})
+    assert cfg.covariates.sampler(longer, active=True, pooled=True).draws == 9000  # never shortened
