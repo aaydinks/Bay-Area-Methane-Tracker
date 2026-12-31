@@ -140,3 +140,20 @@ export const MODELLED: Record<string, string> = {
   'climate-trace':
     "Climate TRACE, a coalition of research groups, publishes its own model of each landfill's emissions. These are its figures, not measurements and not this project's estimate. They are shown here as outside context only: they are not part of this project's estimate above, not compared with it and not used to rank landfills.",
 };
+
+// Published flights that measured a landfill's whole methane emission on one day (ADR 0058).
+// Their rows are stored as context, but they get their own section on a landfill's page, never
+// the section about the area around it. `note` is printed at the top of a source's list, and
+// `none` where that source has no flight at the landfill: it speaks for that source only,
+// because a public build leaves the other one out.
+export const WHOLE_SITE_FLIGHTS: Record<string, { note: string; none: string; licence?: { name: string; url: string } }> = {
+  'guha-2020-flights': {
+    note: 'A published study flew an aircraft around ten Bay Area landfills and measured all the methane leaving each one on the day.',
+    none: 'This study did not fly around this landfill.',
+    licence: { name: 'Creative Commons Attribution-NonCommercial 4.0', url: 'https://creativecommons.org/licenses/by-nc/4.0/' },
+  },
+  'carb-flights': {
+    note: 'More flights by the same method, from reports to the California Air Resources Board.',
+    none: 'These reports list no further flight around this landfill.',
+  },
+};

@@ -452,6 +452,37 @@ sources:
     checked_on: 2026-10-31
     terms_url: "https://huggingface.co/datasets/tacofoundation/cloudsen12"
     credit_line: "CloudSEN12+ (Aybar et al. 2024, Data in Brief 56:110852), CC0"
+  # Published flights that measured a landfill's whole methane emission on one day (ADR 0058).
+  # Two entries because the terms differ. The figures of the two are never combined.
+  guha-2020-flights:
+    display_name: "Whole-landfill methane flights, 2016 to 2019 (Guha et al. 2020)"
+    instruments: []
+    raw_publishable: true
+    derived_publishable: true
+    # Read 2026-12-30: the publisher's record of the paper's Supporting Information
+    # (https://api.figshare.com/v2/articles/12674546, ACS Publications on figshare) gives the
+    # licence as "CC BY-NC 4.0". The project is non-commercial. Each pull keeps that record and
+    # stops if the licence has changed.
+    confirmed: true
+    checked_on: 2026-12-30
+    terms_url: "https://creativecommons.org/licenses/by-nc/4.0/"
+    credit_line: "Guha et al. 2020, Environmental Science & Technology, Supporting Information table S4 (doi.org/10.1021/acs.est.0c01212.s001), CC BY-NC 4.0. This project matched the flights to its list of landfills and worked out each landfill's middle value and range."
+  carb-flights:
+    display_name: "Whole-landfill methane flights, 2017 to 2021 (reports to the California Air Resources Board)"
+    instruments: []
+    raw_publishable: false
+    derived_publishable: false
+    # Three reports on CARB's site: contracts 16RD018 and 18RD032 (Scientific Aviation) and
+    # 16ISD006 (Cal Poly, with CalRecycle contract DRR16109). None states a licence. CARB's
+    # "Privacy & Conditions of Use" (effective 2026-06-25, read 2026-12-30) says: "we ask you not
+    # to lift information from this site for placement on another website." Whether figures from
+    # the reports may be shown: check, by asking CARB. Until then these rows stay in review
+    # copies, and none of the figures is written into this repository.
+    display_publishable: false
+    confirmed: false
+    checked_on: 2026-12-30
+    terms_url: "https://ww2.arb.ca.gov/privacy-conditions-use"
+    credit_line: "Scientific Aviation reports to the California Air Resources Board (16RD018, 18RD032) and California Polytechnic State University for CalRecycle and the Board (16ISD006)"
   unep-plumes:
     display_name: "UNEP Eye on Methane, plumes listed in satellite scenes"
     # No instrument of the methane model: a list of detections, never a pass (ADR 0059).

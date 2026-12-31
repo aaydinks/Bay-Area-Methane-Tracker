@@ -885,6 +885,14 @@ A plume never creates a pass, so a plume on a day the pass table does not hold d
 
 The last case is a warning, not a failure: the tables are still built. A scheduled run that finds one loads its copy as a draft and stops at `review`, as it does when the official fit no longer matches.
 
+### 18.6 Flights that measured a whole landfill (ADR 0058)
+
+- **Source:** four documents that list aircraft flights of 2016 to 2021 around landfills: Guha et al. 2020 (Supporting Information, table S4) and three reports on CARB's site (16RD018, 16ISD006, 18RD032). Each flight gives the landfill's whole methane emission on one day, in kg/hr, with an uncertainty.
+- **Step:** `mw ingest whole-site-flights` downloads them, reads the tables, checks each against other figures in the same document, matches names through `data/registry/whole_site_flights_crosswalk.csv` and counts a flight listed twice once. `--offline` rebuilds from the newest pull. First pull: 92 usable flights at 16 landfills; none at Acme Fill or Shoreline.
+- **On the landfill's page:** a section of their own with each flight, the number of flights, their years, the middle value and the range. It says these are whole-site totals on single days, not comparable one to one with the estimate. They are never a pass, a detection or an input of a fit.
+- **Terms:** Guha et al. is open (CC BY-NC 4.0). The three reports state no licence, so their figures stay in review copies and out of the repository.
+- **Open:** a hand check of every row; CARB's answer on reuse.
+
 ### 18.8 UNEP's plume list, a second list of detections (ADR 0059)
 
 - **Source:** the plume file of UNEP's Eye on Methane site, one open zip replaced in place (checked live 2026-12-30). It lists plumes only. It does not say which scenes were searched.
