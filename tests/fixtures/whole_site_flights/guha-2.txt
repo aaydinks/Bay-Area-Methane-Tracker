@@ -1,0 +1,19 @@
+S22
+323 Table S4: Summary of airplane-measured facility-scale emissions rate over ten SFBA landfills 
+327 measurement flight. 
+Methane 
+Mass Rate
+Measurement 
+Uncertainty
+ BAAQMD 
+Inventory 
+EPA 
+GHGRPFacility Campaign Date
+(kg/h)
+BAAQMD 11/09/2016 2100 400 1000 812
+ARB &
+CalRecycle 12/07/2017 1300 500 900 778
+Altamont
+BAAQMD 5/10/2018 1700 260 800 144Newby BAAQMD 05/11/2018 800 150 200 160
+Island 
+ARB 6/12/2019 900 210 200 700

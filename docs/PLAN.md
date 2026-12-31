@@ -885,7 +885,25 @@ A plume never creates a pass, so a plume on a day the pass table does not hold d
 
 The last case is a warning, not a failure: the tables are still built. A scheduled run that finds one loads its copy as a draft and stops at `review`, as it does when the official fit no longer matches.
 
-### 18.7 NASA's reviewed EMIT plumes (ADR 0061)
+### 18.6 Flights that measured a whole landfill (ADR 0058)
+
+- **Source:** four documents that list aircraft flights of 2016 to 2021 around landfills: Guha et al. 2020 (Supporting Information, table S4) and three reports on CARB's site (16RD018, 16ISD006, 18RD032). Each flight gives the landfill's whole methane emission on one day, in kg/hr, with an uncertainty.
+- **Step:** `mw ingest whole-site-flights` downloads them, reads the tables, checks each against other figures in the same document, matches names through `data/registry/whole_site_flights_crosswalk.csv` and counts a flight listed twice once. `--offline` rebuilds from the newest pull. First pull: 92 usable flights at 16 landfills; none at Acme Fill or Shoreline.
+- **On the landfill's page:** a section of their own with each flight, the number of flights, their years, the middle value and the range. It says these are whole-site totals on single days, not comparable one to one with the estimate. They are never a pass, a detection or an input of a fit.
+- **Terms:** Guha et al. is open (CC BY-NC 4.0). The three reports state no licence, so their figures stay in review copies and out of the repository.
+- **Open:** a hand check of every row; CARB's answer on reuse.
+
+### 18.8 UNEP's plume list, a second list of detections (ADR 0059)
+
+- **Source:** the plume file of UNEP's Eye on Methane site, one open zip replaced in place (checked live 2026-12-30). It lists plumes only. It does not say which scenes were searched.
+- **Steps:**
+  - `mw ingest unep-plumes` keeps satellites with a ground pixel of 60 m or finer, places plumes with the project's own rule, and writes yearly counts of days per landfill: all, EMIT, EnMAP, and those with no Carbon Mapper plume. `--offline` recounts.
+  - `mw validate unep-plumes` sets each UNEP day beside the project's own record for that satellite, landfill and day. No pass mark.
+- **First run:** 39 landfill-days at 6 landfills. On 18 of the project's 566 usable EMIT passes recorded with no plume, UNEP lists one; four more fall on EMIT scenes held back by ADR 0057.
+- **Not in the model:** with no list of searched scenes it can add no pass, and it cannot release the held-back EMIT scenes.
+- **Terms:** not confirmed, so the counts stay in review copies and no rate is shown.
+
+### 18.9 NASA's reviewed EMIT plumes (ADR 0061)
 
 - **Source.** `EMITL2BCH4PLM` version 002: NASA's reviewed plume complexes, already pulled as outlines. Each has a metadata file with NASA's rate and uncertainty in kg/hr, behind a free Earthdata login.
 - **Step.** `mw ingest emit-plumes` saves the files and writes `data/interim/plumes/emit-v2.parquet`; run `mw coverage build` after it. It is not part of a refresh, which reuses the files already saved.

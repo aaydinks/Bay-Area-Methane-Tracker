@@ -3,9 +3,10 @@
 // per source: a row for each year with a count, a column for each count the catalogue lists. A
 // year with no row was not searched, and a count missing within a year reads "not listed";
 // neither is ever shown as zero. Labels and caveats come from the published catalogue; a
-// sentence that belongs to one source only comes from OBSERVED_NOTE (ADR 0035).
+// sentence that belongs to one source only comes from OBSERVED_NOTE (ADR 0035). A source that
+// lists detections only never reads as "searched" or "not searched" (DETECTIONS_ONLY, ADR 0059).
 import TableWrap from './TableWrap.astro';
-import { OBSERVED_NOTE } from '../config';
+import { DETECTIONS_ONLY, OBSERVED_NOTE } from '../config';
 import { observedMeasuresFor } from '../lib/data';
 import { num } from '../lib/format';
 
@@ -21,7 +22,7 @@ const groups = observedMeasuresFor(siteId);
         <TableWrap label={`Counts from ${g.sourceName}`}>
           <table>
             <caption>
-              Counted by this project in the source's published lists. A year that is not listed was not searched. A count is not an amount of gas.{OBSERVED_NOTE[g.source] ? ` ${OBSERVED_NOTE[g.source]}` : ''}
+              Counted by this project in the source's published lists. {DETECTIONS_ONLY[g.source] ?? 'A year that is not listed was not searched.'} A count is not an amount of gas.{OBSERVED_NOTE[g.source] ? ` ${OBSERVED_NOTE[g.source]}` : ''}
             </caption>
             <thead>
               <tr>
@@ -49,7 +50,7 @@ const groups = observedMeasuresFor(siteId);
         </ul>
       </>
     ) : (
-      <p class="muted">Not searched: nothing in this source's lists covers this landfill.</p>
+      <p class="muted">{g.source in DETECTIONS_ONLY ? 'None listed: this source lists no plume at this landfill. It does not say whether the landfill was looked at.' : "Not searched: nothing in this source's lists covers this landfill."}</p>
     )}
   </div>
 ))}

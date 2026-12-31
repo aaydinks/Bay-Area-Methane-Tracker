@@ -1,0 +1,9 @@
+Table 2. Average methane emissions measured from all sites within each source category and for 
+Average CH4 Standard Relative Std. Number of Site Emission (kg/hr) Deviation Deviation measurements 
+Landfills 
+All Landfill Measurements 4 1550.3 579.5 37.4% 
+Sites with multiple 
+measurements: 
+Portrero Hills 2 2000.0 141.4 7.1% 
+Dairies 
+All Dairy Measurements 9 111.1 22.2 20.0% 
