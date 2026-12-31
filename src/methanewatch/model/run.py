@@ -27,7 +27,7 @@ from methanewatch.config import (
     ProjectConfig,
     load_synthetic,
 )
-from methanewatch.model import persistence, searched, simulate, siteselect
+from methanewatch.model import periods, persistence, searched, simulate, siteselect
 from methanewatch.model.grid import LogRateGrid
 from methanewatch.model.summarize import summarize
 from methanewatch.provenance import new_id, run_manifest
@@ -75,6 +75,7 @@ def select_searched(
     det: pd.DataFrame,
     instruments: InstrumentsConfig,
     include_unsearched: Iterable[str] = (),
+    period: periods.Period = periods.CURRENT,
 ) -> searched.Selection:
     """The detections a real fit may use: ``searched.select`` on the current plume tables.
 
@@ -82,7 +83,10 @@ def select_searched(
     all of them leave out the same instruments (ADR 0016). Prints what was left out or kept on
     purpose; raises ConfigNotReadyError for an unknown instrument or when nothing is left.
     """
-    tables = searched.plume_tables(interim)  # read errors are not config problems
+    wrong = periods.wrong_period(det, instruments, period)
+    if wrong:
+        raise ConfigNotReadyError(f"not instruments of the {period.name} period: {wrong}")
+    tables = period.plume_tables(interim)  # read errors are not config problems
     try:
         sel = searched.select(det, instruments, tables, include_unsearched=include_unsearched)
     except ValueError as exc:
@@ -134,8 +138,13 @@ def fit_real(
     sites: Iterable[str] = (),
     tiers: Iterable[str] = (),
     covariates: Iterable[str] | None = None,
+    period: periods.Period = periods.CURRENT,
 ) -> str:
     """Fit ``interim/detections.parquet`` with the real instrument settings.
+
+    ``period`` chooses whose passes are fitted (``model.periods``, ADR 0060): the earlier period
+    has its own detections, instruments and plume search, and shares nothing else but the
+    registry's site tables and the model's settings. The manifest names the period.
 
     ``sites`` (ids) and ``tiers`` (registry tiers) choose the sites to fit; see
     ``model.siteselect``. Instruments whose plume search has not run are left out (see
@@ -146,14 +155,14 @@ def fit_real(
     lie in several regions must carry the region term (ADR 0023) and stops without it.
     """
     interim = project.resolve(project.paths.interim)
-    path = interim / "detections.parquet"
+    path = period.detections(interim)
     if not path.exists():
-        raise FileNotFoundError(f"missing {path}; run `mw coverage build` first")
+        raise FileNotFoundError(f"missing {path}; run `{period.build_step}` first")
     det = pd.read_parquet(path)
     if cfg.grid.q_min_kg_hr is None:
         raise ConfigNotReadyError("set model.grid.q_min_kg_hr (the emission floor) first")
     chosen = select_sites(interim, det, sites, tiers)
-    sel = select_searched(interim, chosen.detections, instruments, include_unsearched)
+    sel = select_searched(interim, chosen.detections, instruments, include_unsearched, period)
     det = sel.detections
     used = sel.used
     inst = {k: instruments.instruments[k] for k in used}
@@ -199,7 +208,8 @@ def fit_real(
     idata = persistence.fit(model, sampler)
     diag = persistence.diagnostics(idata, cfg)
     provisional = bool(instruments.unconfirmed(used))
-    est = summarize(idata, data, diag, cfg, run_id=run_id, provisional=provisional)
+    label = period.label(det)
+    est = summarize(idata, data, diag, cfg, run_id=run_id, period=label, provisional=provisional)
     _write_run(
         project,
         run_id,
@@ -210,6 +220,8 @@ def fit_real(
         diag,
         {
             "kind": "real",
+            "period": period.name,
+            "period_label": label,
             "provisional": provisional,
             "unconfirmed_pod": instruments.unconfirmed(used),
             "covariates": cov.manifest() if cov is not None else None,

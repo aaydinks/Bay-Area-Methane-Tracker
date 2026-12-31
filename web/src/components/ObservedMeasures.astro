@@ -5,14 +5,22 @@
 // neither is ever shown as zero. Labels and caveats come from the published catalogue; a
 // sentence that belongs to one source only comes from OBSERVED_NOTE (ADR 0035). A source that
 // lists detections only never reads as "searched" or "not searched" (DETECTIONS_ONLY, ADR 0059).
+// The estimate made from the older aircraft passes is stored under their source; it is not a
+// count, so it is taken out of the table and listed below it under its own heading (ADR 0060).
 import TableWrap from './TableWrap.astro';
-import { DETECTIONS_ONLY, OBSERVED_NOTE } from '../config';
+import { DETECTIONS_ONLY, EARLIER_ESTIMATE, OBSERVED_NOTE } from '../config';
 import { observedMeasuresFor } from '../lib/data';
 import { num } from '../lib/format';
 
 interface Props { siteId: string }
 const { siteId } = Astro.props;
-const groups = observedMeasuresFor(siteId);
+const groups = observedMeasuresFor(siteId).map((g) => {
+  const isEarlier = (id: string) => EARLIER_ESTIMATE.measures.includes(id);
+  const entries = g.entries.filter((m) => !isEarlier(m.metric_id));
+  const withAny = (list: typeof g.entries) => g.periods.filter((p) => list.some((m) => g.cell(p, m.metric_id)));
+  const earlier = EARLIER_ESTIMATE.measures.flatMap((id) => g.entries.filter((m) => m.metric_id === id));
+  return { ...g, entries, periods: withAny(entries), earlier, earlierPeriod: withAny(earlier)[0] ?? null };
+});
 ---
 {groups.map((g) => (
   <div data-testid="observed-measures" data-source={g.source}>
@@ -51,6 +59,28 @@ const groups = observedMeasuresFor(siteId);
       </>
     ) : (
       <p class="muted">{g.source in DETECTIONS_ONLY ? 'None listed: this source lists no plume at this landfill. It does not say whether the landfill was looked at.' : "Not searched: nothing in this source's lists covers this landfill."}</p>
+    )}
+    {g.earlierPeriod && (
+      <div data-testid="earlier-estimate">
+        <h4>Estimate for the earlier period, {g.earlierPeriod}</h4>
+        <p>{EARLIER_ESTIMATE.note}</p>
+        <dl class="facts">
+          {g.earlier.map((m) => {
+            const cell = g.cell(g.earlierPeriod!, m.metric_id);
+            if (!cell) return null;
+            const unit = m.unit === 'count' ? '' : m.unit === '%' ? '%' : ` ${m.unit}`;
+            return (
+              <>
+                <dt>{m.label}</dt>
+                <dd>{cell.value == null ? cell.value_text : `${num(cell.value)}${unit}${cell.value_text ? ` (90% range ${cell.value_text}${unit})` : ''}`}</dd>
+              </>
+            );
+          })}
+        </dl>
+        <ul class="muted">
+          {g.earlier.filter((m) => m.caveat && g.cell(g.earlierPeriod!, m.metric_id)).map((m) => <li>{m.label}: {m.caveat}</li>)}
+        </ul>
+      </div>
     )}
   </div>
 ))}

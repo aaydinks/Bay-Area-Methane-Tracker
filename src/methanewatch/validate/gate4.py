@@ -29,7 +29,7 @@ from methanewatch.config import (
     load_model,
     load_synthetic,
 )
-from methanewatch.model import simulate
+from methanewatch.model import periods, simulate
 from methanewatch.model.grid import LogRateGrid
 from methanewatch.model.sufficiency import under_current_rule
 from methanewatch.provenance import new_id, run_manifest
@@ -128,13 +128,32 @@ def holdout_synthetic(out_root: Path, n_folds: int = 5, seed: int = 21) -> holdo
     return res
 
 
-def _fit_passes(project: ProjectConfig, run_id: str) -> tuple[pd.DataFrame, dict]:
-    """The passes a model run was fitted to, and its run manifest."""
+def _fit_passes(
+    project: ProjectConfig, run_id: str, *, any_period: bool = False
+) -> tuple[pd.DataFrame, dict]:
+    """The passes a model run was fitted to, and its run manifest.
+
+    A check that reads the current period's tables beside the run refuses a run of another
+    period (ADR 0060); one that does not passes ``any_period``.
+    """
     runs = project.resolve(project.paths.processed) / "runs"
     manifest_path, det_path = runs / f"{run_id}.json", runs / f"{run_id}-detections.parquet"
     if not manifest_path.exists() or not det_path.exists():
         raise FileNotFoundError(f"missing {manifest_path} or {det_path}; no such model run here")
-    return pd.read_parquet(det_path), json.loads(manifest_path.read_text())
+    manifest = json.loads(manifest_path.read_text())
+    if not any_period:
+        _current_only(manifest, run_id)
+    return pd.read_parquet(det_path), manifest
+
+
+def _current_only(manifest: dict, run_id: str) -> None:
+    from methanewatch.model.run import ConfigNotReadyError
+
+    period = periods.of_run(manifest)
+    if period != periods.CURRENT:
+        raise ConfigNotReadyError(
+            f"{run_id} is a fit of the {period.name} period; this check is for the current one"
+        )
 
 
 def _fit_settings(project: ProjectConfig, cfg, fit: dict, site_ids: list[str]):
@@ -331,6 +350,9 @@ _OPERATOR_PUBLIC = ["site_id", "year", "reported_ch4_t", "direction", "status"]
 
 def operator_report(project: ProjectConfig, out_root: Path, run_id: str) -> operator.OperatorResult:
     processed = project.resolve(project.paths.processed)
+    run_path = processed / "runs" / f"{run_id}.json"
+    if run_path.exists():
+        _current_only(json.loads(run_path.read_text()), run_id)
     est = pd.read_parquet(processed / "site_estimates" / f"{run_id}.parquet")
     est = under_current_rule(est, load_model().insufficient_data)
     det = pd.read_parquet(processed / "runs" / f"{run_id}-detections.parquet")
@@ -403,7 +425,7 @@ def sensitivity_report(
     cfg, instruments = load_model(), load_instruments()
     if cfg.grid.q_min_kg_hr is None:
         raise ConfigNotReadyError("set model.grid.q_min_kg_hr (the emission floor) first")
-    det, fit = _fit_passes(project, run_id)
+    det, fit = _fit_passes(project, run_id, any_period=True)
     sampler, cov = _fit_settings(project, cfg, fit, sorted(det["site_id"].unique()))
     used = sorted(det["instrument"].unique())
     inst = {k: instruments.instruments[k] for k in used}
@@ -519,6 +541,7 @@ def sensitivity_report(
         {
             "kind": "real",
             "model_run": run_id,
+            "period": periods.of_run(fit).name,
             "instruments": used,
             "n_passes": len(det),
             "n_sites": int(det["site_id"].nunique()),

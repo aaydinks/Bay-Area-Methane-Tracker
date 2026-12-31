@@ -100,7 +100,7 @@ jobs:
         # page never says its figures are not on file when they are only withheld (ADR 0033).
         run: |
           npm run build
-          for source in carb-criteria calrecycle-inspections calrecycle-inspections-on-file; do
+          for source in carb-criteria calrecycle-inspections calrecycle-inspections-on-file carbonmapper-history; do
             if grep -q "data-source=\"$source\"" dist/sites/newby-island/index.html; then
               echo "a source whose terms are not settled ($source) has a section on a public page"; exit 1
             fi

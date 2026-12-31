@@ -20,6 +20,7 @@ from __future__ import annotations
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+import pandera.pandas as pa
 
 from methanewatch import schemas
 from methanewatch.config import Coverage
@@ -43,12 +44,14 @@ def from_footprints(
     *,
     source: str,
     metric_crs: str,
+    schema: pa.DataFrameSchema = schemas.overpasses,
 ) -> pd.DataFrame:
     """Intersect scene footprints with site polygons.
 
     ``footprints`` needs ``scene_id``, ``instrument``, ``acquired_utc``, geometry and,
     optionally, ``valid_frac`` (cloud-free share; defaults to 1 when the source has
-    no mask). ``sites`` needs ``site_id`` and geometry.
+    no mask). ``sites`` needs ``site_id`` and geometry. ``schema`` is the table the result must
+    fit: the earlier period has its own (ADR 0060).
     """
     fp = footprints.to_crs(metric_crs)
     st = sites[["site_id", "geometry"]].to_crs(metric_crs)
@@ -84,7 +87,7 @@ def from_footprints(
         out["site_id"] + ":" + out["instrument"] + ":" + out["day"].dt.strftime("%Y-%m-%d")
     )
     out = out.drop(columns="day")
-    return schemas.overpasses.validate(out)
+    return schema.validate(out)
 
 
 def apply_site_clear(
@@ -159,7 +162,10 @@ def q_sigma_log(q: pd.Series, q_sigma: pd.Series) -> pd.Series:
 
 
 def build_detections(
-    overpasses: pd.DataFrame, plumes: pd.DataFrame
+    overpasses: pd.DataFrame,
+    plumes: pd.DataFrame,
+    *,
+    schema: pa.DataFrameSchema = schemas.detections,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Join attributed plumes to usable overpasses on (site, instrument, UTC day).
 
@@ -217,4 +223,4 @@ def build_detections(
         "n_scenes",
         "multi_plume",
     ]
-    return schemas.detections.validate(det[cols]), unmatched
+    return schema.validate(det[cols]), unmatched

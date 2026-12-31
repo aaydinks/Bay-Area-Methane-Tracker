@@ -399,8 +399,9 @@ def ingest_carbonmapper_history(
 ) -> None:
     """Carbon Mapper's aircraft passes from before the project's window (2016 to July 2022), as
     yearly counts of days flown over and days with a plume per landfill
-    (-> data/interim/site_metrics/carbonmapper-history.parquet). Kept apart from the methane
-    pulls and never part of the estimate."""
+    (-> data/interim/site_metrics/carbonmapper-history.parquet), and the passes and detections
+    of the earlier period's own fit (-> data/interim/carbonmapper_history/). Kept apart from the
+    methane pulls and never part of the current estimate."""
     from methanewatch.ingest import carbonmapper_history, pipeline
 
     project = config.load_project()
@@ -887,6 +888,14 @@ def model_fit(
             "(north_valley). Recorded in the run manifest."
         ),
     ] = None,
+    period: Annotated[
+        str,
+        typer.Option(
+            help="current (passes since the project's window opened) or earlier (Carbon Mapper's "
+            "aircraft passes before it, from data/interim/carbonmapper_history; decision record "
+            "0060). Recorded in the run manifest."
+        ),
+    ] = "current",
 ) -> None:
     """Fit the persistence model to data/interim/detections.parquet.
 
@@ -897,8 +906,12 @@ def model_fit(
     fit while they are all of one tier; a registry with several tiers needs a choice, so that
     sites added later do not join a fit, and move the other sites' estimates, unnoticed.
     """
-    from methanewatch.model import run
+    from methanewatch.model import periods, run
 
+    try:
+        chosen = periods.get(period)
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc), param_hint="--period") from exc
     instruments = config.load_instruments()
     if instruments.unconfirmed() and not allow_unconfirmed:
         typer.secho(
@@ -920,11 +933,34 @@ def model_fit(
             sites=tuple(site or ()),
             tiers=tuple(tier or ()),
             covariates=tuple(covariate) if covariate else None,
+            period=chosen,
         )
     except run.ConfigNotReadyError as exc:
         typer.secho(str(exc), fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1) from exc
     typer.echo(f"run {run_id}")
+
+
+@model_app.command("earlier-rows")
+def model_earlier_rows(
+    run_id: Annotated[
+        str | None,
+        typer.Option(help="A fit of the earlier period. Default: publish.earlier_model_run."),
+    ] = None,
+) -> None:
+    """Write the earlier period's estimates as review-only rows for the landfill pages
+    (-> data/interim/site_metrics/carbonmapper-history-estimate.parquet).
+
+    Stops when the earlier passes have changed since the fit (decision record 0060).
+    """
+    from methanewatch.publish import earlier
+
+    try:
+        counts = _run_or_exit(earlier.write, config.load_project(), run_id)
+    except earlier.EarlierRunError as exc:
+        typer.secho(str(exc), fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=1) from exc
+    typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
 
 
 @model_app.command("demo")
@@ -1255,6 +1291,30 @@ def validate_reproduce(
 
     try:
         _gate(_run_or_exit(gates.reproduce, run_id, allow_unconfirmed=allow_unconfirmed))
+    except ConfigNotReadyError as exc:
+        typer.secho(str(exc), fg=typer.colors.RED, err=True)
+        raise typer.Exit(code=1) from exc
+
+
+@validate_app.command("earlier-period")
+def validate_earlier_period(
+    run_id: Annotated[
+        str | None,
+        typer.Option(help="A fit of the earlier period. Default: publish.earlier_model_run."),
+    ] = None,
+    allow_unconfirmed: Annotated[bool, typer.Option()] = False,
+) -> None:
+    """How much the fit of the earlier aircraft passes rests on: passes per landfill, how many
+    landfills end with an estimate, and a refit without the passes whose plumes have no rate.
+
+    There is no pass mark. The report gives overall figures only (decision record 0060); the row
+    for each landfill goes to data/processed/validation/earlier-period/.
+    """
+    from methanewatch.model.run import ConfigNotReadyError
+    from methanewatch.validate import gates
+
+    try:
+        _run_or_exit(gates.earlier_period, run_id, allow_unconfirmed=allow_unconfirmed)
     except ConfigNotReadyError as exc:
         typer.secho(str(exc), fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1) from exc
@@ -1613,6 +1673,7 @@ def publish_build(
         snap.WordingError,
         snap.MeasureError,
         snap.RegulatorError,
+        snap.WrongPeriodError,
     ) as exc:
         typer.secho(str(exc), fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1) from exc
