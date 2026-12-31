@@ -288,13 +288,13 @@ def report_text(report_id: str, pull: dict, s: dict) -> str:
         f"- On {m['carbon_mapper_with_no_rate']} of the {m['days']} Carbon Mapper itself lists a "
         "plume but gives no rate. The project's detection step needs a rate, so it records such "
         "a pass as having no plume.",
-        f"- UNEP credits {m['credited_to_nasa_by_unep']} of the {m['days']} to NASA's EMIT team, so that "
-        "is NASA's sighting and not a separate one.",
+        f"- UNEP credits {m['credited_to_nasa_by_unep']} of the {m['days']} to NASA's EMIT team, "
+        "so that is NASA's sighting and not a separate one.",
     ]
     if m["at_or_above_the_assumed_90_percent_rate"] is not None:
         lines.append(
-            f"- On {m['at_or_above_the_assumed_90_percent_rate']} of the {m['days']} UNEP's own rate is at "
-            "or above the rate the project assumes EMIT detects 90% of the time "
+            f"- On {m['at_or_above_the_assumed_90_percent_rate']} of the {m['days']} UNEP's own rate "
+            "is at or above the rate the project assumes EMIT detects 90% of the time "
             f"({m['assumed_90_percent_rate_kg_hr']:,} kg/h, "
             f"{'confirmed' if m['assumed_curve_confirmed'] else 'an unconfirmed figure'})."
         )
