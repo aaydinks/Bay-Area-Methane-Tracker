@@ -607,6 +607,24 @@ def ingest_plume_notices(
         typer.echo(f"{key}: {value}")
 
 
+@ingest_app.command("unep-plumes")
+def ingest_unep_plumes(
+    offline: Annotated[
+        bool, typer.Option(help="Recount from the newest pull on disk, no download")
+    ] = False,
+) -> None:
+    """The methane plumes UNEP's Eye on Methane lists at the landfills, from satellites with a
+    fine enough pixel, and yearly counts of days with one (-> data/interim/unep_plumes/,
+    data/interim/site_metrics/unep-plumes.parquet). A list of detections only: never a pass and
+    never part of the estimate. Decision record 0059."""
+    from methanewatch.ingest import pipeline
+
+    project = config.load_project()
+    step = pipeline.write_unep_plumes if offline else pipeline.ingest_unep_plumes
+    counts = _run_or_exit(step, project)
+    typer.echo("\n".join(f"{k}: {v}" for k, v in counts.items()))
+
+
 def _bbox(project: config.ProjectConfig, bbox: str | None) -> tuple[float, float, float, float]:
     from methanewatch.ingest.pipeline import registry_bbox
 
@@ -1229,6 +1247,22 @@ def validate_detection_limits(
     except ConfigNotReadyError as exc:
         typer.secho(str(exc), fg=typer.colors.RED, err=True)
         raise typer.Exit(code=1) from exc
+
+
+@validate_app.command("unep-plumes")
+def validate_unep_plumes() -> None:
+    """How often UNEP lists a plume at a landfill on a day the project recorded none, and how
+    far UNEP's list, Carbon Mapper's and NASA's agree (no threshold; decision record 0059).
+
+    Reads the tables on disk; nothing is downloaded and no pass or detection changes. The report
+    holds overall counts; the rows per landfill and day go to
+    data/interim/unep_plumes/cross_check.csv.
+    """
+    from methanewatch.validate import unep_plumes
+
+    project = config.load_project()
+    out_root = project.resolve(project.paths.reports) / "validation"
+    typer.echo(f"wrote {_run_or_exit(unep_plumes.run, project, out_root)}")
 
 
 @validate_app.command("repair-synthetic")

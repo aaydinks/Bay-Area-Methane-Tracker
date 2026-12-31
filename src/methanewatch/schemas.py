@@ -676,3 +676,31 @@ swis_inspection_items = pa.DataFrameSchema(
     strict=True,
     coerce=True,
 )
+
+# UNEP's plume list near the registry's landfills (ADR 0059): one row per plume from a satellite
+# with a fine enough pixel. ``origin_lon`` and ``origin_lat`` are UNEP's point for the source,
+# not where that day's plume started. ``platform`` is a short satellite name, never a key of
+# ``config/instruments.yaml``. The rate stays in this table and is never published.
+unep_plumes = pa.DataFrameSchema(
+    {
+        "plume_id": pa.Column(str, unique=True),
+        "source_id": pa.Column(str, nullable=True),
+        "acquired_utc": pa.Column("datetime64[ns, UTC]"),
+        "origin_lat": pa.Column(float, pa.Check.in_range(-90, 90)),
+        "origin_lon": pa.Column(float, pa.Check.in_range(-180, 180)),
+        "sector": pa.Column(str, nullable=True),
+        "detected_by": pa.Column(str),
+        "scene": pa.Column(str, nullable=True),
+        "rate_kg_hr": pa.Column(float, pa.Check.ge(0), nullable=True),
+        "rate_sigma_kg_hr": pa.Column(float, pa.Check.ge(0), nullable=True),
+        "last_update": pa.Column(str, nullable=True),
+        "platform": pa.Column(str),
+        "site_id": pa.Column(str, nullable=True),
+        "attribution": pa.Column(
+            str, pa.Check.isin(["inside", "buffer", "ambiguous", "nearby", "none"])
+        ),
+        "distance_m": pa.Column(float, nullable=True),
+    },
+    strict=True,
+    coerce=True,
+)

@@ -364,6 +364,33 @@ test('older aircraft passes are counted apart from the estimate and from the CO2
   await expect(empty).toContainText('Not searched');
 });
 
+test('a list of detections only never says a year or a landfill was not searched', async ({ page }) => {
+  // In the fixture, UNEP lists plumes at Potrero Hills on three days in 2023 and one in 2026, and
+  // at no other landfill.
+  await page.goto('/sites/potrero-hills/');
+  await page.locator('#observed summary').click();
+  const section = page.locator('#observed [data-source="unep-plumes"]');
+  await expect(section.locator('h3')).toHaveText('UNEP Eye on Methane, plumes listed in satellite scenes');
+  const rows = section.locator('tbody tr');
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(0)).toHaveText(/2026\s*1\s*1\s*not listed\s*0/);
+  await expect(rows.nth(1)).toHaveText(/2023\s*3\s*2\s*1\s*1/);
+  const caption = section.locator('caption');
+  await expect(caption).toContainText('does not say which days were searched');
+  await expect(caption).not.toContainText('was not searched');
+  // the other counted sources keep their own sentence
+  await expect(page.locator('#observed [data-source="carbonmapper-co2"] caption')).toContainText('was not searched');
+  const results = await new AxeBuilder({ page }).include('#observed').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id)).toEqual([]);
+
+  await page.goto('/sites/shoreline/');
+  await page.locator('#observed summary').click();
+  const empty = page.locator('#observed [data-source="unep-plumes"]');
+  await expect(empty.locator('table')).toHaveCount(0);
+  await expect(empty).toContainText('None listed');
+  await expect(empty).not.toContainText('Not searched');
+});
+
 test('reported figures show a gap as "not reported", never as zero', async ({ page }) => {
   // In the fixture, Potrero Hills has a landfill figure for 2023 and one combustion figure for
   // 2018, so each year has one measure with no figure; Shoreline has nothing on file.

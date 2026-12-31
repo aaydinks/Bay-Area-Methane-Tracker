@@ -110,6 +110,14 @@ export const OBSERVED_NOTE: Record<string, string> = {
     'An aircraft campaign flew over a place on a few days in a few years. These earlier passes are not part of the methane estimate above.',
 };
 
+// Counted sources that list detections only and do not say which scenes were searched (ADR 0059).
+// For them a year with no row, or a landfill with none, is "none listed", never "not searched".
+// The text stands in for the caption's sentence about years that are not listed.
+export const DETECTIONS_ONLY: Record<string, string> = {
+  'unep-plumes':
+    'This list holds plumes only and does not say which days were searched, so a year that is not listed means no plume is listed, not that there was none. It is a second list beside the methane estimate above, not part of it.',
+};
+
 // Sources whose reported figures are one inventory year for one facility record (ADR 0033).
 // Such a source asks for a list of measure and figure for its newest year, not a row a year.
 // The text beside each is printed above its list and says whose figures they are.

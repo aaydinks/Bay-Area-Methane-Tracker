@@ -452,3 +452,23 @@ sources:
     checked_on: 2026-10-31
     terms_url: "https://huggingface.co/datasets/tacofoundation/cloudsen12"
     credit_line: "CloudSEN12+ (Aybar et al. 2024, Data in Brief 56:110852), CC0"
+  unep-plumes:
+    display_name: "UNEP Eye on Methane, plumes listed in satellite scenes"
+    # No instrument of the methane model: a list of detections, never a pass (ADR 0059).
+    instruments: []
+    # Read 2026-12-30 inside the download: the licence file is Creative Commons BY-NC-SA 4.0, and
+    # the data dictionary says the data "may not be used for any commercial purposes", with
+    # credit to UNEP's International Methane Emissions Observatory and a note of any changes. An
+    # earlier reading (2026-12-29) found "CC BY-NC" on the website's terms page. That page turns
+    # away scripts, so it was not read again: check.
+    raw_publishable: false
+    derived_publishable: false
+    display_publishable: false
+    # Not confirmed, so the counts stay in review copies and no rate is shown anywhere. To ask
+    # UNEP (unep-mars@un.org): which licence governs the file; whether its share-alike condition
+    # reaches yearly counts on a website; and whether a plume's rate and day may be shown. One of
+    # the counts also reads Carbon Mapper's list, so ADR 0017 applies to it whatever UNEP says.
+    confirmed: false
+    checked_on: 2026-12-30
+    terms_url: "https://methanedata.unep.org/download-dataset"
+    credit_line: "UNEP International Methane Emissions Observatory (IMEO), Eye on Methane. Counts made by this project from UNEP's plume list."

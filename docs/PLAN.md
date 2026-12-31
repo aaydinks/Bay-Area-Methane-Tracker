@@ -867,3 +867,13 @@ CalRecycle's Solid Waste Information System (SWIS) is already the source of the 
 - **Wording:** the inspector's note on the day, the agency's own record, not a finding by this project, and not a survey of methane at the landfill's surface. SWIS's own heading for the first kind of item is never printed.
 - **Terms:** the landfill details are CalRecycle's own information, which its Conditions of Use call public domain, so they are open. The inspection records are filed by the local agencies, so everything counted from them (the yearly counts, and the number, oldest and newest of the inspections on file) stays in review copies until CalRecycle confirms it may be shown.
 - **Not used:** the inspection records are not proposed as dated records for `checks.csv` in this step; an inspection is a visit, not a repair, and the before/after test would need a hand check of each.
+
+### 18.5 UNEP's plume list, a second list of detections (ADR 0059)
+
+- **Source:** the plume file of UNEP's Eye on Methane site, one open zip replaced in place (checked live 2026-12-30). It lists plumes only. It does not say which scenes were searched.
+- **Steps:**
+  - `mw ingest unep-plumes` keeps satellites with a ground pixel of 60 m or finer, places plumes with the project's own rule, and writes yearly counts of days per landfill: all, EMIT, EnMAP, and those with no Carbon Mapper plume. `--offline` recounts.
+  - `mw validate unep-plumes` sets each UNEP day beside the project's own record for that satellite, landfill and day. No pass mark.
+- **First run:** 39 landfill-days at 6 landfills. On 18 of the project's 566 usable EMIT passes recorded with no plume, UNEP lists one; four more fall on EMIT scenes held back by ADR 0057.
+- **Not in the model:** with no list of searched scenes it can add no pass, and it cannot release the held-back EMIT scenes.
+- **Terms:** not confirmed, so the counts stay in review copies and no rate is shown.

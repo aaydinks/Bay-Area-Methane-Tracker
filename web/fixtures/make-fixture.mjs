@@ -75,6 +75,7 @@ const DATA_TERMS = [
   { source: 'carbonmapper', display_name: 'Carbon Mapper (Tanager-1, aircraft)', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-10-30', terms_url: null, credit_line: 'Carbon Mapper, non-commercial use' },
   { source: 'carbonmapper-co2', display_name: 'Carbon Mapper CO2 plume and scene lists', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-11-25', terms_url: null, credit_line: 'Carbon Mapper, non-commercial use' },
   { source: 'carbonmapper-history', display_name: 'Carbon Mapper aircraft passes, 2016 to July 2022', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: null, credit_line: 'Carbon Mapper, non-commercial use' },
+  { source: 'unep-plumes', display_name: 'UNEP Eye on Methane, plumes listed in satellite scenes', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-30', terms_url: 'https://methanedata.unep.org/download-dataset', credit_line: 'UNEP International Methane Emissions Observatory (IMEO), Eye on Methane' },
   { source: 'emit-v2', display_name: 'NASA EMIT L2B CH4 v002', raw_publishable: true, derived_publishable: true, confirmed: false, checked_on: '2026-10-30', terms_url: 'https://lpdaac.usgs.gov/products/emitl2bch4plmv002/', credit_line: 'NASA EMIT L2B methane products, LP DAAC' },
   { source: 's2-local', display_name: 'ESA Copernicus Sentinel-2 L1C', raw_publishable: true, derived_publishable: true, confirmed: false, checked_on: '2026-10-30', terms_url: null, credit_line: 'Contains modified Copernicus Sentinel data' },
   { source: 'ghgrp', display_name: 'US EPA Greenhouse Gas Reporting Program', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-10-30', terms_url: 'https://www.epa.gov/ghgreporting', credit_line: 'US EPA Greenhouse Gas Reporting Program, accessed via Envirofacts' },
@@ -293,6 +294,14 @@ const CO2_CATALOGUE = [
 const HISTORY_CATALOGUE = [
   { metric_id: 'cm_history_passes', label: 'Days an aircraft flew over, 2016 to 2022', caveat: "Days on which a methane scene from AVIRIS-NG or the Global Airborne Observatory, the aircraft Carbon Mapper lists for these years, covered at least 80% of the landfill's outline, from 2016 to July 2022. These campaigns flew over a place on a few days in a few years, so a year with no figure was not flown over. These passes are older than the methane estimate on this page and are not part of it." },
   { metric_id: 'cm_history_plume_days', label: 'Days with a methane plume on or beside the landfill, 2016 to 2022', caveat: "Days on which Carbon Mapper listed at least one methane plume starting on the landfill's outline or within 500 m of it, under the rule the methane estimate uses: a plume tagged with another kind of source, or as close to a neighbouring source, is not counted. A flight that crossed only part of the landfill can find a plume; that day is counted here but not as a day flown over. A count of days is not an amount of gas." },
+];
+// Counts of days UNEP lists a plume (ADR 0059), worded as config/metrics.yaml words them. The
+// source's terms are not confirmed, so every count is restricted.
+const UNEP_CATALOGUE = [
+  { metric_id: 'unep_plume_days', label: 'Days UNEP lists a methane plume at the landfill', caveat: "Days on which UNEP's list has at least one plume, from any satellite counted here, whose source UNEP places on the landfill's outline or within 500 m of it. Satellites whose single pixel is about as wide as that margin or wider are left out. UNEP credits a few of these plumes to NASA's own team. The newest year runs only to the day the list was read." },
+  { metric_id: 'unep_plume_days_emit', label: 'of these, seen by EMIT', caveat: "EMIT is NASA's instrument on the space station. The methane estimate on this page also uses EMIT passes, read from other lists, so this is a second reading of some of the same scenes." },
+  { metric_id: 'unep_plume_days_enmap', label: 'of these, seen by EnMAP', caveat: 'EnMAP is a German research satellite. Its passes are not part of the methane estimate on this page.' },
+  { metric_id: 'unep_plume_days_not_in_cm', label: 'of these, with no Carbon Mapper plume that day', caveat: 'Days on which UNEP lists a plume at the landfill and Carbon Mapper lists none there. Carbon Mapper may not have looked that day: its list of EMIT scenes ends in August 2025.' },
 ];
 // How each landfill is run, from EPA's landfill gas program file (ADR 0025), worded as
 // config/metrics.yaml words it. The file is a list of current facts, so its rows carry the
@@ -540,6 +549,9 @@ const metric_catalogue = PUBS.flatMap((pub) => [
   ...HISTORY_CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, unit: 'count', kind: 'observed', source: 'carbonmapper-history', sort_order: 1000 + i + 1,
   })),
+  ...UNEP_CATALOGUE.map((m, i) => ({
+    publish_id: pub.publish_id, ...m, unit: 'count', kind: 'observed', source: 'unep-plumes', sort_order: 3000 + i + 1,
+  })),
   ...AQI_CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, kind: 'context', source: 'epa-aqi', sort_order: 1000 + HISTORY_CATALOGUE.length + i + 1,
   })),
@@ -706,6 +718,17 @@ const HISTORY_COUNTS = [
   ['potrero-hills', 'cm_history_passes', '2020', 1],
   ['potrero-hills', 'cm_history_plume_days', '2020', 0],
 ];
+// Made-up counts of days UNEP lists a plume. Potrero Hills has three days in 2023 and one in 2026;
+// no other landfill has any.
+const UNEP_COUNTS = [
+  ['potrero-hills', 'unep_plume_days', '2023', 3],
+  ['potrero-hills', 'unep_plume_days_emit', '2023', 2],
+  ['potrero-hills', 'unep_plume_days_enmap', '2023', 1],
+  ['potrero-hills', 'unep_plume_days_not_in_cm', '2023', 1],
+  ['potrero-hills', 'unep_plume_days', '2026', 1],
+  ['potrero-hills', 'unep_plume_days_emit', '2026', 1],
+  ['potrero-hills', 'unep_plume_days_not_in_cm', '2026', 0],
+];
 const MEASURES = [
   ['newby-island', '1006179', 'epa_landfill_ch4', '2022', 58640],
   ['newby-island', '1006179', 'epa_landfill_ch4', '2023', 55555],
@@ -790,6 +813,9 @@ const site_metrics = PUBS.flatMap((pub) => MEASURES.map(([site_id, facility, met
   confirmed: true, source_id: facility, url: `https://data.epa.gov/efservice/HH_GAS_COLLECTION_SYSTEM_DETLS/facility_id/=/${facility}`, restricted: false, display_only: false, public_scope: true,
 }))).concat(CO2_COUNTS.map(([site_id, metric_id, period, value]) => ({
   publish_id: pub.publish_id, site_id, metric_id, period, source: 'carbonmapper-co2', value, value_text: null, unit: 'count', kind: 'observed',
+  confirmed: true, source_id: null, url: null, restricted: true, display_only: false, public_scope: true,
+}))).concat(UNEP_COUNTS.map(([site_id, metric_id, period, value]) => ({
+  publish_id: pub.publish_id, site_id, metric_id, period, source: 'unep-plumes', value, value_text: null, unit: 'count', kind: 'observed',
   confirmed: true, source_id: null, url: null, restricted: true, display_only: false, public_scope: true,
 }))).concat(HISTORY_COUNTS.map(([site_id, metric_id, period, value]) => ({
   publish_id: pub.publish_id, site_id, metric_id, period, source: 'carbonmapper-history', value, value_text: null, unit: 'count', kind: 'observed',

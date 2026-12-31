@@ -987,3 +987,41 @@ measures:
     caveat: >-
       Climate TRACE works this out as a fixed share of its methane figure, the same share at every
       California landfill. It is not a separate estimate or a measurement.
+  # UNEP's plume list (ADR 0059), as counts of days per landfill and year. Counted by
+  # `mw ingest unep-plumes`; never part of the estimate. The list holds detections only, so a year
+  # with no plume has no row and never a 0. "500 m" is attribution.buffer_m in project.yaml, and a
+  # test keeps them in step.
+  unep_plume_days:
+    label: "Days UNEP lists a methane plume at the landfill"
+    unit: "count"
+    kind: observed
+    source: unep-plumes
+    caveat: >-
+      Days on which UNEP's list has at least one plume, from any satellite counted here, whose
+      source UNEP places on the landfill's outline or within 500 m of it. Satellites whose single
+      pixel is about as wide as that margin or wider are left out. UNEP credits a few of these
+      plumes to NASA's own team. The newest year runs only to the day the list was read.
+  unep_plume_days_emit:
+    label: "of these, seen by EMIT"
+    unit: "count"
+    kind: observed
+    source: unep-plumes
+    caveat: >-
+      EMIT is NASA's instrument on the space station. The methane estimate on this page also uses
+      EMIT passes, read from other lists, so this is a second reading of some of the same scenes.
+  unep_plume_days_enmap:
+    label: "of these, seen by EnMAP"
+    unit: "count"
+    kind: observed
+    source: unep-plumes
+    caveat: >-
+      EnMAP is a German research satellite. Its passes are not part of the methane estimate on this
+      page.
+  unep_plume_days_not_in_cm:
+    label: "of these, with no Carbon Mapper plume that day"
+    unit: "count"
+    kind: observed
+    source: unep-plumes
+    caveat: >-
+      Days on which UNEP lists a plume at the landfill and Carbon Mapper lists none there. Carbon
+      Mapper may not have looked that day: its list of EMIT scenes ends in August 2025.
