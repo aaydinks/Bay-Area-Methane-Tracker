@@ -902,3 +902,11 @@ The last case is a warning, not a failure: the tables are still built. A schedul
 - **First run:** 39 landfill-days at 6 landfills. On 18 of the project's 566 usable EMIT passes recorded with no plume, UNEP lists one; four more fall on EMIT scenes held back by ADR 0057.
 - **Not in the model:** with no list of searched scenes it can add no pass, and it cannot release the held-back EMIT scenes.
 - **Terms:** not confirmed, so the counts stay in review copies and no rate is shown.
+
+### 18.9 NASA's reviewed EMIT plumes (ADR 0061)
+
+- **Source.** `EMITL2BCH4PLM` version 002: NASA's reviewed plume complexes, already pulled as outlines. Each has a metadata file with NASA's rate and uncertainty in kg/hr, behind a free Earthdata login.
+- **Step.** `mw ingest emit-plumes` saves the files and writes `data/interim/plumes/emit-v2.parquet`; run `mw coverage build` after it. It is not part of a refresh, which reuses the files already saved.
+- **Rules.** A complex NASA no longer lists is kept on record and not counted. A complex is tied to a landfill by its outline. Where Carbon Mapper has the same plume, NASA's is set aside.
+- **Status.** Built and tested; the files are not read yet, because the Earthdata token expired on 2026-12-16. Until they are, no pass changes. At most four can: Forward on 2023-06-22, 2025-06-15 and 2025-08-22, and Kiefer on 2026-04-18.
+- **Open.** A plume with no rate leaves its pass counted as "looked and saw nothing".

@@ -6,8 +6,10 @@ new pull and then calls it. ``mw rebuild`` calls only the ``write_*`` steps (ADR
 
 - EMIT: scene footprints -> ``interim/footprints/emit.parquet``; scenes after the last day a
   plume search covers -> ``interim/emit_scenes_not_searched.parquet``, which no later step
-  reads (ADR 0057); plume-complex outlines (no rates yet) ->
-  ``interim/emit_plume_outlines.parquet``.
+  reads (ADR 0057); every plume complex NASA has listed, with whether it still does ->
+  ``interim/emit_plume_outlines.parquet``. Once the complexes' metadata files are downloaded
+  (`mw ingest emit-plumes`, Earthdata login), those still listed, with NASA's rates ->
+  ``interim/plumes/emit-v2.parquet`` (ADR 0061).
 - Sentinel-2: scene footprints -> ``interim/footprints/sentinel2.parquet``.
 - Carbon Mapper: aircraft and Tanager scene footprints ->
   ``interim/footprints/carbonmapper.parquet``; plumes with rates ->
@@ -172,6 +174,8 @@ EMIT_COUNTS = (
     "emit_scenes_held_back",
     "held_back_because",
     "emit_plume_complexes",
+    "emit_complexes_withdrawn",
+    "emit_complexes_by_rate",
 )
 
 
@@ -183,13 +187,36 @@ def ingest_emit(project: ProjectConfig, bbox: BBox, start: date, end: date) -> d
     return {k: counts[k] for k in EMIT_COUNTS if k in counts}
 
 
+def ingest_emit_plumes(project: ProjectConfig) -> dict:
+    """Download the metadata file of every complex in the saved searches, then rebuild.
+
+    Kept out of ``ingest_emit``, which a refresh calls: this step needs an Earthdata login,
+    and one that has expired must not stop the scene list from being read.
+    """
+    raw = project.resolve(project.paths.raw)
+    found = emit_pulls(raw, emit.PLM)
+    if not found:
+        raise FileNotFoundError("no saved EMIT plume search yet; run `mw ingest emit`")
+    records = [r for p in found for r in emit.load_pull(p)]
+    pull = emit.pull_plume_metadata(records, raw, emit.earthdata_session())
+    gone = json.loads((pull / "manifest.json").read_text())["params"]["not_available"]
+    counts = write_emit(project)
+    return {
+        "pull": pull.name,
+        "files_not_available": len(gone),
+        **{k: counts[k] for k in EMIT_COUNTS if k in counts},
+    }
+
+
 def write_emit(
     project: ProjectConfig, *, through: datetime | None = None, verify: bool = False
 ) -> dict:
     """Interim EMIT footprints and plume-complex outlines from every finished pull on disk.
 
     Scenes dated after ``ingest.emit_plume_search_through`` go to their own table instead of
-    the footprints, so they never become passes (ADR 0057).
+    the footprints, so they never become passes (ADR 0057). The plume table is written only
+    when the complexes' metadata files have been downloaded, and removed otherwise, so the
+    tables always follow from the pulls that were read (ADR 0061).
 
     Reads ``data/raw/emit`` only. ``through`` keeps the pulls started at or before that time;
     ``verify`` checks each pull's files against its manifest first.
@@ -204,7 +231,8 @@ def write_emit(
                 + (f" started by {through:%Y-%m-%d %H:%M:%S} UTC" if through else "")
                 + "; run `mw ingest emit`"
             )
-    checked = _checked([p for found in pulls.values() for p in found], verify)
+    metadata = provenance.finished_pulls(raw / "emit", f"{emit.METADATA_PULL}-", through)
+    checked = _checked([*(p for found in pulls.values() for p in found), *metadata], verify)
 
     def records(name: str) -> list[dict]:
         return [r for p in pulls[name] for r in emit.load_pull(p)]
@@ -219,8 +247,19 @@ def write_emit(
     held_back: dict = {"emit_scenes_held_back": n_held}
     if n_held:
         held_back["held_back_because"] = f"no plume search covers scenes after {through_day}"
-    outlines = emit.plume_outlines(records(emit.PLM)).drop_duplicates("granule_ur")
+    outlines = emit.complexes(pulls[emit.PLM])
     outlines.to_parquet(interim / "emit_plume_outlines.parquet")
+    plume_path = interim / "plumes" / "emit-v2.parquet"
+    by_rate = {}
+    if metadata:
+        plumes = emit.complex_plumes(
+            outlines, emit.load_plume_metadata(metadata), project.crs_metric
+        )
+        plume_path.parent.mkdir(parents=True, exist_ok=True)
+        plumes.to_parquet(plume_path)
+        by_rate["emit_complexes_by_rate"] = plumes["rate_status"].value_counts().to_dict()
+    else:
+        plume_path.unlink(missing_ok=True)
     return {
         "pulls": sum(len(found) for found in pulls.values()),
         "newest_pull": max(found[-1].name for found in pulls.values()),
@@ -228,6 +267,8 @@ def write_emit(
         "emit_scenes": n_fp,
         **held_back,
         "emit_plume_complexes": len(outlines),
+        "emit_complexes_withdrawn": int((~outlines["listed"]).sum()),
+        **by_rate,
     }
 
 
