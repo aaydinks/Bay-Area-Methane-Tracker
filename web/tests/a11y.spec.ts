@@ -923,6 +923,8 @@ test('flights that measured the whole landfill have their own section, apart fro
     .toHaveAttribute('href', 'https://creativecommons.org/licenses/by-nc/4.0/');
   await expect(page.locator(`${open} [data-testid="flights-unusable"]`)).toHaveCount(0);
   await expect(page.locator(`${reports} tbody tr`).filter({ hasText: 'Feb 3, 2020' })).toContainText('-12');
+  await expect(page.locator(`${reports} caption`)).toContainText('too small for this method to detect');
+  await expect(page.locator(`${open} caption`)).not.toContainText('below zero');
   await expect(page.locator(`${reports} tbody tr`).filter({ hasText: 'Jan 2, 2021' })).toContainText('a likely underestimate');
   await expect(page.locator(`${reports} [data-testid="flights-unusable"]`)).toContainText('1 more flight is left out');
   // the flights sit in no other section

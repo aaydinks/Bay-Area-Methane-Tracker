@@ -123,8 +123,8 @@ them open.
 
 - **No database migration and no model change.**
 - **New dependency:** `pypdf`, to read the PDFs' text.
-- **To load the data,** run `mw ingest whole-site-flights --offline` in the main checkout after the
-  merge. The rows reach a copy of the site at its next publish. The Guha figures would then also
+- **To load the data,** run `uv sync --all-extras` and then
+  `uv run mw ingest whole-site-flights --offline` in the main checkout after the merge. The rows reach a copy of the site at its next publish. The Guha figures would then also
   reach the next *public* copy and its download, still marked as not checked by hand.
 - **To do by hand:** compare the rows with the documents; ask CARB whether figures from its three
   reports may be shown.

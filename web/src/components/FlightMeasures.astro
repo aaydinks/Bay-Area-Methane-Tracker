@@ -26,6 +26,7 @@ function together(g: FlightGroup): string {
     ? count
     : `${count} The middle value is ${num(mid)} kg/hr, and the flights range from ${num(low)} to ${num(high)} kg/hr.`;
 }
+const belowZero = (g: FlightGroup) => g.days.some((day) => (g.flight(day, 'flight_ch4')?.value ?? 0) < 0);
 const unusable = (g: FlightGroup) => g.summary('flights_unusable')?.value ?? 0;
 ---
 {groups.map((g) => (
@@ -39,7 +40,7 @@ const unusable = (g: FlightGroup) => g.summary('flights_unusable')?.value ?? 0;
         {g.days.length > 0 && (
           <TableWrap label={g.sourceName}>
             <table>
-              <caption>Methane from the whole landfill on the day of each flight, with the uncertainty the authors publish. A figure below zero means that no emission was measured, or that methane from upwind got in the way.</caption>
+              <caption>Methane from the whole landfill on the day of each flight, with the uncertainty the authors publish.{belowZero(g) ? ' A figure below zero means the emission was too small for this method to detect, or that methane from upwind got in the way.' : ''}</caption>
               <thead>
                 <tr><th scope="col">Day</th><th scope="col" class="num">Methane, kg/hr</th><th scope="col" class="num">Plus or minus</th><th scope="col">Publication</th></tr>
               </thead>
