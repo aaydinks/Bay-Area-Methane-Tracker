@@ -872,7 +872,7 @@ CalRecycle's Solid Waste Information System (SWIS) is already the source of the 
 ### 18.5 The cloud over each landfill on EMIT passes (ADR 0062)
 
 - **Why:** 646 of the 688 EMIT passes set aside fail only on one cloud figure for a scene about 72 km across.
-- **Step:** `mw ingest emit-clear` saves a small window of NASA's methane file per landfill and scene, and takes the share of the outline that has data. NASA has already masked cloud, cirrus and water there. `--offline` rebuilds from the saved windows, and `--trial` shows the effect at the five pilots without a login.
+- **Step:** `mw ingest emit-clear` saves a small window of NASA's methane file per landfill and scene, and takes the share of the outline that has data. NASA has already masked cloud, cirrus and water there. Points that are blank far more often than the rest are taken as water and not scored. `--offline` rebuilds from the saved windows, and `--trial` shows the effect at the five pilots without a login.
 - **Status:** built, not in use. The full read needs a new Earthdata token. Until it has finished, every table is as before.
 - **At the pilots:** usable EMIT passes go from 41 to 110 of 126, and no pass is lost.
-- **Then:** decide whether passes in very cloudy scenes count, build the pass table, and fit and check both named models again.
+- **Before the full read is run:** the owner decides whether passes in very cloudy scenes count, because the tables use the new shares as soon as it finishes. After it, both named models must be fitted and checked again.

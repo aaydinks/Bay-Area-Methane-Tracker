@@ -7,7 +7,8 @@ This step reads NASA's methane enhancement file (``EMITL2BCH4ENH``) around each 
   flags as cloud, cirrus or water to no-data in that file, with saturated pixels and flares
   (EMIT L2B trace gas ATBD, sections 4.2.1, 4.2.4 and 5; ``parallel_mf.py`` in ``emit-ghg``
   v0.3.3 to v0.3.8, the versions that made the project's scenes).
-- **Where.** Inside the landfill's outline, on points ``POINT_M`` apart.
+- **Where.** Inside the landfill's outline, on points ``POINT_M`` apart, leaving out those that
+  are blank so much more often than the rest that they must be water (``ground``).
 - **Several scenes in one day.** A point is clear if any of the day's scenes has data there. A
   scene's file can stop short of its catalogue outline, so one scene of a pair is often empty
   over a landfill that the other shows whole. A pass is therefore judged only when every one of
@@ -50,6 +51,8 @@ SOURCE = "emit-clear"
 TABLE = "emit_site_clear.parquet"
 MARGIN_M = 1000  # read around the outline's bounding box, so a small redraw needs no new read
 POINT_M = 30  # half a pixel
+WATER_RATIO = 0.5  # see ``ground``
+MIN_PASSES = 8
 WORKERS = 4  # scenes read at once
 NOT_ON_SERVER_FILE = "not_on_server.json"
 
@@ -148,29 +151,46 @@ def cut_window(src: rasterio.DatasetReader, box: tuple, out: Path, tags: dict) -
     return out
 
 
-def clear_share(outline, files: Iterable[Path], metric_crs: str) -> float:
-    """Share of the outline where at least one of ``files`` has an enhancement.
-
-    ``outline`` is in ``metric_crs``. Each file is sampled on its own grid, since two scenes of
-    one day are not on the same one.
-    """
+def outline_points(outline, metric_crs: str) -> tuple[np.ndarray, np.ndarray]:
+    """Longitudes and latitudes of points ``POINT_M`` apart inside ``outline`` (metres)."""
     x0, y0, x1, y1 = (v / POINT_M for v in outline.bounds)
     xs = np.arange(np.floor(x0), np.ceil(x1) + 1) * POINT_M
     ys = np.arange(np.floor(y0), np.ceil(y1) + 1) * POINT_M
     x, y = (a.ravel() for a in np.meshgrid(xs, ys))
     inside = shapely.contains_xy(outline, x, y)
-    lon, lat = Transformer.from_crs(metric_crs, "EPSG:4326", always_xy=True).transform(
-        x[inside], y[inside]
-    )
-    clear = np.zeros(len(lon), bool)
+    to_degrees = Transformer.from_crs(metric_crs, "EPSG:4326", always_xy=True)
+    return to_degrees.transform(x[inside], y[inside])
+
+
+def clear_points(points: tuple[np.ndarray, np.ndarray], files: Iterable[Path]) -> np.ndarray:
+    """Whether at least one of ``files`` has an enhancement at each point.
+
+    Each file is sampled on its own grid, since two scenes of one day are not on the same one.
+    """
+    clear = np.zeros(len(points[0]), bool)
     for path in files:
         with rasterio.open(path) as src:
             data, nodata, inverse = src.read(1), src.nodata, ~src.transform
-        col, row = (np.floor(v).astype(int) for v in inverse @ (lon, lat))
+        col, row = (np.floor(v).astype(int) for v in inverse @ points)
         on = (row >= 0) & (row < data.shape[0]) & (col >= 0) & (col < data.shape[1])
         value = data[row[on], col[on]]
         clear[on] |= np.isfinite(value) & (value != nodata)
-    return float(clear.mean())
+    return clear
+
+
+def ground(clear: np.ndarray) -> np.ndarray:
+    """Which points of an outline are scored, from ``clear`` (passes x points).
+
+    NASA blanks water as it blanks cloud, so a landfill whose outline takes in some of the Bay
+    would look partly cloudy on every pass. Cloud comes and goes over all of a landfill alike;
+    water is blank far more often than the land beside it. A point is left out when it has data
+    less than ``WATER_RATIO`` times as often as the outline's best-seen point. With fewer than
+    ``MIN_PASSES`` passes that cannot be told, and every point is scored.
+    """
+    often = clear.mean(axis=0)
+    if len(clear) < MIN_PASSES:
+        return np.ones(len(often), bool)
+    return often >= WATER_RATIO * often.max()
 
 
 # --- The table ---------------------------------------------------------------------------
@@ -186,28 +206,40 @@ def shares(
     """One row per pass of ``ov`` with its clear share, and the window files used."""
     boxes = _boxes(outline, 0)
     rows, used = [], []
-    for r in ov.itertuples():
-        files = {s: saved_window(roots, r.site_id, s, boxes[r.site_id]) for s in r.scene_ids}
-        unread = [s for s, path in files.items() if path is None]
-        status, share = SITE, np.nan
-        if unread:
-            status = NOT_ON_SERVER if set(unread) <= not_on_server else NOT_SAVED
-        else:
-            share = clear_share(outline[r.site_id], files.values(), metric_crs)
-            used += files.values()
-        rows.append(
-            {
-                "overpass_id": r.overpass_id,
-                "site_id": r.site_id,
-                "acquired_utc": r.acquired_utc,
-                "n_scenes": len(files),
-                "valid_frac_scene": r.valid_frac,
-                "valid_frac_site": share,
-                "status": status,
-            }
-        )
-    columns = ["overpass_id", "site_id", "acquired_utc", "n_scenes"]
-    columns += ["valid_frac_scene", "valid_frac_site", "status"]
+    for site_id, site_passes in ov.groupby("site_id", sort=False):
+        points = outline_points(outline[site_id], metric_crs)
+        site_rows, clear = [], []
+        for r in site_passes.itertuples():
+            files = {s: saved_window(roots, site_id, s, boxes[site_id]) for s in r.scene_ids}
+            unread = [s for s, path in files.items() if path is None]
+            status = SITE
+            if unread:
+                status = NOT_ON_SERVER if set(unread) <= not_on_server else NOT_SAVED
+            else:
+                clear.append(clear_points(points, files.values()))
+                used += files.values()
+            site_rows.append(
+                {
+                    "overpass_id": r.overpass_id,
+                    "site_id": site_id,
+                    "acquired_utc": r.acquired_utc,
+                    "n_scenes": len(files),
+                    "valid_frac_scene": r.valid_frac,
+                    "valid_frac_site": np.nan,
+                    "outline_scored": np.nan,
+                    "status": status,
+                }
+            )
+        if clear:
+            scored = ground(np.array(clear))
+            shown = iter(np.array(clear)[:, scored].mean(axis=1))
+            for row in site_rows:
+                if row["status"] == SITE:
+                    row["valid_frac_site"] = float(next(shown))
+                    row["outline_scored"] = float(scored.mean())
+        rows += site_rows
+    columns = ["overpass_id", "site_id", "acquired_utc", "n_scenes", "valid_frac_scene"]
+    columns += ["valid_frac_site", "outline_scored", "status"]
     return pd.DataFrame(rows, columns=columns), used
 
 
@@ -401,11 +433,13 @@ def compare(df: pd.DataFrame, min_valid_frac: float, plumes: set[str]) -> dict:
     columns = ["before", "after", "gained", "lost", "gained_with_plume"]
     sites = d.groupby("site_id")[columns].sum().astype(int)
     sites.insert(0, "passes", d.groupby("site_id").size())
+    partly = d.groupby("site_id")["outline_scored"].first()
     cloudiest = 1 - d.loc[d["plume"], "valid_frac_scene"].min() if d["plume"].any() else None
     beyond = d["gained"] & (1 - d["valid_frac_scene"] > (cloudiest or 0) + 1e-9)
     return {
         "sites": sites,
         "total": sites.sum().to_dict(),
+        "outlines_partly_left_out": partly[partly < 0.9].round(2).to_dict(),
         "plume_passes": int(d["plume"].sum()),
         "plume_passes_not_usable": sorted(d.loc[d["plume"] & ~d["after"], "overpass_id"]),
         "cloudiest_scene_with_a_plume": cloudiest,

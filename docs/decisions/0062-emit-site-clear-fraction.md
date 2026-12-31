@@ -43,24 +43,31 @@ Read on 2026-12-30 from NASA's documents and code:
 
 1. **Clear share = the part of the landfill's outline where the enhancement file has data.** Parts the
    file does not reach count as not clear.
-2. **The pass mark stays at 0.7.** The documents give no reason for another.
-3. **All of a day's scenes are read together.** A point is clear if any of them shows it. This matters:
+2. **Water inside an outline is not scored.** NASA blanks water as it blanks cloud. 23 landfills have only a
+   provisional circle for an outline, and two of those take in much of the Bay: by the Census water map,
+   40% of Burlingame's circle and 38% of Third Avenue's is water (no other outline in the nine Bay Area
+   counties is above 20%; the water map on disk does not cover the North Valley). They would have failed
+   0.7 on every pass. A point is left out when it has data less than half as often, over all of the
+   landfill's passes, as the outline's best-seen point: cloud comes and goes over the whole landfill,
+   water stays. The table records how much of each outline was scored (`outline_scored`).
+3. **The pass mark stays at 0.7.** The documents give no reason for another.
+4. **All of a day's scenes are read together.** A point is clear if any of them shows it. This matters:
    a scene's file can be empty over a landfill that lies inside its catalogue outline. On 14 of the 17
    pilot passes with two scenes, one file is empty there and the other shows the landfill whole. If one of the day's scenes has not been read, the pass has no share.
-4. **Only passes with enough footprint coverage are read:** 1,229 of 1,271, from 400 scenes, 1,421 small
+5. **Only passes with enough footprint coverage are read:** 1,229 of 1,271, from 400 scenes, 1,421 small
    windows in all (the outline's bounding box plus 1 km). The others cannot be usable either way.
-5. **`mw ingest emit-clear` reads the windows,** four scenes at a time, asking again only after a temporary
+6. **`mw ingest emit-clear` reads the windows,** four scenes at a time, asking again only after a temporary
    error. A refused login stops the run at once. A stopped run is picked up where it was, and counts for
    nothing until it finishes.
-6. **A pass with no saved window is missing, not given the scene figure.** This is Sentinel-2's rule in a
+7. **A pass with no saved window is missing, not given the scene figure.** This is Sentinel-2's rule in a
    rebuild (decision 0046): the step stops and says how many. One exception, also Sentinel-2's: if NASA's
    server has no file for a scene, that answer is saved and the pass keeps the scene figure, marked
    `scene`.
-7. **Until a first read has finished, nothing changes.** `mw rebuild` and `mw refresh` then say that EMIT
+8. **Until a first read has finished, nothing changes.** `mw rebuild` and `mw refresh` then say that EMIT
    passes keep the scene figure. `mw rebuild --through` an earlier date also gives the old table.
-8. **`mw refresh` never downloads these files.** It uses the saved ones. EMIT's countable passes end on
+9. **`mw refresh` never downloads these files.** It uses the saved ones. EMIT's countable passes end on
    2026-08-31 (decision 0057), and Earthdata tokens last 60 days, so a download there would mostly fail.
-9. **The pass table says which figure was used:** `valid_frac_source` is `site-emit`, and the scene figure
+10. **The pass table says which figure was used:** `valid_frac_source` is `site-emit`, and the scene figure
    is kept in `valid_frac_scene`. The website's database accepts only the three older names (migration
    0006), so a published pass leaves the name empty until a migration adds it.
 
@@ -83,6 +90,13 @@ network:
 | Sonoma Central | 22 | 8 | 17 | 9 | 0 |
 | **All five** | **126** | **41** | **110** | **69** | **0** |
 
+- **"None lost" is a pilot result.** It may not hold at the other 47. The step's output lists every
+  landfill's gains and losses, and every outline that was only partly scored.
+- **The water rule was tried on made-up circles at the Bay's edge**, with the same windows. All five pilot
+  outlines are scored whole. Around Acme Fill, a circle that is 40% water would have 12 usable passes with
+  every point scored and 22 with water left out; the landfill itself has 23. Around Shoreline, circles
+  over salt ponds had only a quarter of their points scored and 15 usable passes against the landfill's 22.
+  A low `outline_scored` is therefore a sign that the outline needs replacing.
 - **Every pass with a listed plume is clear by the new rule.** There are 10, with shares of 0.96 to 1.00.
   Six of them were not usable before. This is the best check of the rule, because the plumes were found by
   people who did not use it.
@@ -95,7 +109,10 @@ network:
   Shoreline clear in all three. At Newby Island on 2024-04-05 there is broken cloud, and a strip with no
   picture, close by.
 
-## To decide before the full read is used
+## To decide before `mw ingest emit-clear` is run
+
+Once the command finishes, the next `mw coverage build`, `mw refresh` or scheduled run uses the new shares by
+itself. So this comes first:
 
 **Was a very cloudy scene searched for plumes at all?** A usable pass with no plume enters the model as
 "looked and saw nothing" (decision 0016). NASA's first reviewer sets flags on scenes "overwhelmingly
@@ -109,7 +126,7 @@ dominated by cloudiness" (section 4.2.4), so some may have been passed over. Wha
 
 The scene figure is a poor guide to real cloud, as shown above, so no limit is set here. The owner may
 prefer to leave out passes in scenes above some figure, or to count only scenes known to have been
-searched. The second would also remove passes that count today.
+searched. The second would also remove passes that count today. Either needs a small code change first.
 
 ## Options turned down
 

@@ -126,7 +126,19 @@ def http_error(code):
 def test_share_is_the_part_of_the_outline_any_scene_shows(tmp_path, clear, share):
     outline = gpd.GeoSeries([OUTLINE], crs="EPSG:4326").to_crs("EPSG:32610").iloc[0]
     files = [raster(tmp_path / f"{i}.tif", c) for i, c in enumerate(clear)]
-    assert ec.clear_share(outline, files, "EPSG:32610") == pytest.approx(share, abs=0.02)
+    clear = ec.clear_points(ec.outline_points(outline, "EPSG:32610"), files)
+    assert clear.mean() == pytest.approx(share, abs=0.02)
+
+
+def test_water_inside_an_outline_is_not_scored_but_cloud_is():
+    """Half the points are water, blank on most passes; three passes in ten are cloudy."""
+    clear = np.ones((10, 8), bool)
+    clear[:7, 4:] = False  # water, with data on three passes only
+    clear[7:, :] = False  # cloud over everything
+    clear[7:9, 4:] = True  # haze that the file does not blank over water
+    assert ec.ground(clear).tolist() == [True] * 4 + [False] * 4
+    assert ec.ground(clear[:3]).all()  # too few passes to tell water from cloud
+    assert ec.ground(np.zeros((10, 8), bool)).all()  # never seen: every pass scores 0
 
 
 def test_a_window_past_the_edge_of_the_file_is_no_data(tmp_path):
@@ -285,6 +297,7 @@ def test_compare_counts_changes_and_names_plume_passes_that_are_lost():
             "site_id": ["a", "a", "a", "b", "b"],
             "valid_frac_scene": [0.2, 0.9, 0.5, 0.8, 0.1],
             "valid_frac_site": [1.0, 0.1, 0.9, 1.0, np.nan],
+            "outline_scored": [1.0, 1.0, 1.0, 0.6, np.nan],
             "status": [ec.SITE] * 4 + [ec.NOT_ON_SERVER],
         }
     )
@@ -294,3 +307,4 @@ def test_compare_counts_changes_and_names_plume_passes_that_are_lost():
     assert out["plume_passes_not_usable"] == ["a:emit:2"]
     assert out["cloudiest_scene_with_a_plume"] == pytest.approx(0.5)
     assert out["gained_in_cloudier_scenes"] == 1
+    assert out["outlines_partly_left_out"] == {"b": 0.6}
