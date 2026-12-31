@@ -2,6 +2,7 @@
 record 0041). The fits themselves are stubbed; the real ones are slow."""
 
 import json
+import re
 
 import pandas as pd
 import pytest
@@ -213,7 +214,10 @@ def test_the_figures_for_each_landfill_stay_out_of_the_public_folder(tmp_path, m
     (rows,) = (tmp_path / "processed" / "validation" / "sensitivity").glob("*.csv")
     assert set(pd.read_csv(rows)["site_id"]) == set(SITES)
     assert not any(site in text for site in SITES)
-    assert "900" not in text.split("## Run manifest")[0]  # no landfill's own estimate
+    # no landfill's own estimate; ids are taken out first, since a report made at 01:19:00
+    # carries "011900" in its own name
+    body = re.sub(r"\d{8}T\d{6}Z", "", text.split("## Run manifest")[0])
+    assert "900" not in body
 
 
 def test_the_website_row_is_a_report_with_no_pass_mark(tmp_path, monkeypatch):
