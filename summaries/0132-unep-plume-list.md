@@ -1,6 +1,6 @@
 # PR #132: UNEP's plume list as a second list of detections
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/132)
+**Status:** merged 2026-12-30 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/132)
 
 ## In one sentence
 
