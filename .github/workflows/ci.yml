@@ -115,6 +115,10 @@ jobs:
           if grep -rq -e 'data-source="carb-flights"' -e '99XX999' dist; then
             echo "flights from reports whose terms are not settled reached a public build"; exit 1
           fi
+          # The published table of plume flights, whose terms are not settled (ADR 0066).
+          if grep -rq 'data-source="cusworth-2024-flights"' dist; then
+            echo "the published plume-flight table has a section on a public page"; exit 1
+          fi
           # An open source keeps its section (ADR 0050).
           if ! grep -q 'data-source="epa-nei-criteria"' dist/sites/newby-island/index.html; then
             echo "an open source has no section on a public page"; exit 1

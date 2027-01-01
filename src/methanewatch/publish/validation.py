@@ -129,6 +129,8 @@ def _operator(manifest: dict) -> tuple[dict, str]:
         ". A year outside the model's 90% range is a question to explain, not proof that "
         "either figure is wrong; the check asks that each has a written explanation."
     )
+    if metrics["unexplained"]:
+        note += f" {metrics['unexplained']} not yet explained."
     return metrics, note
 
 

@@ -33,6 +33,7 @@ from methanewatch.config import (
     load_model,
     load_public_scope,
 )
+from methanewatch.ingest import ghgrp
 from methanewatch.ingest.airdistrict import regulator_problems
 from methanewatch.model.sufficiency import under_current_rule
 from methanewatch.provenance import git_dirty, git_sha, new_id, utcnow
@@ -510,6 +511,13 @@ def build(
     feats = (
         pd.read_parquet(feats_path) if feats_path.exists() else pd.DataFrame(columns=["site_id"])
     )
+    # The EPA match lives in the crosswalk only; sites.csv leaves its column blank (ADR 0065)
+    xw_path = registry / "operator_crosswalk.csv"
+    epa_ids = (
+        ghgrp.facility_ids(pd.read_csv(xw_path, dtype=str))
+        if xw_path.exists()
+        else pd.Series(dtype=str)
+    )
     area = feats.set_index("site_id")["area_km2"] if "area_km2" in feats else pd.Series(dtype=float)
     tables["sites"] = pd.DataFrame(
         {
@@ -521,7 +529,7 @@ def build(
             "tier": sites.get("tier"),
             "status": sites.get("status"),
             "swis_number": sites.get("swis_number"),
-            "ghgrp_facility_id": sites.get("ghgrp_facility_id"),
+            "ghgrp_facility_id": sites["site_id"].map(epa_ids).astype(object),
             "air_district": sites.get("air_district"),
             # a registry built before the column existed, or a blank, reads as unconfirmed
             "air_district_confirmed": sites.get(

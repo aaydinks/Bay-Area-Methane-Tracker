@@ -170,6 +170,13 @@ def qa_ids(
     problems = []
     if "baaqmd_facility_id" in attrs:
         problems.append("sites.csv: rename column baaqmd_facility_id to district_facility_id")
+    if "ghgrp_facility_id" in attrs:
+        filled = attrs.loc[attrs["ghgrp_facility_id"].fillna("") != "", "site_id"].tolist()
+        if filled:
+            problems.append(
+                "sites.csv: leave ghgrp_facility_id blank and put the match in "
+                f"operator_crosswalk.csv: {filled}"
+            )
     if county_region is not None:
         county = attrs["county"] if "county" in attrs else pd.Series("", index=attrs.index)
         for site, c, given in zip(attrs["site_id"], county, attrs["region"], strict=True):

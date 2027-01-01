@@ -56,7 +56,7 @@ docs/               plan, decision records, technical note, briefing
 | Phase | Command | Gate |
 |---|---|---|
 | Site registry | `mw sites build` | — |
-| Ingest | `mw ingest carbonmapper / carbonmapper-co2 / carbonmapper-history / emit / ghgrp / ghgrp-detail / lmop / calenviroscreen / aqs / aqi / webfire / notices / pollutants / nei / climate-trace / plume-notices / whole-site-flights / unep-plumes` | — |
+| Ingest | `mw ingest carbonmapper / carbonmapper-co2 / carbonmapper-history / emit / ghgrp / ghgrp-detail / lmop / calenviroscreen / aqs / aqi / webfire / notices / pollutants / nei / climate-trace / plume-notices / whole-site-flights / published-flights / unep-plumes` | — |
 | Map layer about the air (context) | `mw context pm25-layer` (writes `web/public/context/`, committed) | — |
 | County and air district lines on the map | `mw publish boundaries` (dry run; `--apply` writes the database's `boundaries` table) | public scope and confirmed terms only |
 | Overpasses | `mw coverage build`; `mw rebuild` builds the same table from the downloads saved under `data/raw` with the network forbidden (`--through YYYY-MM-DD` reads only downloads started by then; ADR 0046). Both list plumes on a landfill that no pass counts, and warn when a scene list may be missing (`data/interim/plumes_without_pass.parquet`, docs/PLAN.md §18.5) | `mw validate gate1` |
@@ -97,7 +97,7 @@ when every step ran and 2 when it stopped, and writes the step, the reason and e
 for review and commit.
 
 The run never fits the model. Its snapshot carries the estimates of the official fit, the checked run named in
-`publish.official_model_run` in `config/project.yaml` (now `fit-20261231T002119Z`), but only while that fit's
+`publish.official_model_run` in `config/project.yaml` (now `fit-20261231T015026Z`), but only while that fit's
 detections (`data/processed/runs/<run>-detections.parquet`) still equal the refreshed ones for the sites and
 instruments it used. Instruments the fit left out, such as Sentinel-2 until its plume search runs, and sites it
 does not cover, such as one added to the registry later, are counted in the manifest and not compared. A site

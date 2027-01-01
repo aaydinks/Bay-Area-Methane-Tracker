@@ -11,7 +11,7 @@ built from: the endpoint, the query, the time, and a sha256 hash of each raw fil
 | [`carbonmapper/`](carbonmapper/) | Carbon Mapper data API | Plume list (solid waste and all sectors) and scene outlines with detection limits | **No.** Only the README and manifests. The data are non-commercial and not for redistribution |
 | [`sentinel2/`](sentinel2/) | ESA Copernicus Sentinel-2 Level-1C | Scene list, and small band crops around the pilot sites on plume days and reference days | Yes |
 | [`census/`](census/) | US Census 2020 blocks (TIGER/Line) | Block population for the nine Bay Area counties, block outlines near the pilot sites | Yes |
-| [`ghgrp/`](ghgrp/) | US EPA Greenhouse Gas Reporting Program | Operator-reported emissions for the crosswalked sites, Bay Area landfill list | Yes |
+| [`ghgrp/`](ghgrp/) | US EPA Greenhouse Gas Reporting Program | Operator-reported emissions for the 31 matched landfills, and the list of 2023 landfill reporters in the fourteen counties | Yes |
 | [`calrecycle/`](calrecycle/) | CalRecycle Solid Waste Information System | Reference points for the pilot sites; list of 62 landfills in the fourteen counties (36 Bay Area, 26 North Valley) | Yes |
 | [`boundaries/`](boundaries/) | US Census 2025 cartographic boundaries; CARB air districts | Nine county outlines (simplified); Bay Area air district outline as of March 2004, check against current BAAQMD. Tracts, roads and water stay in `data/raw` | Yes |
 

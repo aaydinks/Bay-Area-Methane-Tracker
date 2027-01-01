@@ -1,0 +1,45 @@
+---
+// The published table of plume flights over landfills (ADR 0066), for one landfill: the days flown,
+// the days with a plume and the average rate with its published uncertainty. The note says first
+// that these are the same flights as the earlier aircraft passes and part of no estimate. Nothing
+// here is set beside the estimate, coloured or ranked. Labels and caveats come from the published
+// catalogue; the credit line comes from the source's terms.
+import { PUBLISHED_FLIGHTS } from '../config';
+import { publishedFlightsFor, snapshot } from '../lib/data';
+import { num } from '../lib/format';
+
+interface Props { siteId: string }
+const { siteId } = Astro.props;
+const groups = publishedFlightsFor(siteId);
+const credit = (source: string) => snapshot.data_terms.find((d) => d.source === source)?.credit_line;
+---
+{groups.map((g) => (
+  <div data-testid="published-flights" data-source={g.source}>
+    <h3>{g.sourceName}</h3>
+    {g.periods.length ? (
+      <>
+        <p data-testid="published-flights-note">{PUBLISHED_FLIGHTS[g.source].note}</p>
+        <dl class="facts">
+          {g.entries.map((m) => {
+            const cell = g.cell(g.periods[0], m.metric_id);
+            return (
+              <>
+                <dt>{m.label}</dt>
+                {cell ? <dd>{num(cell.value)}{m.unit === 'count' ? '' : ` ${m.unit}`}</dd> : <dd class="muted">not listed</dd>}
+              </>
+            );
+          })}
+        </dl>
+        <ul class="muted">
+          {g.entries.filter((m) => m.caveat).map((m) => <li>{m.label}: {m.caveat}</li>)}
+        </ul>
+        {g.unchecked && (
+          <p class="muted">The match between this landfill and the study's record has not yet been checked.</p>
+        )}
+        {credit(g.source) && <p class="muted" data-testid="published-flights-credit">Source: {credit(g.source)}{g.url && <> <a href={g.url}>EPA's record of the table</a>.</>}</p>}
+      </>
+    ) : (
+      <p class="muted" data-testid="published-flights-none">{PUBLISHED_FLIGHTS[g.source].none}</p>
+    )}
+  </div>
+))}
