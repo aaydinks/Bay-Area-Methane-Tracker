@@ -2,14 +2,15 @@
 
 | File | Contents |
 |---|---|
-| `emissions_by_subpart_gas.csv` | Every row Envirofacts returns for the four crosswalked facilities: `facility_id`, `sub_part_id`, `gas_id`, `co2e_emission` (t CO2e, as published), `year` |
-| `facilities_2023.csv` | The 17 Bay Area facilities that reported subpart HH (municipal landfills) for 2023, with EPA's latitude and longitude |
+| `emissions_by_subpart_gas.csv` | Every row Envirofacts returns for the 32 facilities matched to 31 landfills in `data/registry/operator_crosswalk.csv`: `facility_id`, `sub_part_id`, `gas_id`, `co2e_emission` (t CO2e, as published), `year` |
+| `facilities_2023.csv` | The 23 facilities in the fourteen counties (17 in the Bay Area) that reported subpart HH (municipal landfills) for 2023, with EPA's latitude and longitude |
 | `pulls/` | Manifest of the download |
 
-Facilities: Newby Island 1006179, Sonoma Central 1004123, Potrero Hills 1007345 (2010 to
-2023), Shoreline 1005910 (2010 to 2018). No Acme Fill record was found. Subpart HH is
-`sub_part_id` 31 and methane is `gas_id` 2; the other rows are subpart C (combustion).
-Envirofacts has no reports for 2024 or 2025 yet (checked 2026-10-17).
+The crosswalk gives each facility's landfill and the years it reported. Reports run from 2010 to
+2023, and some landfills' end earlier (Shoreline's in 2018). 21 of the project's 52 landfills have
+no facility that reported landfill methane (checked 2026-12-31). Subpart HH is `sub_part_id` 31 and
+methane is `gas_id` 2; the other rows are subpart C (combustion). Envirofacts has no reports for
+2024 or 2025 yet (checked 2026-12-31).
 
 **Units.** Emissions are published in tonnes of CO2-equivalent. Converting back to tonnes
 of methane needs the warming factor (GWP) EPA used for each year; that lives in

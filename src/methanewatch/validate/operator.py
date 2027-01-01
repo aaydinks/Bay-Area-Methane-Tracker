@@ -8,7 +8,7 @@ estimates rest mostly on waste-in-place models.
 
 The gate is a documentation gate. It passes when every gap has a written
 explanation in ``data/registry/operator_gap_notes.csv`` (site_id, year,
-explanation).
+explanation). A gap without one is listed as not yet explained, and the gate fails.
 """
 
 from __future__ import annotations
@@ -75,6 +75,16 @@ def explanations(table: pd.DataFrame, notes: pd.DataFrame | None) -> dict[tuple[
         for r in gaps.itertuples()
         if (r.site_id, int(r.year)) in text
     }
+
+
+def not_yet_explained(undocumented: list[str]) -> list[str]:
+    """One line per landfill for the gaps with no written explanation, for example
+    "altamont: 2022, 2023"."""
+    years: dict[str, list[str]] = {}
+    for gap in undocumented:
+        site, year = gap.rsplit(" ", 1)
+        years.setdefault(site, []).append(year)
+    return [f"{site}: {', '.join(ys)}" for site, ys in years.items()]
 
 
 def evaluate(table: pd.DataFrame, notes: pd.DataFrame | None) -> OperatorResult:
