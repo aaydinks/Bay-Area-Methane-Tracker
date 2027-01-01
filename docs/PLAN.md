@@ -937,3 +937,11 @@ Carbon Mapper's aircraft campaigns from before the project's window (section 17.
 - **Result.** 379 landfill-years of reported methane, 2010 to 2023. 21 landfills have no reporter.
 - **Comparison.** `mw validate operator` lists every gap that has no written explanation. The official fit has none. The screening fit has 13, at Altamont, Forward, Hay Road, Kiefer, Kirby Canyon, Redwood and Yolo Central.
 - **Open.** Those explanations, and whether the screening fit's comparison goes on the methods page before they are written.
+
+### 18.15 A published table of plume flights (ADR 0066)
+
+- **Source:** Data S1 of Cusworth et al. 2024 (Science), in EPA's copy: for each landfill where a plume was seen between 2016 and 2022, the days flown, the days with a plume and the average plume rate. Twelve of the project's landfills are in it.
+- **Not new data on passes.** They are the same aircraft flights as sections 17.1 (row 5) and 18.10. The table never enters a fit or a pass count.
+- **Steps:** `mw ingest published-flights` (`--offline` rebuilds from the newest pull) writes the figures for each landfill's page, in a section of their own. `mw validate published-flights` compares them with the project's count of the same flights and with the earlier-period fit, and prints the result. No pass mark.
+- **Terms:** not confirmed. EPA's licence page covers data EPA produced, and its record says Carbon Mapper produced these rates. So the figures stay in review copies and out of the repository.
+- **Open:** the answer on terms; whether nearby plumes in one scene should be added up or averaged; which of Carbon Mapper's processing versions the earlier period should use.

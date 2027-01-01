@@ -984,3 +984,29 @@ test('flights that measured the whole landfill have their own section, apart fro
   await expect(page.locator(`${open} [data-testid="flights-none"]`)).toHaveText('This study did not fly around this landfill.');
   await expect(page.locator(`${open} table`)).toHaveCount(0);
 });
+
+test('the published table of plume flights has its own section, apart from the estimate', async ({ page }) => {
+  // In the fixture, Newby Island has made-up figures, Potrero Hills has days but no rate, and
+  // Shoreline is not in the table. The rows are restricted, so the section is in the review build only.
+  const table = '#published-flights [data-source="cusworth-2024-flights"]';
+  await page.goto('/sites/newby-island/');
+  await page.locator('#published-flights summary').click();
+  await expect(page.locator('#published-flights summary')).toHaveText("A published study's plume flights");
+  await expect(page.locator(`${table} [data-testid="published-flights-note"]`)).toContainText('not extra passes');
+  await expect(page.locator(`${table} dd`)).toHaveText(['9', '8', '5,432 kg/hr', '1,235 kg/hr']);
+  await expect(page.locator(table)).toContainText("not the landfill's total");
+  await expect(page.locator(`${table} [data-testid="published-flights-credit"]`).getByRole('link')).toHaveAttribute('href', 'https://doi.org/10.23719/1531980');
+  // the figures sit in no other section
+  await expect(page.locator('#context, #observed, #reported, #flights').locator('[data-source="cusworth-2024-flights"]')).toHaveCount(0);
+  const results = await new AxeBuilder({ page }).include('#published-flights').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+  expect(results.violations.filter((v) => ['serious', 'critical'].includes(v.impact ?? '')).map((v) => v.id)).toEqual([]);
+
+  await page.goto('/sites/potrero-hills/');
+  await page.locator('#published-flights summary').click();
+  await expect(page.locator(`${table} dd`)).toHaveText(['3', '2', 'not listed', 'not listed']);
+
+  await page.goto('/sites/shoreline/');
+  await page.locator('#published-flights summary').click();
+  await expect(page.locator(`${table} [data-testid="published-flights-none"]`)).toContainText('may have been flown over with no plume seen');
+  await expect(page.locator(`${table} dl`)).toHaveCount(0);
+});

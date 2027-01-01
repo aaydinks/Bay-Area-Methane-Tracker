@@ -88,6 +88,11 @@ new pull and then calls it. ``mw rebuild`` calls only the ``write_*`` steps (ADR
   ``interim/unep_plumes/plumes.parquet``, placed against the registry outlines, and yearly
   counts of days with one in ``interim/site_metrics/unep-plumes.parquet``. A list of detections
   only: never the footprint, plume, pass or detection tables.
+- The published table of landfill plume flights (ADR 0066), Cusworth et al. 2024 -> the days,
+  plumes and averages of the landfills in ``data/registry/published_flights_crosswalk.csv`` in
+  ``interim/published_flights/``, and four figures per landfill in
+  ``interim/site_metrics/cusworth-2024-flights.parquet``. The same flights as the older aircraft
+  passes, so never a pass, a detection or an input of a fit.
 
 Footprint tables are rebuilt from every raw pull of that source, deduplicated by
 scene, so repeated or overlapping pulls are safe.
@@ -120,6 +125,7 @@ from methanewatch.ingest import (
     lmop,
     nei,
     pollutants,
+    published_flights,
     webfire,
     whole_site_flights,
 )
@@ -1480,4 +1486,51 @@ def write_unep_plumes(project: ProjectConfig) -> dict:
             set(days["platform"]) - set(unep.DAYS_BY_PLATFORM)
         ),
         "page_rows": len(rows),
+    }
+
+
+def ingest_published_flights(project: ProjectConfig) -> dict:
+    """Download the published table of landfill plume flights, then read it."""
+    _sites(project)
+    published_flights.pull(project.resolve(project.paths.raw))
+    return write_published_flights(project)
+
+
+def write_published_flights(project: ProjectConfig) -> dict:
+    """The published table of landfill plume flights, from the newest pull (ADR 0066).
+
+    Only a change to the registry or its crosswalk needs a rerun; no download is needed.
+    """
+    pulls = published_flights.pulls(project.resolve(project.paths.raw))
+    if not pulls:
+        raise FileNotFoundError("no pull yet; run `mw ingest published-flights`")
+    provenance.verify_pull(pulls[-1])
+    registry = project.resolve(project.paths.registry)
+    crosswalk = published_flights.read_crosswalk(registry / published_flights.CROSSWALK_FILE)
+    sheets = published_flights.read_workbook((pulls[-1] / published_flights.FILE).read_bytes())
+    landfills, days, plumes = published_flights.match(
+        sheets,
+        crosswalk,
+        _sites(project),
+        buffer_m=project.attribution.buffer_m,
+        metric_crs=project.crs_metric,
+    )
+    rows = published_flights.measures(landfills, crosswalk, pulls[-1].name)
+    interim = project.resolve(project.paths.interim)
+    out = interim / published_flights.INTERIM
+    out.mkdir(parents=True, exist_ok=True)
+    landfills.to_parquet(out / "landfills.parquet")
+    days.to_parquet(out / "days.parquet")
+    plumes.to_parquet(out / "plumes.parquet")
+    (interim / "site_metrics").mkdir(parents=True, exist_ok=True)
+    rows.to_parquet(interim / "site_metrics" / f"{published_flights.SOURCE}.parquet")
+    return {
+        "newest_pull": pulls[-1].name,
+        "landfills_in_the_table": len(sheets[published_flights.LANDFILLS]),
+        "matched_to_the_registry": len(landfills),
+        "matches_confirmed": int(crosswalk["confirmed"].sum()),
+        "days_with_a_plume": len(days),
+        "of_these_with_no_rate": int(days["rate_kg_hr"].isna().sum()),
+        "plumes": len(plumes),
+        "rows": len(rows),
     }
