@@ -51,6 +51,11 @@ What was checked on 2026-12-31, by live calls to EPA's Envirofacts service:
 - 31 landfills have operator-reported methane, 379 landfill-years from 2010 to 2023. EPA's t CO2e is
   25 times its own tonnes of methane in every one. The conversion factor stays marked unconfirmed in
   `config/impact.yaml` until it is checked against EPA's documentation.
+- The detail figures of ADR 0031 now cover the same 31 landfills. In 364 of the 365 landfill-years with
+  a gas collection system, the reported total is the result of equation HH-6 or HH-8, as the rule
+  requires. In EPA's figures for Foothill in 2014 it is neither (2,736 t, against 365 t and 153 t). The
+  figures are shown as EPA publishes them, and the caveat beside them names that year. Billy Wright
+  reports no gas collection system, so it has only the total and the modelled generation.
 - 21 landfills have no reporter: Acme Fill, Aerojet, Annapolis, Berryessa, Bonzi, Burlingame, Casa
   Grande, Corral Hollow, Dixon Pit, EchoWater, French Camp, Harney Lane, Healdsburg, Hillside, L and
   D, Rio Vista, Third Avenue, UC Davis, West Marin, Zanker Material and Zanker Road. That says nothing

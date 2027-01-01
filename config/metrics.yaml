@@ -74,8 +74,9 @@ measures:
     caveat: >-
       The operator's own total, calculated with EPA's method, not measured. It is the same total
       as "Methane from the landfill" in t CO2e, here in tonnes of methane as EPA publishes it.
-      For a landfill with a gas collection system it is the result of one of EPA's two equations,
-      HH-6 or HH-8, which the operator chooses.
+      For a landfill with a gas collection system the rule makes it the result of one of EPA's two
+      equations, HH-6 or HH-8, which the operator chooses. EPA's figures for Foothill Landfill in
+      2014 match neither.
   epa_hh_ch4_generated:
     label: "Methane made, by EPA's model"
     unit: "t CH4"
