@@ -930,6 +930,14 @@ Carbon Mapper's aircraft campaigns from before the project's window (section 17.
 - **Status.** Built. It turns 29 of 2,287 usable passes from "no plume" into detections. Gate 3 passes with one rate in six missing. The three named fits have to be remade, checked and named.
 - **Open.** On 52 passes some plumes have a rate and some do not, and the pass's rate counts only those that do.
 
+### 18.14 EPA's operator-reported figures for every landfill that reports (ADR 0065)
+
+- **Match.** 31 of the 52 landfills report or reported landfill methane to EPA (it was 4 matched). A match needs EPA's name plus the street address or the coordinates. It is written in `data/registry/operator_crosswalk.csv` and nowhere else.
+- **Steps after a change to the crosswalk:** `mw ingest ghgrp`, `mw ingest ghgrp-detail`, `mw features build`.
+- **Result.** 379 landfill-years of reported methane, 2010 to 2023. 21 landfills have no reporter.
+- **Comparison.** `mw validate operator` lists every gap that has no written explanation. The official fit has none. The screening fit has 13, at Altamont, Forward, Hay Road, Kiefer, Kirby Canyon, Redwood and Yolo Central.
+- **Open.** Those explanations, and whether the screening fit's comparison goes on the methods page before they are written.
+
 ### 18.15 A published table of plume flights (ADR 0066)
 
 - **Source:** Data S1 of Cusworth et al. 2024 (Science), in EPA's copy: for each landfill where a plume was seen between 2016 and 2022, the days flown, the days with a plume and the average plume rate. Twelve of the project's landfills are in it.

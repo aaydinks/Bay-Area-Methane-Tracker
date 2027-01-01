@@ -42,7 +42,7 @@ export const EXPECTED = {
     'Results appear as dated records arrive from regulators and operators. The first requests were filed in October 2026 and responses can take 45 days or more.',
   plumes: 'Plume and pass counts appear with the first published data update.',
   updates: 'The update log starts with the first published data update.',
-  operator: 'Operator-reported figures appear once the EPA records are loaded for this site.',
+  operator: "No report to EPA's Greenhouse Gas Reporting Program is matched to this landfill.",
 };
 
 export type ResultColour = 'red' | 'orange' | 'yellow' | 'green' | 'grey';
