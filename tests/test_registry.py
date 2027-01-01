@@ -230,3 +230,13 @@ def test_read_districts_is_none_without_the_file(tmp_path):
         "West",
         "East",
     ]
+
+
+def test_an_epa_id_in_sites_csv_is_refused_because_the_crosswalk_holds_it(tmp_path):
+    rows = [
+        {"site_id": "a", "name": "A", "ghgrp_facility_id": "1006179"},
+        {"site_id": "b", "name": "B", "ghgrp_facility_id": ""},
+    ]
+    write_sites(tmp_path, rows)
+    with pytest.raises(ValueError, match=r"operator_crosswalk\.csv: \['a'\]"):
+        registry.build_registry(tmp_path, tmp_path / "out", region_bbox=BAY)

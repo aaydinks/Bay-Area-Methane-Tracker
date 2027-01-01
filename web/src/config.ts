@@ -42,7 +42,7 @@ export const EXPECTED = {
     'Results appear as dated records arrive from regulators and operators. The first requests were filed in October 2026 and responses can take 45 days or more.',
   plumes: 'Plume and pass counts appear with the first published data update.',
   updates: 'The update log starts with the first published data update.',
-  operator: 'Operator-reported figures appear once the EPA records are loaded for this site.',
+  operator: "No report to EPA's Greenhouse Gas Reporting Program is matched to this landfill.",
 };
 
 export type ResultColour = 'red' | 'orange' | 'yellow' | 'green' | 'grey';
@@ -169,5 +169,16 @@ export const WHOLE_SITE_FLIGHTS: Record<string, { note: string; none: string; li
   'carb-flights': {
     note: 'More flights by the same method, from reports to the California Air Resources Board.',
     none: 'These reports list no further flight around this landfill.',
+  },
+};
+
+// The published table of landfill plume flights (ADR 0066). Its rows are stored as context, but
+// they get their own section on a landfill's page: they are about the landfill, not the area
+// around it, and they are plume rates, not whole-landfill totals. `note` is printed first, and
+// `none` where the table does not list the landfill.
+export const PUBLISHED_FLIGHTS: Record<string, { note: string; none: string }> = {
+  'cusworth-2024-flights': {
+    note: 'A published study flew aircraft with methane cameras over US landfills and counted the days it saw a plume. These are the same flights as the earlier aircraft passes this project counts, with rates worked out by the authors, so they are not extra passes. They are not part of any estimate here.',
+    none: 'The study does not list this landfill. It lists only landfills where it saw a plume, so this one may have been flown over with no plume seen, or not flown over at all.',
   },
 };

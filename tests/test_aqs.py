@@ -21,7 +21,14 @@ from shapely.geometry import Point, box
 
 from methanewatch import config
 from methanewatch.config import load_data_terms
-from methanewatch.ingest import aqi, aqs, climate_trace, pipeline, whole_site_flights
+from methanewatch.ingest import (
+    aqi,
+    aqs,
+    climate_trace,
+    pipeline,
+    published_flights,
+    whole_site_flights,
+)
 from methanewatch.ingest import calenviroscreen as ces
 from tests.test_publish_snapshot import _write_inputs
 from tests.test_site_metrics import _build, _write
@@ -299,7 +306,7 @@ def test_the_catalogue_describes_the_measures_as_the_step_writes_them():
     assert f"within {LIMIT_KM:g} km" in measures[aqs.PM25.monitor].caveat
     # every context measure in the catalogue is one a step writes
     context = {m for m, entry in measures.items() if entry.kind == "context"}
-    steps = (aqs, ces, aqi, climate_trace, whole_site_flights)
+    steps = (aqs, ces, aqi, climate_trace, whole_site_flights, published_flights)
     assert context == set().union(*(step.UNITS for step in steps))
 
 

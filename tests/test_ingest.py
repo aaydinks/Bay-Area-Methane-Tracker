@@ -4,10 +4,11 @@ import json
 from pathlib import Path
 
 import pandas as pd
+import pandera.pandas as pa
 import pytest
 from shapely.geometry import box
 
-from methanewatch.config import load_impact
+from methanewatch.config import REPO_ROOT, load_impact
 from methanewatch.ingest import emit, ghgrp
 from methanewatch.sentinel2 import search as s2
 
@@ -143,3 +144,55 @@ def test_sentinel2_footprints_accept_mixed_timestamp_precision():
     items[1]["properties"]["datetime"] = "2025-06-27T19:04:08Z"
     fp = s2.footprints(items)
     assert fp["acquired_utc"].dt.second.tolist() == [8, 8]
+
+
+def _operator_crosswalk():
+    return pd.read_csv(REPO_ROOT / "data" / "registry" / "operator_crosswalk.csv", dtype=str)
+
+
+def test_every_landfill_has_an_epa_match_or_a_note_saying_what_was_searched():
+    registry = REPO_ROOT / "data" / "registry"
+    sites = pd.read_csv(registry / "sites.csv", dtype=str)
+    xw = _operator_crosswalk()
+    assert set(xw["site_id"]) == set(sites["site_id"])
+    assert xw["notes"].str.contains(r"checked \d{4}-\d{2}-\d{2}").all()
+    matched = xw["ghgrp_facility_id"].notna()
+    assert xw.loc[matched, "ghgrp_facility_id"].str.fullmatch(r"\d{7}").all()
+    assert xw.loc[~matched, "notes"].str.startswith("No GHGRP facility found").all()
+    # an id belongs to one landfill, and a landfill with no match has one line only
+    assert not xw.loc[matched, "ghgrp_facility_id"].duplicated().any()
+    assert not set(xw.loc[~matched, "site_id"]) & set(xw.loc[matched, "site_id"])
+    # the crosswalk is the only place a match is written (ADR 0065)
+    assert sites["ghgrp_facility_id"].isna().all()
+
+
+def test_a_landfill_epa_lists_under_two_ids_keeps_both():
+    ids = ghgrp.facility_ids(_operator_crosswalk())
+    assert ids["clover-flat"] == "1006557, 1013696"
+    assert ids["newby-island"] == "1006179"
+    assert "acme-fill" not in ids.index
+
+
+def _two_id_pull(tmp_path, years):
+    pull = tmp_path / "ghgrp-x"
+    pull.mkdir()
+    for fid, year in years.items():
+        row = {
+            "facility_id": int(fid),
+            "sub_part_id": ghgrp.SUBPART_HH,
+            "co2e_emission": 2500.0,
+            "gas_id": ghgrp.GAS_CH4,
+            "year": year,
+        }
+        (pull / f"{fid}.json").write_text(json.dumps([row]))
+    return pull
+
+
+def test_two_ids_of_one_landfill_give_one_series_and_never_the_same_year_twice(tmp_path):
+    xw = pd.DataFrame({"site_id": ["a", "a"], "ghgrp_facility_id": ["1", "2"]})
+    gwp = load_impact().ghgrp_gwp_ch4.by_year()
+    out = ghgrp.normalize(_two_id_pull(tmp_path, {"1": 2014, "2": 2019}), xw, gwp)
+    assert out[["year", "facility_id"]].values.tolist() == [[2014, "1"], [2019, "2"]]
+    (tmp_path / "again").mkdir()
+    with pytest.raises(pa.errors.SchemaError):
+        ghgrp.normalize(_two_id_pull(tmp_path / "again", {"1": 2014, "2": 2014}), xw, gwp)

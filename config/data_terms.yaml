@@ -509,6 +509,31 @@ sources:
     checked_on: 2026-12-30
     terms_url: "https://methanedata.unep.org/download-dataset"
     credit_line: "UNEP International Methane Emissions Observatory (IMEO), Eye on Methane. Counts made by this project from UNEP's plume list."
+  # The published table of landfill plume flights, Data S1 of Cusworth et al. 2024 (ADR 0066).
+  cusworth-2024-flights:
+    display_name: "Plume flights over landfills, 2016 to 2022 (Cusworth et al. 2024)"
+    # No instrument of the methane model: the same flights as carbonmapper-history.
+    instruments: []
+    # Read 2026-12-31:
+    # - EPA's record of the workbook (https://doi.org/10.23719/1531980, which opens its data.gov
+    #   page) gives the licence as https://pasteur.epa.gov/license/sciencehub-license.html. That
+    #   page says "Unless otherwise specified, all data produced by the U.S EPA is by default in
+    #   the public domain". The same record says the rates were "quantified by Carbon Mapper", so
+    #   it is not clear that the sentence covers them. The record's "rights" field is empty.
+    # - The workbook is the journal's own Data S1. The University of Arizona's record of the paper
+    #   (http://hdl.handle.net/10150/672389) says "(c) 2024 the authors, some rights reserved;
+    #   exclusive licensee American Association for the Advancement of Science".
+    # - The journal's pages turn away scripts, so its terms for supplementary files were not read.
+    raw_publishable: false
+    derived_publishable: false
+    display_publishable: false
+    # Not confirmed, so the rows stay in review copies, and no figure from the workbook is written
+    # into this repository. To ask EPA (the record's contact) and Carbon Mapper: is the workbook in
+    # the public domain, and may its figures for each landfill be shown with credit?
+    confirmed: false
+    checked_on: 2026-12-31
+    terms_url: "https://pasteur.epa.gov/license/sciencehub-license.html"
+    credit_line: "Cusworth et al. 2024, Science 383:1499 (doi.org/10.1126/science.adi7735), Data S1, from EPA's copy (doi.org/10.23719/1531980). This project matched the landfills to its own list."
   aviris3:
     display_name: "NASA AVIRIS-3 L2B methane images, ORNL DAAC (doi:10.3334/ORNLDAAC/2358)"
     instruments: []

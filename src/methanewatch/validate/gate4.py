@@ -371,14 +371,14 @@ def operator_report(project: ProjectConfig, out_root: Path, run_id: str) -> oper
     table.to_csv(rows_dir / f"{report_id}.csv", index=False)
     shown = table[_OPERATOR_PUBLIC].rename(columns={"direction": "model range"})
     explained = operator.explanations(table, notes)
+    waiting = operator.not_yet_explained(res.undocumented)
     lines = [
         f"# Operator comparison ({report_id}, model run {run_id})",
         "",
         f"**Result: {'PASS' if res.passed else 'FAIL'}**. {res.n_compared} site-years compared, "
         f"{res.n_gaps} outside the model's 90% interval; every gap needs a written explanation "
-        f"in `data/registry/{operator.GAP_NOTES}`.",
-        "",
-        *[f"- undocumented gap: {u}" for u in res.undocumented],
+        f"in `data/registry/{operator.GAP_NOTES}`. "
+        f"Gaps with none yet: {len(res.undocumented)}.",
         "",
         "Standing caveats for every row:",
         *[f"- {c}" for c in operator.STANDING_CAVEATS],
@@ -392,6 +392,17 @@ def operator_report(project: ProjectConfig, out_root: Path, run_id: str) -> oper
         "The model's own figures are not part of this report. The full table is written to "
         f"`{project.paths.processed}/validation/operator/{report_id}.csv`, which is not committed.",
     ]
+    if waiting:
+        lines += [
+            "",
+            "## Not yet explained",
+            "",
+            "The model's range and the operator's figure differ in these years, and nobody has "
+            "written down why yet. The check fails until each one has an explanation that can be "
+            "supported.",
+            "",
+            *[f"- {w}" for w in waiting],
+        ]
     if explained:
         lines += ["", "## Written explanations", ""]
         lines += [f"- **{site} {year}:** {text}" for (site, year), text in explained.items()]
@@ -399,6 +410,8 @@ def operator_report(project: ProjectConfig, out_root: Path, run_id: str) -> oper
         out_root, "operator", report_id, lines, {"model_run": run_id, "operator": asdict(res)}
     )
     print(f"wrote {path}")
+    if waiting:
+        print("not yet explained: " + "; ".join(waiting))
     return res
 
 

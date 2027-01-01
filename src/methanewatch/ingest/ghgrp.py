@@ -99,6 +99,13 @@ def _rows(pull_dir: Path, crosswalk: pd.DataFrame) -> pd.DataFrame:
     )
 
 
+def facility_ids(crosswalk: pd.DataFrame) -> pd.Series:
+    """Each matched landfill's GHGRP facility id as text, indexed by ``site_id``. EPA lists one
+    landfill under two ids for different years (Clover Flat); both are given, in order."""
+    xw = crosswalk.dropna(subset=["ghgrp_facility_id"])
+    return xw.groupby("site_id")["ghgrp_facility_id"].agg(lambda s: ", ".join(sorted(s)))
+
+
 def normalize(
     pull_dir: Path, crosswalk: pd.DataFrame, gwp_by_year: dict[int, float]
 ) -> pd.DataFrame:
