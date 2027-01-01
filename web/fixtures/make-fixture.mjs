@@ -86,6 +86,7 @@ const DATA_TERMS = [
   { source: 'climate-trace', display_name: 'Climate TRACE, modelled landfill emissions', raw_publishable: true, derived_publishable: true, confirmed: false, checked_on: '2026-12-19', terms_url: 'https://climatetrace.org/terms', credit_line: 'Climate TRACE Emissions Inventory (climatetrace.org), CC BY 4.0. This project shows one year per landfill and rounds the figures.' },
   { source: 'guha-2020-flights', display_name: "Whole-landfill methane flights, 2016 to 2019 (Guha et al. 2020)", raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-12-30', terms_url: "https://creativecommons.org/licenses/by-nc/4.0/", credit_line: "Guha et al. 2020, Environmental Science & Technology, Supporting Information table S4 (doi.org/10.1021/acs.est.0c01212.s001), CC BY-NC 4.0. This project matched the flights to its list of landfills and worked out each landfill's middle value and range." },
   { source: 'carb-flights', display_name: "Whole-landfill methane flights, 2017 to 2021 (reports to the California Air Resources Board)", raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-30', terms_url: "https://ww2.arb.ca.gov/privacy-conditions-use", credit_line: "Scientific Aviation reports to the California Air Resources Board (16RD018, 18RD032) and California Polytechnic State University for CalRecycle and the Board (16ISD006)" },
+  { source: 'cusworth-2024-flights', display_name: "Plume flights over landfills, 2016 to 2022 (Cusworth et al. 2024)", raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-31', terms_url: "https://pasteur.epa.gov/license/sciencehub-license.html", credit_line: "Cusworth et al. 2024, Science 383:1499 (doi.org/10.1126/science.adi7735), Data S1, from EPA's copy (doi.org/10.23719/1531980). This project matched the landfills to its own list." },
   { source: 'epa-aqi', display_name: 'US EPA AirData, yearly Air Quality Index by county', raw_publishable: true, derived_publishable: true, confirmed: true, checked_on: '2026-12-04', terms_url: 'https://www.epa.gov/web-policies-and-procedures/epa-disclaimers', credit_line: 'US EPA AirData, Air Quality Index by county, from readings reported by state and local air agencies' },
   { source: 'epa-webfire', display_name: "US EPA WebFIRE, landfill operators' twice-yearly reports", raw_publishable: false, derived_publishable: true, confirmed: true, checked_on: '2026-12-02', terms_url: 'https://www.epa.gov/electronic-reporting-air-emissions/cedri', credit_line: 'US EPA WebFIRE, reports filed by landfill operators under 40 CFR part 63 subpart AAAA' },
   { source: 'baaqmd-notices', display_name: 'Bay Area Air District, table of notices it has issued', raw_publishable: false, derived_publishable: false, confirmed: false, checked_on: '2026-12-04', terms_url: 'https://www.baaqmd.gov/en/online-services/terms-of-use', credit_line: 'Bay Area Air Quality Management District, public table of notices issued' },
@@ -405,6 +406,14 @@ const FLIGHTS_CATALOGUE = [
   { metric_id: 'carb_flight_ch4_pm', unit: "kg/hr", source: 'carb-flights', label: "Uncertainty of that rate, as published", caveat: "The plus-or-minus figure the authors give. It is not this project's 90% range." },
   { metric_id: 'carb_flight_report', unit: "publication", source: 'carb-flights', label: "Publication", caveat: null },
 ];
+// The published table of plume flights (ADR 0066), worded as config/metrics.yaml words it. Its terms
+// are not settled, so its rows are restricted: a public build must show no section for it.
+const PLUME_FLIGHTS_CATALOGUE = [
+  { metric_id: 'cusworth_days_flown', unit: "count", label: "Days flown over", caveat: "The study's own count. It can differ from this project's count of the same flights, which leaves out days when the aircraft covered only part of the landfill." },
+  { metric_id: 'cusworth_days_with_plume', unit: "count", label: "Of these, days with a methane plume", caveat: null },
+  { metric_id: 'cusworth_rate', unit: "kg/hr", label: "Average plume rate over the days flown", caveat: "Methane in the plumes the aircraft could see, not the landfill's total. Days with no plume count as zero. A few flights on chosen days do not make a yearly average." },
+  { metric_id: 'cusworth_rate_pm', unit: "kg/hr", label: "Uncertainty of that average, as published", caveat: "The plus-or-minus figure the study gives. It is not this project's 90% range, and it does not cover how much the landfill changes from day to day." },
+];
 // Counts from the reports landfills file with EPA twice a year (ADR 0029), worded as
 // config/metrics.yaml words them. A report covers a span of dates, so its rows carry that span
 // as their period.
@@ -584,6 +593,9 @@ const metric_catalogue = PUBS.flatMap((pub) => [
   })),
   ...UNEP_CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, unit: 'count', kind: 'observed', source: 'unep-plumes', sort_order: 3000 + i + 1,
+  })),
+  ...PLUME_FLIGHTS_CATALOGUE.map((m, i) => ({
+    publish_id: pub.publish_id, ...m, kind: 'context', source: 'cusworth-2024-flights', sort_order: 4000 + i + 1,
   })),
   ...EARLIER_CATALOGUE.map((m, i) => ({
     publish_id: pub.publish_id, ...m, kind: 'observed', source: 'carbonmapper-history', sort_order: 2000 + i + 1,
@@ -864,6 +876,14 @@ const FLIGHT_ROWS = FLIGHTS.flatMap(([site_id, who, flights, unusable]) => {
     ...flights.flatMap(([day, rate, pm, note]) => [['flight_ch4', day, rate, null], ['flight_ch4_pm', day, pm, null], ['flight_report', day, null, note ? `${label}; ${note}` : label]]),
   ].map(([name, period, value, value_text]) => ({ site_id, source, metric_id: `${who}_${name}`, period, value, value_text }));
 });
+// Made-up figures for the published table of plume flights (ADR 0066). Potrero Hills has plumes with
+// no rate, so no average; the other landfills are not in the table.
+const PLUME_FLIGHT_ROWS = [
+  ['newby-island', '9000011', 'cusworth_days_flown', 9], ['newby-island', '9000011', 'cusworth_days_with_plume', 8],
+  ['newby-island', '9000011', 'cusworth_rate', 5432.1], ['newby-island', '9000011', 'cusworth_rate_pm', 1234.6],
+  ['potrero-hills', '9000012', 'cusworth_days_flown', 3], ['potrero-hills', '9000012', 'cusworth_days_with_plume', 2],
+];
+const plumeFlightUnit = new Map(PLUME_FLIGHTS_CATALOGUE.map((m) => [m.metric_id, m.unit]));
 const carbSource = new Map(CARB_CATALOGUE.map((m) => [m.metric_id, m.source]));
 // Made-up water-monitoring counts. Newby Island has every figure; Sonoma Central lists wells but
 // no PFAS test, so those rows read "none listed"; the other landfills have no confirmed match.
@@ -899,6 +919,10 @@ const site_metrics = PUBS.flatMap((pub) => MEASURES.map(([site_id, facility, met
   publish_id: pub.publish_id, site_id, metric_id, period: '2017 to 2022', source: 'carbonmapper-history', value, value_text,
   unit: EARLIER_CATALOGUE.find((m) => m.metric_id === metric_id).unit, kind: 'observed',
   confirmed: false, source_id: 'fit-fixture-earlier', url: null, restricted: true, display_only: false, public_scope: true,
+}))).concat(PLUME_FLIGHT_ROWS.map(([site_id, facility, metric_id, value]) => ({
+  publish_id: pub.publish_id, site_id, metric_id, period: '2016 to 2022', source: 'cusworth-2024-flights', value, value_text: null,
+  unit: plumeFlightUnit.get(metric_id), kind: 'context',
+  confirmed: true, source_id: facility, url: 'https://doi.org/10.23719/1531980', restricted: true, display_only: false, public_scope: true,
 }))).concat(LMOP_ROWS.filter(([site_id]) => pub.publish_id === REVIEW || !SCREEN_SITES.some((s) => s.site_id === site_id)).map(([site_id, landfill, confirmed, metric_id, value, value_text]) => ({
   publish_id: pub.publish_id, site_id, metric_id, period: '2024-09', source: 'epa-lmop', value, value_text, unit: lmopUnit.get(metric_id), kind: 'reported',
   confirmed, source_id: landfill, url: 'https://www.epa.gov/lmop/project-and-landfill-data-state', restricted: false, display_only: false,
