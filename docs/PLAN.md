@@ -935,8 +935,8 @@ Carbon Mapper's aircraft campaigns from before the project's window (section 17.
 - **Match.** 31 of the 52 landfills report or reported landfill methane to EPA (it was 4 matched). A match needs EPA's name plus the street address or the coordinates. It is written in `data/registry/operator_crosswalk.csv` and nowhere else.
 - **Steps after a change to the crosswalk:** `mw ingest ghgrp`, `mw ingest ghgrp-detail`, `mw features build`.
 - **Result.** 379 landfill-years of reported methane, 2010 to 2023. 21 landfills have no reporter.
-- **Comparison.** `mw validate operator` lists every gap that has no written explanation. The official fit has none. The screening fit has 13, at Altamont, Forward, Hay Road, Kiefer, Kirby Canyon, Redwood and Yolo Central.
-- **Open.** Those explanations, and whether the screening fit's comparison goes on the methods page before they are written.
+- **Comparison.** `mw validate operator` lists every gap that has no written explanation. The screening fit had 13, at Altamont, Forward, Hay Road, Kiefer, Kirby Canyon, Redwood and Yolo Central. Each now has a written explanation built from that landfill's own pass counts, and both fits pass (official: 4 landfill-years compared, 3 outside the range; screening: 24 compared, 16 outside).
+- **Open.** The explanations say why the two figures can differ, not which is right. The factor used to turn EPA's figure back into methane (25) is still unconfirmed.
 
 ### 18.15 A published table of plume flights (ADR 0066)
 
