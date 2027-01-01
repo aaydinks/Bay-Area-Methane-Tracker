@@ -1,6 +1,6 @@
 # PR #141: Every landfill that reports to EPA is matched to its report
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/141)
+**Status:** merged 2026-12-31 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/141)
 
 ## In one sentence
 
