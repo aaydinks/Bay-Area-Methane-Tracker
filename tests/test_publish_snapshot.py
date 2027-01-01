@@ -209,6 +209,12 @@ def _write_inputs(tmp_path, *, bad_description=False, demo=False, cloud_detail=T
     ).to_csv(registry / "checks.csv", index=False)
     pd.DataFrame(
         {
+            "site_id": ["newby-island", "newby-island", "sonoma-central"],
+            "ghgrp_facility_id": ["1006180", "1006179", None],
+        }
+    ).to_csv(registry / "operator_crosswalk.csv", index=False)
+    pd.DataFrame(
+        {
             "repair_id": ["c1"],
             "site_id": ["newby-island"],
             "check_type": ["air-district-notice"],
@@ -272,6 +278,9 @@ def test_build_marks_restricted_rows_and_labels_results(tmp_path):
         "sonoma-central": True,
     }
     assert pd.isna(ids["district_facility_id"]["newby-island"])  # blank in the registry
+    # from the crosswalk; Newby Island stands in for a landfill EPA lists under two ids
+    assert ids["ghgrp_facility_id"]["newby-island"] == "1006179, 1006180"
+    assert pd.isna(ids["ghgrp_facility_id"]["sonoma-central"])
     assert ids["district_facility_id"]["sonoma-central"] == "TEST-1"
     assert t["passes"].set_index("instrument")["restricted"].to_dict() == {
         "emit": False,

@@ -196,13 +196,26 @@ def test_the_public_operator_report_leaves_the_models_figures_out(tmp_path):
     )
 
 
-def test_an_operator_gap_with_no_written_explanation_fails_the_check(tmp_path):
+def test_an_operator_gap_with_no_written_explanation_fails_the_check(tmp_path, capsys):
     _operator_inputs(tmp_path)
     reports = tmp_path / "reports" / "validation"
     res = gate4.operator_report(_project(tmp_path), reports, RUN)
     assert not res.passed and res.undocumented == ["site-a 2024"]
     (report,) = (reports / "operator").glob("*.md")
-    assert "## Written explanations" not in report.read_text()
+    text = report.read_text()
+    assert "**Result: FAIL**" in text and "Gaps with none yet: 1." in text
+    assert "## Not yet explained" in text and "- site-a: 2024" in text
+    assert "## Written explanations" not in text
+    assert "not yet explained: site-a: 2024" in capsys.readouterr().out
+    (row,) = validation_rows(tmp_path / "reports")
+    assert row["result"] == "fail" and row["metrics"]["unexplained"] == 1
+    assert row["note"].endswith("1 not yet explained.")
+
+
+def test_gaps_without_an_explanation_are_listed_by_landfill():
+    gaps = ["altamont 2022", "altamont 2023", "kiefer 2023"]
+    assert operator.not_yet_explained(gaps) == ["altamont: 2022, 2023", "kiefer: 2023"]
+    assert operator.not_yet_explained([]) == []
 
 
 def test_explanations_cover_only_gaps_that_have_text():
