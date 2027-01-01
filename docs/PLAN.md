@@ -929,3 +929,11 @@ Carbon Mapper's aircraft campaigns from before the project's window (section 17.
 - **Assumption.** A missing rate says nothing about the plume's size. Not confirmed.
 - **Status.** Built. It turns 29 of 2,287 usable passes from "no plume" into detections. Gate 3 passes with one rate in six missing. The three named fits have to be remade, checked and named.
 - **Open.** On 52 passes some plumes have a rate and some do not, and the pass's rate counts only those that do.
+
+### 18.15 A published table of plume flights (ADR 0066)
+
+- **Source:** Data S1 of Cusworth et al. 2024 (Science), in EPA's copy: for each landfill where a plume was seen between 2016 and 2022, the days flown, the days with a plume and the average plume rate. Twelve of the project's landfills are in it.
+- **Not new data on passes.** They are the same aircraft flights as sections 17.1 (row 5) and 18.10. The table never enters a fit or a pass count.
+- **Steps:** `mw ingest published-flights` (`--offline` rebuilds from the newest pull) writes the figures for each landfill's page, in a section of their own. `mw validate published-flights` compares them with the project's count of the same flights and with the earlier-period fit, and prints the result. No pass mark.
+- **Terms:** not confirmed. EPA's licence page covers data EPA produced, and its record says Carbon Mapper produced these rates. So the figures stay in review copies and out of the repository.
+- **Open:** the answer on terms; whether nearby plumes in one scene should be added up or averaged; which of Carbon Mapper's processing versions the earlier period should use.

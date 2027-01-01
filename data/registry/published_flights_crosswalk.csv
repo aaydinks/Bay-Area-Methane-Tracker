@@ -1,0 +1,13 @@
+site_id,ghgrp_facility_id,epa_name,epa_address,confirmed,notes
+newby-island,1006179,NEWBY ISLAND LANDFILL,"1601 DIXON LANDING ROAD, MILPITAS",true,"Name and street address are those CalRecycle gives for this landfill, and EPA's point is inside the outline."
+potrero-hills,1007345,POTRERO HILLS LANDFILL,"3675 POTRERO HILLS LANE, SUISUN CITY",true,"Name and street address are those CalRecycle gives for this landfill. EPA's point is about 760 m outside the outline."
+altamont,1007699,Altamont Landfill & Resource Recovery Facility,"10840 Altamont Pass Road, Livermore",true,"Name and street address are those CalRecycle gives for this landfill. EPA's point is about 3.1 km outside the outline, so it does not count towards the match."
+forward,1004010,FORWARD LANDFILL,"9999 SOUTH AUSTIN ROAD, MANTECA",true,"Name and street address are those CalRecycle gives for this landfill, and EPA's point is inside the outline."
+guadalupe,1007837,Guadalupe Rubbish Disposal Facility,"15999 Guadalupe Mines Road, SAN JOSE",true,"Name and street address are those CalRecycle gives for this landfill, and EPA's point is inside the outline. The table's plume sheet misprints the number as 7837."
+hay-road,1005042,Recology Hay Road,"6426 HAY ROAD, VACAVILLE",true,"Name and street address are those CalRecycle gives for this landfill, and EPA's point is inside the outline."
+keller-canyon,1004011,KELLER CANYON LANDFILL,"901 BAILEY ROAD, PITTSBURG",true,"Name and street address are those CalRecycle gives for this landfill (CalRecycle names the town Bay Point). EPA's point is about 10 m outside the outline."
+kiefer,1004037,KIEFER LANDFILL,"12701 KIEFER BLVD, SLOUGHHOUSE",true,"Name and street address are those CalRecycle gives for this landfill, and EPA's point is inside the outline."
+kirby-canyon,1007817,Kirby Canyon Recycling & Disposal Facility,"910 Coyote Creek Golf Drive, Morgan Hill",true,"Name and street address are those CalRecycle gives for this landfill (CalRecycle names the town Coyote). EPA's point is about 7.6 km outside the outline, so it does not count towards the match."
+ox-mountain,1007112,Ox Mountain Sanitary Landfill,"12310 SAN MATEO ROAD, HALF MOON BAY",true,"Same name, and EPA's point is inside the outline. CalRecycle gives no street number, so the address is not compared."
+redwood,1007668,REDWOOD LANDFILL,"8950 REDWOOD HWY, NOVATO",true,"Name and street address are those CalRecycle gives for this landfill. EPA's point is about 500 m outside the outline."
+vasco-road,1007040,VASCO ROAD LANDFILL,"4001 N VASCO RD, LIVERMORE",true,"Name and street address are those CalRecycle gives for this landfill, and EPA's point is inside the outline."

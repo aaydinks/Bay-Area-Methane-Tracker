@@ -10,7 +10,7 @@
 #            public data) or context (describes the surroundings, never the landfill; or, for
 #            Climate TRACE, another group's model of the landfill, shown in its own section,
 #            ADR 0053; and for the published flights that measured a whole landfill, also in a
-#            section of their own, ADR 0058)
+#            section of their own, ADR 0058, as is the published table of plume flights, ADR 0066)
 #   source   a key of config/data_terms.yaml, which decides whether rows may be shown
 #   caveat   the sentence shown beside the measure
 #
@@ -1185,3 +1185,37 @@ measures:
     unit: "count"
     kind: observed
     source: carbonmapper-history
+  # The published table of landfill plume flights (ADR 0066), written by
+  # `mw ingest published-flights`. Kind context, the nearest the database has, but the page shows
+  # them in a section of their own (PUBLISHED_FLIGHTS in web/src/config.ts), never under "The area
+  # around this landfill". The same flights as the older aircraft passes, so never added to them.
+  # Review copies only, as the source's terms are not confirmed.
+  cusworth_days_flown:
+    label: "Days flown over"
+    unit: "count"
+    kind: context
+    source: cusworth-2024-flights
+    caveat: >-
+      The study's own count. It can differ from this project's count of the same flights, which
+      leaves out days when the aircraft covered only part of the landfill.
+  cusworth_days_with_plume:
+    label: "Of these, days with a methane plume"
+    unit: "count"
+    kind: context
+    source: cusworth-2024-flights
+  cusworth_rate:
+    label: "Average plume rate over the days flown"
+    unit: "kg/hr"
+    kind: context
+    source: cusworth-2024-flights
+    caveat: >-
+      Methane in the plumes the aircraft could see, not the landfill's total. Days with no plume
+      count as zero. A few flights on chosen days do not make a yearly average.
+  cusworth_rate_pm:
+    label: "Uncertainty of that average, as published"
+    unit: "kg/hr"
+    kind: context
+    source: cusworth-2024-flights
+    caveat: >-
+      The plus-or-minus figure the study gives. It is not this project's 90% range, and it does
+      not cover how much the landfill changes from day to day.

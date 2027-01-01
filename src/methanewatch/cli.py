@@ -817,6 +817,25 @@ def ingest_whole_site_flights(
     typer.echo("\n".join(f"{k}: {v}" for k, v in counts.items()))
 
 
+@ingest_app.command("published-flights")
+def ingest_published_flights(
+    offline: Annotated[
+        bool, typer.Option(help="Rebuild from the newest pull on disk, no download")
+    ] = False,
+) -> None:
+    """The published table of aircraft plume flights over landfills, 2016 to 2022 (Cusworth et
+    al. 2024): days flown, days with a plume and the average rate (-> data/interim/
+    published_flights/, data/interim/site_metrics/cusworth-2024-flights.parquet). The same
+    flights as the older Carbon Mapper passes, so never a pass or an input of the model. Review
+    copies only. Decision record 0066."""
+    from methanewatch.ingest import pipeline
+
+    project = config.load_project()
+    step = pipeline.write_published_flights if offline else pipeline.ingest_published_flights
+    counts = _run_or_exit(step, project)
+    typer.echo("\n".join(f"{k}: {v}" for k, v in counts.items()))
+
+
 @coverage_app.command("build")
 def coverage_build() -> None:
     """Build overpasses, attributed plumes and detections from interim footprints and plumes."""
@@ -1381,6 +1400,19 @@ def validate_unep_plumes() -> None:
     project = config.load_project()
     out_root = project.resolve(project.paths.reports) / "validation"
     typer.echo(f"wrote {_run_or_exit(unep_plumes.run, project, out_root)}")
+
+
+@validate_app.command("published-flights")
+def validate_published_flights() -> None:
+    """Set the published table of landfill plume flights beside this project's own count of the
+    same flights and its estimate of the earlier period (no threshold; decision record 0066).
+
+    Prints the comparison and writes it, with its rows, to data/interim/published_flights/. It
+    is never written under reports/, because the table's terms are not settled.
+    """
+    from methanewatch.validate import published_flights
+
+    typer.echo(_run_or_exit(published_flights.run, config.load_project()))
 
 
 @validate_app.command("repair-synthetic")

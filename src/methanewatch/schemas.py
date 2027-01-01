@@ -749,3 +749,43 @@ unep_plumes = pa.DataFrameSchema(
     strict=True,
     coerce=True,
 )
+
+# The published table of landfill plume flights (ADR 0066), for the landfills of the registry. A
+# rate is missing where none of the plumes it rests on has one. Never a pass or a detection.
+_published_rate = {
+    "rate_kg_hr": pa.Column(float, pa.Check.ge(0), nullable=True),
+    "uncertainty_kg_hr": pa.Column(float, pa.Check.ge(0), nullable=True),
+}
+published_flight_landfills = pa.DataFrameSchema(
+    {
+        "site_id": pa.Column(str, unique=True),
+        "facility_id": pa.Column(int, unique=True),
+        "days_flown": pa.Column(int, pa.Check.ge(1)),
+        "days_with_plume": pa.Column(int, pa.Check.ge(0)),
+        **_published_rate,
+    },
+    strict=True,
+    coerce=True,
+)
+published_flight_days = pa.DataFrameSchema(
+    {
+        "site_id": pa.Column(str),
+        "day": pa.Column(str, pa.Check.str_matches(r"^20\d{2}-\d{2}-\d{2}$")),
+        **_published_rate,
+    },
+    unique=["site_id", "day"],
+    strict=True,
+    coerce=True,
+)
+published_flight_plumes = pa.DataFrameSchema(
+    {
+        "site_id": pa.Column(str),
+        "plume_id": pa.Column(str),
+        "day": pa.Column(str, pa.Check.str_matches(r"^20\d{2}-\d{2}-\d{2}$")),
+        "origin_lat": pa.Column(float, pa.Check.in_range(-90, 90)),
+        "origin_lon": pa.Column(float, pa.Check.in_range(-180, 180)),
+        **_published_rate,
+    },
+    strict=True,
+    coerce=True,
+)
