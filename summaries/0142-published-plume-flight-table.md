@@ -1,6 +1,6 @@
 # PR #142: The published table of landfill plume flights
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/142)
+**Status:** merged 2026-12-31 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/142)
 
 ## In one sentence
 
