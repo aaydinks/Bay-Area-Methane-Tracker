@@ -1,6 +1,6 @@
 # PR #134: EMIT passes are judged by the cloud over the landfill
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/134)
+**Status:** merged 2027-01-02 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/134)
 
 ## In one sentence
 
