@@ -1,6 +1,6 @@
 # PR #144: Gentle motion on every page but the map
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/144)
+**Status:** merged 2027-01-02 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/144)
 
 ## In one sentence
 
