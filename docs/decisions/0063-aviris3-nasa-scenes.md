@@ -1,7 +1,7 @@
 # 0063: NASA's AVIRIS-3 images count as passes only if the project's own plume search passes a test
 
-- **Status:** proposed. The rule below is fixed; the test has not run, because no image could be
-  read (see "What is done").
+- **Status:** accepted. The test ran on 2027-01-02 (UTC) and the search failed it, so the 34
+  landfill-days stay out (see "The test").
 - **Date:** 2026-12-30
 
 ## Context
@@ -140,13 +140,36 @@ finds elsewhere.
 - `mw ingest aviris3-windows` saves the wind for the 125 flight lines, then reads a window of each
   image: the outline plus 1.5 km. It uses range reads, never whole files.
 - `mw validate aviris3` runs the test on saved windows.
-- **No image has been read.** The archive refused the project's Earthdata token on 2026-12-30:
-  `401 invalid_token: This access token has expired`. Only the owner can renew it. The code that
-  reads and searches images is tested on small made-up ones only.
-- **The rule and every threshold were fixed before anyone here saw an image.** After the token
-  is renewed and the list rebuilt (`mw ingest aviris3 --offline`),
-  `mw ingest aviris3-windows --probe` reads a corner of one image over 5 km from every
-  landfill, to check units and layout without looking at the places the test will use.
+- **The rule and every threshold were fixed before anyone here saw an image.** The archive
+  refused the project's expired Earthdata token on 2026-12-30, so the code was first tested on
+  small made-up images only. With a new token, `mw ingest aviris3-windows --probe` read a corner
+  of one image over 5 km from every landfill, to check units and layout without looking at the
+  places the test uses. Then all 195 windows were read, with no failure.
+
+## The test
+
+`mw validate aviris3` ran on 2027-01-02 (UTC), on 84 of 85 images (one had too much of the landfill
+masked) and 40 landfill-days, one of them left out as unclear. Report:
+`reports/trials/aviris3/aviris3-20270102T080105Z.md`.
+
+| Question | Result | Rule | |
+|---|---|---|---|
+| Days with a listed plume where the search finds one | 9 of 22 (41%) | at least 80% | fails |
+| Days with none listed where the search finds one | 1 of 17 (6%) | at most 10% | meets |
+| Days with both rates whose 90% intervals overlap | 4 of 7 | at least 80%, on 10 or more days | fails |
+| Median of this search's rate over the published one | 0.34 | 0.667 to 1.5 | fails |
+
+- **The search fails, so NASA's unsearched images do not count as passes.** The 34 landfill-days
+  stay out of the pass table and the fits.
+- **It sees the large plumes and misses the small ones.** It finds the listed plume on most days at
+  Newby Island and Keller Canyon, and on no day at Vasco Road, Yolo Central, Kiefer or Highway 59.
+  On the days it misses, the image scores are mostly above those at places with no listed plume
+  but below the pass mark, so the signal is there and the search is not sensitive enough.
+- **It rarely finds a plume where none is listed:** one day of 17.
+- **Its rates run low,** about a third of the published ones.
+- **The thresholds stay as they are.** Changing them now would be fitting the search to the answer.
+  A better search would need a new record, its rule fixed in advance, and flights this test has
+  not used.
 
 ## Consequences
 

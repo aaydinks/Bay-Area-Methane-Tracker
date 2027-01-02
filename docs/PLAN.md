@@ -935,8 +935,8 @@ Carbon Mapper's aircraft campaigns from before the project's window (section 17.
 - **Source:** NASA's AVIRIS-3 methane images at the ORNL DAAC (`AV3_L2B_GHG_2358`). The list needs no login; the images need an Earthdata token.
 - **What it could add:** 34 landfill-days at 15 landfills that no other source covers. None has a plume list, so none counts as a pass yet.
 - **The gate:** the project's own plume search must first pass a test on 40 landfill-days whose flight lines Carbon Mapper searched too. The rule and thresholds were fixed before any image was read (`config/aviris3.yaml`).
-- **Status:** the list, the winds, the window reader, the search and the test are built. The test has not run: the Earthdata token has expired. After it is renewed: `mw ingest aviris3 --offline`, `mw ingest aviris3-windows --probe`, `mw ingest aviris3-windows`, `mw validate aviris3`.
-- **If the test passes,** the 34 days still need a sourced detection limit and a cloud check, and a source and instrument of their own.
+- **Result:** the test ran on 2027-01-02 (UTC) and the search failed it (`reports/trials/aviris3/`). It found the listed plume on 9 of 22 days (the rule asks for 80%), found a plume on 1 of 17 days with none listed (within the rule), and gave rates about a third of the published ones. It sees the large plumes at Newby Island and Keller Canyon and misses the smaller ones elsewhere.
+- **So the 34 days stay out.** The thresholds are not changed after the fact. A better search would need a new decision record with its rule fixed in advance.
 
 ### 18.14 EPA's operator-reported figures for every landfill that reports (ADR 0065)
 
