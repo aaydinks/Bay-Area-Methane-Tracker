@@ -59,8 +59,8 @@ const stats = hasPublication
         <div class="notice" data-testid="home-notice">
           <p>
             {publication?.provisional
-              ? <><strong>Early results.</strong> Every figure is provisional: a reason to look closer, not a conclusion.</>
-              : <>Every figure is a reason to look closer, not a conclusion.</>}
+              ? <><strong>Early results.</strong> Every figure is provisional and may change. Read one as a reason to look closer at a landfill.</>
+              : <>Read each figure as a reason to look closer at a landfill.</>}
             {carbonMapperHeld && ' Carbon Mapper data is held back until its terms are confirmed.'}
             {carbonMapperDisplayOnly && ' Carbon Mapper figures cannot be downloaded.'}
             {' '}<a href="/how-to-read/">What this means</a>
@@ -91,19 +91,19 @@ const stats = hasPublication
 
   <section class="band set-blue" aria-labelledby="adds">
     <div class="wrap">
-      <h2 id="adds">What the tracker adds</h2>
+      <h2 id="adds">Three questions it tries to answer</h2>
       <ul class="points">
         <li>
-          <h3><a href="/sites/">How often, and how much</a></h3>
-          <p>An estimate for each landfill, with a 90% range.</p>
+          <h3><a href="/sites/">How often does each landfill leak, and how much?</a></h3>
+          <p>One estimate per landfill, with the range we are 90% sure of.</p>
         </li>
         <li>
-          <h3><a href="/checks/">What followed a dated record</a></h3>
-          <p>What satellites showed after each inspection, notice or repair.</p>
+          <h3><a href="/checks/">Did anything change after an inspection or a repair?</a></h3>
+          <p>What satellites showed before and after each dated record.</p>
         </li>
         <li>
-          <h3><a href="/methods/">Beside the reported figures</a></h3>
-          <p>Each estimate next to what the operator reported to the EPA.</p>
+          <h3><a href="/methods/">Does it match what the operator reported?</a></h3>
+          <p>Each estimate next to the figure the operator sent to the EPA.</p>
         </li>
       </ul>
     </div>
@@ -149,8 +149,8 @@ const stats = hasPublication
 
   <section class="band set-dark" aria-labelledby="purpose">
     <div class="wrap">
-      <h2 id="purpose">What the tracker is for</h2>
-      <p class="statement">A screening indication: <em>a reason to look closer</em>, not a conclusion.</p>
+      <h2 id="purpose">What it can and cannot tell you</h2>
+      <p class="statement">It can show where methane keeps turning up. <em>It cannot say why.</em></p>
 
       <h2 id="method">How it works</h2>
       <ol class="steps">
@@ -209,7 +209,7 @@ const stats = hasPublication
   <section class="band set-white" aria-labelledby="open">
     <div class="wrap">
       <h2 id="open">Open source</h2>
-      <p class="band-lede">The code, the method and every decision are public, under the MIT licence.</p>
+      <p class="band-lede">The code, the method and every decision are public, under the MIT licence. Found a mistake? <a href={`${REPO_URL}/issues`}>Open an issue</a>.</p>
       <ul class="band-links">
         <li><a class="button" href={REPO_URL}>Repository on GitHub</a></li>
         <li><a href={`${REPO_URL}/tree/main/docs/decisions`}>Decision records</a></li>

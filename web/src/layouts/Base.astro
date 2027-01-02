@@ -27,6 +27,8 @@ const credits = [...new Set(snapshot.data_terms.filter((t) => t.credit_line).map
 // The home page folds the provisional and Carbon Mapper notices into one short notice in its
 // opening screen (src/pages/index.astro); every other page keeps them in full here.
 const isHome = kind === 'home';
+// Every page moves a little except the map, which stays still (decision record 0067).
+const motion = kind !== 'map';
 const isCurrent =(href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 // What stands behind "provisional", from the landfills in this build: placeholder outlines for
 // all of them, for some, or for none.
@@ -34,7 +36,7 @@ const placeholders = snapshot.sites.filter((s) => s.provisional).length;
 const outlines = placeholders === 0 ? '' : placeholders === snapshot.sites.length ? 'site outlines are placeholders and ' : 'some site outlines are placeholders and ';
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" data-motion={motion ? 'on' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -53,6 +55,43 @@ const outlines = placeholders === 0 ? '' : placeholders === snapshot.sites.lengt
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#ffffff" />
+    <script is:inline>
+      // Blocks fade and rise into place as they come into view (decision record 0067). This runs
+      // before the page is drawn, so nothing is shown and then hidden. With scripts off, with
+      // reduced motion asked for, or on the map page, it does nothing and every block is simply
+      // there. TARGETS names the same blocks as the rules under "Motion" in styles/global.css.
+      (function () {
+        const root = document.documentElement;
+        if (root.dataset.motion !== 'on' || !('IntersectionObserver' in window)) return;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const TARGETS = 'main.wrap > :not(astro-island), .band > .wrap > :not(.stats, .points, .site-cards, .steps), .stats > li, .points > li, .site-cards > li, .steps > li';
+        const STEP = 70;
+        root.classList.add('reveal-on');
+        function show(el, order) {
+          const wait = Math.min(order, 6) * STEP;
+          el.style.transitionDelay = wait + 'ms';
+          el.classList.add('is-in');
+          // Once in place a block drops the reveal's slow timing, so pointing at a card is quick.
+          window.setTimeout(function () {
+            el.classList.add('is-settled');
+            el.style.transitionDelay = '';
+          }, wait + 1100);
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+          const seen = new IntersectionObserver(function (entries) {
+            let order = 0;
+            entries.forEach(function (entry) {
+              // Shown on coming into view, or at once when the page opened further down.
+              const above = entry.boundingClientRect.bottom <= 0;
+              if (!entry.isIntersecting && !above) return;
+              seen.unobserve(entry.target);
+              show(entry.target, above ? 0 : order++);
+            });
+          }, { rootMargin: '0px 0px -6% 0px' });
+          document.querySelectorAll(TARGETS).forEach(function (el) { seen.observe(el); });
+        });
+      })();
+    </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>

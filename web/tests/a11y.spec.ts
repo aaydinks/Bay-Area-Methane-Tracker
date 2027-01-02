@@ -157,11 +157,9 @@ test('the home page has one main next step and no moving carousels', async ({ pa
   await expect(page.locator('.carousel')).toHaveCount(0);
 });
 
-test('the home page has one dark stretch, nothing that moves, and no font from another host', async ({ page }) => {
+test('the home page has one dark stretch and no font from another host', async ({ page }) => {
   const hosts = new Set<string>();
   page.on('request', (r) => { if (/\.(woff2?|ttf|otf)(\?|$)/.test(r.url())) hosts.add(new URL(r.url()).host); });
-  // The runs use reduced motion; this test asks for full motion, so anything animated would show.
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
   await expect(page.locator('main .set-dark')).toHaveCount(1);
   for (const set of ['.set-white', '.set-blue', '.set-green']) await expect(page.locator(`main ${set}`).first()).toBeVisible();
@@ -169,11 +167,55 @@ test('the home page has one dark stretch, nothing that moves, and no font from a
   const cards = page.locator('.stats .stat');
   expect(await cards.count()).toBeGreaterThan(0);
   for (const href of await cards.evaluateAll((els) => els.map((e) => e.getAttribute('href')))) expect(href).toMatch(/^\//);
-  // No decorative step numbers, no animation running anywhere on the page.
+  // No decorative step numbers.
   await expect(page.locator('.step-number')).toHaveCount(0);
-  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toContain('Inter');
   expect([...hosts].every((h) => h === '127.0.0.1:4321')).toBe(true);
+});
+
+// The blocks the reveal moves: the same list as TARGETS in src/layouts/Base.astro.
+const REVEALED = 'main.wrap > :not(astro-island), .band > .wrap > :not(.stats, .points, .site-cards, .steps), .stats > li, .points > li, .site-cards > li, .steps > li';
+const hiddenBlocks = (selector: string) =>
+  [...document.querySelectorAll(selector)].filter((el) => el.getClientRects().length > 0 && getComputedStyle(el).opacity !== '1').length;
+
+for (const route of ['/', '/sites/', '/sites/newby-island/', '/checks/', '/methods/']) {
+  test(`blocks on ${route} fade in as they come into view, and none stays hidden`, async ({ page }) => {
+    // The runs use reduced motion; this test asks for full motion.
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(route);
+    await expect(page.locator('html')).toHaveClass(/reveal-on/);
+    // The opening screen arrives by itself.
+    await expect(page.locator('main h1')).toHaveCSS('opacity', '1');
+    // Scrolling to the foot of the page brings in everything else.
+    for (let i = 0; i < 80; i += 1) {
+      const atFoot = await page.evaluate(() => {
+        window.scrollBy(0, window.innerHeight * 0.8);
+        return window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      });
+      if (atFoot) break;
+      await page.waitForTimeout(50);
+    }
+    await expect.poll(() => page.evaluate(hiddenBlocks, REVEALED), { timeout: 5_000 }).toBe(0);
+  });
+}
+
+test('with reduced motion nothing is hidden and nothing moves', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('html')).not.toHaveClass(/reveal-on/);
+  expect(await page.evaluate(hiddenBlocks, REVEALED)).toBe(0);
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+});
+
+test('the map page has no motion of its own', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/map/');
+  await expect(page.locator('html')).not.toHaveAttribute('data-motion', /.*/);
+  await expect(page.locator('html')).not.toHaveClass(/reveal-on/);
+  expect(await page.evaluate(hiddenBlocks, REVEALED)).toBe(0);
+  // Pointing at a link changes its colour at once, with no transition.
+  expect(await page.locator('.site-nav a').first().evaluate((el) => getComputedStyle(el).transitionDuration)).toBe('0s');
+  await page.locator('#about-map > summary').click();
+  expect(await page.evaluate(() => document.getAnimations().filter((a) => (a as CSSAnimation).animationName === 'slide-down').length)).toBe(0);
 });
 
 test('the map steps through plumes month by month', async ({ page }) => {

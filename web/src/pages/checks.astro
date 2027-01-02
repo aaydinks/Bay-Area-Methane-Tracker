@@ -54,7 +54,7 @@ const rows: CheckRow[] = [...snapshot.checks]
     <p>"Smallest drop the test could see" is the smallest drop this site's own passes would have caught 80% of the time; a real drop below it could have been missed. Terms are explained in <a href="/how-to-read/">How to read this site</a>.</p>
   </details>
   {rows.length ? (
-    <ChecksTable client:load rows={rows} />
+    <div><ChecksTable client:load rows={rows} /></div>
   ) : (
     <EmptyState title="No checks on record yet" expected={EXPECTED.checks} />
   )}
