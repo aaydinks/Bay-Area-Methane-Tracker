@@ -14,6 +14,7 @@ from tenacity import wait_none
 from methanewatch import offline
 from methanewatch.config import load_project
 from methanewatch.coverage import build as coverage
+from methanewatch.coverage.overpasses import apply_emit_clear
 from methanewatch.ingest import emit_clear as ec
 from methanewatch.provenance import PullChanged, PullManifest
 
@@ -177,6 +178,35 @@ def test_a_finished_pull_judges_passes_by_the_cloud_over_the_landfill(project, t
     assert again["new_windows"] == 0 and read.asked == []
 
 
+def test_a_pass_in_a_very_cloudy_scene_keeps_the_scene_figure():
+    """A scene listed above the limit may never have been searched for plumes, so a clear
+    landfill in it is not a look that saw nothing. A scene at the limit still counts."""
+    ids = ["a:emit:1", "a:emit:2", "a:emit:3"]
+    ov = pd.DataFrame(
+        {
+            "overpass_id": ids,
+            "site_id": "a",
+            "instrument": "emit",
+            "acquired_utc": pd.to_datetime(["2025-01-01", "2025-01-02", "2025-01-03"], utc=True),
+            "coverage_frac": 1.0,
+            "valid_frac": [0.10, 0.15, 0.50],  # scenes listed at 90%, 85% and 50% cloud
+            "valid_frac_source": "scene",
+            "usable": False,
+            "coverage_source": "cmr-granule",
+        }
+    )
+    clear = pd.DataFrame({"overpass_id": ids, "valid_frac_site": [1.0, 1.0, 1.0]})
+    limit = load_project().coverage.model_copy(update={"emit_max_scene_cloud": 0.85})
+    out = apply_emit_clear(ov, clear, limit).set_index("overpass_id")
+    assert out["usable"].tolist() == [False, True, True]
+    assert out["valid_frac_source"].tolist() == ["scene", "site-emit", "site-emit"]
+    assert out.loc["a:emit:1", "valid_frac"] == 0.10  # untouched
+    assert out["valid_frac_scene"].tolist() == [0.10, 0.15, 0.50]
+
+    no_limit = limit.model_copy(update={"emit_max_scene_cloud": 1.0})
+    assert apply_emit_clear(ov, clear, no_limit)["usable"].all()
+
+
 def test_with_no_pull_the_pass_table_is_unchanged(project, tmp_path):
     coverage.build(project)
     path = tmp_path / "interim" / "overpasses.parquet"
@@ -308,3 +338,9 @@ def test_compare_counts_changes_and_names_plume_passes_that_are_lost():
     assert out["cloudiest_scene_with_a_plume"] == pytest.approx(0.5)
     assert out["gained_in_cloudier_scenes"] == 1
     assert out["outlines_partly_left_out"] == {"b": 0.6}
+    assert out["kept_on_the_scene_figure"] == 0
+
+    limited = ec.compare(df, 0.7, {"a:emit:2", "a:emit:3"}, max_scene_cloud=0.6)
+    # a:emit:1 is clear over the landfill in a scene listed at 80% cloud: not gained
+    assert limited["sites"].loc["a"].tolist() == [3, 1, 1, 1, 1, 1]
+    assert limited["kept_on_the_scene_figure"] == 1 and limited["max_scene_cloud"] == 0.6

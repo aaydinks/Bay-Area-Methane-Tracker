@@ -728,7 +728,10 @@ def ingest_emit_clear(
             return
         table = pd.read_parquet(interim / emit_clear.TABLE)
     change = emit_clear.compare(
-        table, project.coverage.min_valid_frac, emit_clear.plume_passes(project)
+        table,
+        project.coverage.min_valid_frac,
+        emit_clear.plume_passes(project),
+        project.coverage.emit_max_scene_cloud,
     )
     typer.echo(change.pop("sites").to_string())
     typer.echo("\n".join(f"{k}: {v}" for k, v in change.items()))

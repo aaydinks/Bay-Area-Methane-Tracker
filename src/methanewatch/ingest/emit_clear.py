@@ -45,6 +45,7 @@ from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponen
 
 from methanewatch import provenance
 from methanewatch.config import ProjectConfig
+from methanewatch.coverage.overpasses import scene_too_cloudy
 from methanewatch.ingest import emit
 
 SOURCE = "emit-clear"
@@ -419,13 +420,19 @@ def plume_passes(project: ProjectConfig) -> set[str]:
     return set(pl["site_id"] + ":emit:" + day)
 
 
-def compare(df: pd.DataFrame, min_valid_frac: float, plumes: set[str]) -> dict:
+def compare(
+    df: pd.DataFrame, min_valid_frac: float, plumes: set[str], max_scene_cloud: float = 1.0
+) -> dict:
     """What judging by the landfill changes, for passes with a share: per landfill, in total,
-    and for the passes with a plume."""
+    and for the passes with a plume. A pass in a scene listed above ``max_scene_cloud`` keeps
+    the scene figure, as in the pass table, and is counted in ``kept_on_the_scene_figure``."""
     d = df[df["status"] == SITE]
+    before = d["valid_frac_scene"] >= min_valid_frac
+    clear = d["valid_frac_site"] >= min_valid_frac
+    cloudy_scene = scene_too_cloudy(d["valid_frac_scene"], max_scene_cloud)
     d = d.assign(
-        before=d["valid_frac_scene"] >= min_valid_frac,
-        after=d["valid_frac_site"] >= min_valid_frac,
+        before=before,
+        after=clear.where(~cloudy_scene, before),
         plume=d["overpass_id"].isin(plumes),
     )
     d = d.assign(gained=d["after"] & ~d["before"], lost=d["before"] & ~d["after"])
@@ -436,6 +443,7 @@ def compare(df: pd.DataFrame, min_valid_frac: float, plumes: set[str]) -> dict:
     partly = d.groupby("site_id")["outline_scored"].first()
     cloudiest = 1 - d.loc[d["plume"], "valid_frac_scene"].min() if d["plume"].any() else None
     beyond = d["gained"] & (1 - d["valid_frac_scene"] > (cloudiest or 0) + 1e-9)
+    kept = cloudy_scene & clear & ~before
     return {
         "sites": sites,
         "total": sites.sum().to_dict(),
@@ -444,4 +452,6 @@ def compare(df: pd.DataFrame, min_valid_frac: float, plumes: set[str]) -> dict:
         "plume_passes_not_usable": sorted(d.loc[d["plume"] & ~d["after"], "overpass_id"]),
         "cloudiest_scene_with_a_plume": cloudiest,
         "gained_in_cloudier_scenes": int(beyond.sum()) if cloudiest is not None else None,
+        "max_scene_cloud": max_scene_cloud,
+        "kept_on_the_scene_figure": int(kept.sum()),
     }

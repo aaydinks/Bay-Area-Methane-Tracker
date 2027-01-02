@@ -935,9 +935,10 @@ Carbon Mapper's aircraft campaigns from before the project's window (section 17.
 
 - **Why:** 646 of the 688 EMIT passes set aside fail only on one cloud figure for a scene about 72 km across.
 - **Step:** `mw ingest emit-clear` saves a small window of NASA's methane file per landfill and scene, and takes the share of the outline that has data. NASA has already masked cloud, cirrus and water there. Points that are blank far more often than the rest are taken as water and not scored. `--offline` rebuilds from the saved windows, and `--trial` shows the effect at the five pilots without a login.
-- **Status:** built, not in use. The full read needs a new Earthdata token. Until it has finished, every table is as before.
-- **At the pilots:** usable EMIT passes go from 41 to 110 of 126, and no pass is lost.
-- **Before the full read is run:** the owner decides whether passes in very cloudy scenes count, because the tables use the new shares as soon as it finishes. After it, both named models must be fitted and checked again.
+- **Status:** in use from the next `mw coverage build`. The read for all 52 landfills finished on 2027-01-02 (UTC): 1,421 windows, 1,229 passes.
+- **Very cloudy scenes:** a pass in a scene listed above 85% cloud keeps the scene figure and does not count (`coverage.emit_max_scene_cloud`, the owner's choice of 2027-01-01). 85% is the cloudiest scene with a published plume at a landfill; a cloudier scene may never have been searched.
+- **Result:** usable EMIT passes go from 583 to 983. 419 are gained, 19 are lost to cloud over the landfill in a clear scene, and 46 are kept out by the limit. All 34 passes with a listed plume are usable, ten of them gained. At the pilots, 41 becomes 106 with none lost.
+- **Next:** both named models must be fitted and checked again. Five outlines are partly scored because of water (American Canyon, Burlingame, Sunnyvale, Third Avenue, West Contra Costa) and need replacing.
 
 ### 18.14 EPA's operator-reported figures for every landfill that reports (ADR 0065)
 

@@ -1,7 +1,7 @@
 # 0062: An EMIT pass is judged by the cloud over the landfill, not over the whole scene
 
-- **Status:** proposed. The step is built and tried on the five pilot landfills. It changes no table until
-  the files for all 52 landfills have been read, which needs a new Earthdata token.
+- **Status:** accepted. The files for all 52 landfills were read on 2027-01-02 (UTC), and the owner chose
+  the limit on very cloudy scenes on 2027-01-01 (see "The full read" and "The limit on very cloudy scenes").
 - **Date:** 2026-12-30
 
 ## Context
@@ -74,9 +74,10 @@ Read on 2026-12-30 from NASA's documents and code:
 
 ## What was found
 
-**The full read has not been done.** The Earthdata token in use expired on 2026-12-16 at 19:15 UTC. On
+**Before the full read.** The Earthdata token in use expired on 2026-12-16 at 19:15 UTC, and on
 2026-12-30 NASA's server answered 401 for the enhancement, uncertainty and sensitivity files and for the
-L2A mask. Results for the other 47 landfills are not known.
+L2A mask. So the rule was first tried on the pilots only. The read for all 52 landfills is in "The full
+read" below.
 
 **The five pilot landfills could be judged** from windows saved in October 2026 (`datasets/emit/windows`), which
 cover all 126 of their passes with enough footprint. `mw ingest emit-clear --trial` repeats this with no
@@ -110,24 +111,54 @@ network:
   Shoreline clear in all three. At Newby Island on 2024-04-05 there is broken cloud, and a strip with no
   picture, close by.
 
-## To decide before `mw ingest emit-clear` is run
+## The full read
 
-Once the command finishes, the next `mw coverage build`, `mw refresh` or scheduled run uses the new shares by
-itself. So this comes first:
+With a new Earthdata token, `mw ingest emit-clear` read all 1,421 windows on 2027-01-02 (UTC), for the 1,229
+passes with enough footprint at the 52 landfills. Every pass got a share; no scene was missing from NASA's
+server.
 
-**Was a very cloudy scene searched for plumes at all?** A usable pass with no plume enters the model as
-"looked and saw nothing" (decision 0016). NASA's first reviewer sets flags on scenes "overwhelmingly
-dominated by cloudiness" (section 4.2.4), so some may have been passed over. What the downloads show:
+| | Passes |
+|---|---|
+| Read | 1,229 |
+| Usable by the scene figure | 583 |
+| Clear over the landfill (70% or more) | 1,029 |
+| Gained, before the limit below | 465 |
+| Lost (clear scene, cloud over the landfill) | 19 |
+| Kept out by the limit below | 46 |
+| **Usable with the limit** | **983** |
+
+- **Every pass with a listed plume is usable:** all 34. Ten of the gained passes carry a plume: five at Newby
+  Island, two at Altamont, one each at Forward, Hay Road and Potrero Hills.
+- **19 passes are lost, at 14 landfills.** They sit in scenes listed as mostly clear, with cloud or blank
+  data over the landfill itself. Five are at West Contra Costa and two at American Canyon, both with
+  outlines that are only partly scored; the other twelve landfills lose one each.
+- **Five outlines are partly scored** because of water: American Canyon (60%), Third Avenue (66%),
+  Burlingame (73%), Sunnyvale (82%) and West Contra Costa (84%). These outlines need replacing.
+- **The share is still nearly all or nothing:** 1,055 of the 1,229 are below 0.02 or above 0.98.
+- **At the five pilots,** usable EMIT passes go from 41 to 106 with the limit (110 without it), and none
+  is lost.
+
+## The limit on very cloudy scenes
+
+A usable pass with no plume enters the model as "looked and saw nothing" (decision 0016). NASA's first
+reviewer sets flags on scenes "overwhelmingly dominated by cloudiness" (section 4.2.4), so some may have been
+passed over. What the downloads show:
 
 - The cloudiest scene with a published plume at a landfill is listed at 85% (Newby Island, 2023-03-31, from
   Carbon Mapper's list). NASA's own 43 plume outlines all come from scenes listed at 42% or less.
 - Carbon Mapper's list of EMIT scenes has 155 of the 345 scenes up to 2025-08-22: 104 of the 167 listed at
   30% cloud or less, and 13 of the 64 listed above 80%, six of those above 95%.
-- Of the 646 passes that could be gained, 178 are in scenes listed above 85%. At the pilots, 4 of the 69 are.
+- Of the 465 passes gained, 46 are in scenes listed above 85%: 14 days, at 27 landfills.
 
-The scene figure is a poor guide to real cloud, as shown above, so no limit is set here. The owner may
-prefer to leave out passes in scenes above some figure, or to count only scenes known to have been
-searched. The second would also remove passes that count today. Either needs a small code change first.
+**The owner's choice (2027-01-01): those 46 do not count.** An EMIT pass is judged by the cloud over the
+landfill only when its scene is listed at or below 85% cloud (`coverage.emit_max_scene_cloud`). A pass in a
+cloudier scene keeps the scene figure, marked `scene`, and so is not usable. The 85% is the cloudiest scene
+in which anyone has published a plume at a landfill; it is evidence that scenes up to there were searched,
+not proof. No pass that counts today is removed by the limit.
+
+Turned down: counting all 465, which may count passes nobody searched as clean looks and pull estimates
+down; and counting only scenes known to have been searched, which would also remove passes that count
+today and needs a list of searched scenes that nobody publishes.
 
 ## Options turned down
 
@@ -140,13 +171,12 @@ searched. The second would also remove passes that count today. Either needs a s
 
 ## Consequences
 
-- **Merging this changes no pass and no estimate.** Rebuilt on 2026-12-30, the pass table and the
-  detections are byte for byte the ones in use.
-- **Once the full read is used, the named fits no longer match the pass table.** The official fit's
-  landfills gain the 69 passes above; the gain for the screening fit's 52 is known only after the read. Both
-  must be fitted and checked again, and scheduled review copies wait until then.
+- **The pass table changes at the next `mw coverage build`.** The read is finished, so EMIT passes take
+  the landfill's share from then on.
+- **The named fits no longer match the pass table.** The official fit's landfills gain 65 EMIT passes and
+  the screening fit's 52 gain 419 and lose 19. Both must be fitted and checked again.
 - **More passes are not the same as more certainty.** EMIT sees only very large plumes (assumed 50%
   detection near 600 kg/hr), so passes with no plume narrow the ranges of large emitters a little and say
   little about small ones.
-- **A plume with no rate still counts as "no plume".** One of the 69 (Newby Island, 2023-03-27) has such a
-  plume. Seven EMIT passes counted today have the same problem. This record does not change that.
+- **A plume with no rate counts as a detection** (decision 0064), so the gained passes with an unrated
+  plume enter as detections with no rate.
