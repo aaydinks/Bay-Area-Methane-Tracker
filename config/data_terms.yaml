@@ -534,3 +534,16 @@ sources:
     checked_on: 2026-12-31
     terms_url: "https://pasteur.epa.gov/license/sciencehub-license.html"
     credit_line: "Cusworth et al. 2024, Science 383:1499 (doi.org/10.1126/science.adi7735), Data S1, from EPA's copy (doi.org/10.23719/1531980). This project matched the landfills to its own list."
+  aviris3:
+    display_name: "NASA AVIRIS-3 L2B methane images, ORNL DAAC (doi:10.3334/ORNLDAAC/2358)"
+    instruments: []
+    raw_publishable: false
+    derived_publishable: false
+    # No figure on the website uses it (ADR 0063). Checked 2026-12-30: the collection's record in
+    # NASA's catalogue names a "Data Use Policy", but its link answers 404, and NASA's data use
+    # policy page refuses automated reading (403). A search excerpt of that page says data from
+    # NASA-led missions are CC0 unless marked otherwise. Read the page itself, then confirm.
+    confirmed: false
+    checked_on: 2026-12-30
+    terms_url: "https://www.earthdata.nasa.gov/earth-observation-data/data-use-policy"
+    credit_line: "Chlus et al. 2024, AVIRIS-3 L2B Greenhouse Gas Enhancements, Facility Instrument Collection, ORNL DAAC"

@@ -198,6 +198,8 @@ def config_check() -> None:
         pending.append("sentinel2.column")
     if s2.crosscheck is not None and not s2.crosscheck.limit_kg_hr.confirmed:
         pending.append("sentinel2.crosscheck.limit_kg_hr")
+    if not config.load_aviris3().rate.confirmed:
+        pending.append("aviris3.rate")
     if pending:
         typer.secho("unconfirmed (outputs will be provisional):", fg=typer.colors.YELLOW)
         for p in pending:
@@ -886,6 +888,52 @@ def ingest_published_flights(
     typer.echo("\n".join(f"{k}: {v}" for k, v in counts.items()))
 
 
+@ingest_app.command("aviris3")
+def ingest_aviris3(
+    bbox: BBoxOpt = None,
+    offline: Annotated[
+        bool, typer.Option(help="Rebuild the tables from the newest saved list, no download")
+    ] = False,
+) -> None:
+    """NASA's list of AVIRIS-3 methane images over the landfills, and which of their flight lines
+    Carbon Mapper has searched (no login). Makes no passes: decision record 0063."""
+    from methanewatch.ingest import aviris3
+
+    project = config.load_project()
+    if not offline:
+        aviris3.pull(_bbox(project, bbox), project.resolve(project.paths.raw))
+    counts = _run_or_exit(aviris3.write_tables, project)
+    typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
+
+
+@ingest_app.command("aviris3-windows")
+def ingest_aviris3_windows(
+    probe: Annotated[
+        bool, typer.Option(help="Only read a corner of one image far from every landfill")
+    ] = False,
+    winds_only: Annotated[bool, typer.Option(help="Only save the winds (no login)")] = False,
+    workers: Annotated[int, typer.Option(help="Parallel reads")] = 4,
+) -> None:
+    """Wind, then small windows of each AVIRIS-3 image over the landfills and their control
+    places. The images need EARTHDATA_TOKEN; exits 2 when it is missing or refused."""
+    from methanewatch.ingest import aviris3
+
+    project = config.load_project()
+    if probe:
+        for key, value in _run_or_exit(aviris3.probe, project).items():
+            typer.echo(f"{key}: {value}")
+        return
+    lines = _run_or_exit(aviris3.read_lines, project)
+    lines = lines[lines["role"].isin([aviris3.TEST, aviris3.UNSEARCHED])]
+    typer.echo(f"winds saved: {aviris3.fetch_winds(project, lines)}")
+    if winds_only:
+        return
+    counts = _run_or_exit(aviris3.fetch_windows, project, lines, workers=workers)
+    typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
+    if counts["failed"]:
+        raise typer.Exit(code=1)
+
+
 @coverage_app.command("build")
 def coverage_build() -> None:
     """Build overpasses, attributed plumes and detections from interim footprints and plumes."""
@@ -1213,6 +1261,19 @@ def validate_gate2(
             gates.gate2_s2_reproduction, offline=offline, workers=workers, skip_example=skip_example
         )
     )
+
+
+@validate_app.command("aviris3")
+def validate_aviris3() -> None:
+    """The project's plume search on NASA's AVIRIS-3 images, against Carbon Mapper's list for the
+    same flight lines (decision record 0063). Reads saved windows only. Exits 0 when the rule is
+    met, 1 when it is not or cannot be judged, 2 when no image has been read. Writes
+    reports/trials/aviris3/ (overall counts)."""
+    from methanewatch.validate import aviris3
+
+    project = config.load_project()
+    out_root = project.resolve(project.paths.reports) / "trials"
+    _gate(_run_or_exit(aviris3.run, project, out_root).status == aviris3.PASS)
 
 
 @validate_app.command("matched-pairs")

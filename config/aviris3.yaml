@@ -1,0 +1,56 @@
+# NASA AVIRIS-3 methane images: windows, plume search and its test (decision record 0063).
+#
+# Every value was set before any image was read. None may be changed after the test has run
+# without a new decision record, and none may be set from the landfill-days nobody has searched.
+
+collection: AV3_L2B_GHG_2358 # ORNL DAAC, doi:10.3334/ORNLDAAC/2358
+concept_id: C3236537512-ORNL_CLOUD
+
+window:
+  margin_m: 1500 # beyond the landfill's outline on every side
+  min_line_coverage: 0.8 # share of the outline one flight line must cover, as for a pass
+
+search:
+  # A pixel's noise is the larger of the product's own uncertainty and the window's spread
+  # (robust sigma): the first is measurement noise only, the second also holds the ground.
+  outline_sigma: 2.0 # pixels in a plume's outline
+  strong_sigma: 3.0 # pixels that make it a candidate
+  min_pixels: 5
+  dilate_pixels: 1
+  outline_source: >-
+    Carbon Mapper, L3/L4 Algorithm Theoretical Basis Document 3.0.1 (2026-02-17), Sect. 3:
+    threshold of the mean plus k sigma with k = 2 for methane; for AVIRIS-3 a cluster "must
+    contain 5 pixels" and is "dilated by 1 pixel". Read 2026-12-30. That document starts from
+    an origin already found, so these values outline a plume; they do not decide whether one is
+    there. strong_sigma is this project's choice: 5 joined pixels above 3 sigma are not expected
+    from independent noise in a window of a million pixels.
+
+controls:
+  # Whether a candidate counts is decided by control places on the same flight lines, never by
+  # Carbon Mapper's list. A control place is the landfill's outline moved along its flight line.
+  min_distance_landfill_m: 3000
+  min_distance_plume_m: 2000 # from any plume Carbon Mapper has published, any instrument or day
+  max_distance_m: 30000
+  step_m: 1000
+  max_uncertainty_ratio: 2.0 # a control over water or shade is dropped: its noise is not like land
+  quantile: 0.99 # a candidate must beat this share of the control scores
+  min_controls: 40 # control images; fewer than this and the test is not judged
+
+rate:
+  # Q = IME / L x U10, L the plume's longest straight extent.
+  source: >-
+    Carbon Mapper, L3/L4 Algorithm Theoretical Basis Document 3.0.1, Sect. 4, eq. 1 and 2; its
+    Sect. 7.1 reports a slope of 1.09 (R2 0.92) for AVIRIS-3 against metered, unblinded releases
+  confirmed: false
+  temperature_k: 288.15 # US Standard Atmosphere at sea level; turns ppm m into kg/m2
+  outline_relative_sigma: 0.15 # spread for the outline and length, as in quantify.yaml
+
+test:
+  # The rule (decision record 0063). All of it must hold.
+  min_found_share: 0.80 # of landfill-days where Carbon Mapper lists a plume
+  max_false_share: 0.10 # of landfill-days where it lists none
+  min_agree_share: 0.80 # of days found by both with a rate: 90% intervals overlap
+  median_ratio_range: [0.667, 1.5] # this search's rate over Carbon Mapper's
+  min_days_listed: 15
+  min_days_none: 15
+  min_days_rate: 10
