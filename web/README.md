@@ -128,8 +128,8 @@ Rebuild after a publication changes: trigger a deploy from the dashboard, or cal
   review update holds four screened landfills in two regions beside the five studied in depth,
   and a screening fit with rows for two of them; the public update holds the five only.
 - `src/pages/index.astro`: the home page, in full-width bands (`<Base bands>`): the opening
-  screen, five counts from the snapshot (each a link to the page behind it), what the tracker
-  adds, the landfills studied in depth, the black stretch with the three steps and the checks,
+  screen, five counts from the snapshot (each a link to the page behind it), the three questions it
+  tries to answer, the landfills studied in depth, the black stretch with the three steps and the checks,
   data and sources, and open source.
 - `src/assets/imagery/`: the home page pictures (the Bay from Sentinel-2 and an aerial close-up of
   each landfill), with their credits and marker positions in `imagery.json`. They are committed,
