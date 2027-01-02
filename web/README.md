@@ -67,7 +67,7 @@ Rebuild after a publication changes: trigger a deploy from the dashboard, or cal
   `set-blue`, `set-green`, `set-dark`), and components read only the set's variables (`--bg`,
   `--heading`, `--text`, `--muted`, `--link`, `--border`, `--focus`, `--accent`). Data colours
   (plumes, result badges, landfill outlines) are kept apart from these and match
-  `MethaneMap.tsx`. Nothing moves except colour on pointing and the map's play control.
+  `MethaneMap.tsx`. Every page but the map has gentle motion (decision record 0067): blocks fade and rise into view, link cards lift when pointed at, and opened sections slide down. A reader who asks for reduced motion gets none.
 - `src/components/`: badges, tags, ranges, empty states, and `ReportedMeasures.astro`, the table
   of figures an operator or agency reported for a landfill, one table per source in catalogue
   order. Its labels and caveats come from the
