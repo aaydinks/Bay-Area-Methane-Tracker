@@ -687,6 +687,56 @@ def ingest_emit_plumes() -> None:
     typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
 
 
+@ingest_app.command("emit-clear")
+def ingest_emit_clear(
+    offline: Annotated[
+        bool, typer.Option(help="Rebuild the table from the saved windows; read nothing new.")
+    ] = False,
+    trial: Annotated[
+        bool,
+        typer.Option(
+            help="Only show what the rule changes on the windows in datasets/emit; write nothing."
+        ),
+    ] = False,
+    workers: Annotated[int, typer.Option(help="Scenes read at once")] = 4,
+) -> None:
+    """The clear share over each landfill on each EMIT pass (ADR 0062). Needs EARTHDATA_TOKEN.
+
+    Once this has finished, `mw coverage build`, `mw refresh` and `mw rebuild` judge EMIT passes
+    by the cloud over the landfill instead of over the whole scene.
+    """
+    import pandas as pd
+
+    from methanewatch.ingest import emit_clear
+
+    project = config.load_project()
+    interim = project.resolve(project.paths.interim)
+    if trial:
+        windows = project.resolve(project.paths.datasets) / "emit" / "windows"
+        table = _run_or_exit(emit_clear.trial, project, windows)
+    else:
+        try:
+            if offline:
+                counts = _run_or_exit(emit_clear.build, project)
+            else:
+                counts = _run_or_exit(emit_clear.pull, project, workers=workers)
+        except (PermissionError, emit_clear.ScenesNotRead) as exc:
+            typer.secho(str(exc), fg=typer.colors.RED, err=True)
+            raise typer.Exit(code=2 if isinstance(exc, PermissionError) else 1) from exc
+        typer.echo(", ".join(f"{k}: {v}" for k, v in counts.items()))
+        if not (interim / emit_clear.TABLE).exists():
+            return
+        table = pd.read_parquet(interim / emit_clear.TABLE)
+    change = emit_clear.compare(
+        table,
+        project.coverage.min_valid_frac,
+        emit_clear.plume_passes(project),
+        project.coverage.emit_max_scene_cloud,
+    )
+    typer.echo(change.pop("sites").to_string())
+    typer.echo("\n".join(f"{k}: {v}" for k, v in change.items()))
+
+
 @ingest_app.command("calrecycle")
 def ingest_calrecycle() -> None:
     """CalRecycle SWIS sites with a landfill activity in the project's counties (about 5 minutes

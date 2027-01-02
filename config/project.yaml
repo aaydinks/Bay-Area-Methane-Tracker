@@ -72,6 +72,11 @@ coverage:
   # It sees only very large plumes and each pass reads a Sen2Cor window, so sites added for
   # screening are left out unless their tier is listed here.
   sentinel2_site_tiers: [pilot]
+  # An EMIT pass is judged by the cloud over the landfill only when its scene is listed at or
+  # below this cloud share. 0.85 is the cloudiest scene with a published plume at a landfill
+  # (Newby Island, 2023-03-31). A cloudier scene may never have been searched, so a pass in one
+  # keeps the scene figure and does not count (the owner's choice of 2027-01-01, ADR 0062).
+  emit_max_scene_cloud: 0.85
 
 repair:
   window_months: 12

@@ -226,7 +226,8 @@ def test_rebuild_makes_the_pass_table_from_saved_downloads_and_leaves_them_untou
     assert m["ok"] and rebuild.exit_code(m) == 0, m["steps"]
     assert m["network"] == "forbidden" and m["through"] is None
     assert list(m["steps"]) == [
-        "sites", "emit", "sentinel2", "carbonmapper", "s2_site_clear", "coverage", "features",
+        "sites", "emit", "sentinel2", "carbonmapper", "s2_site_clear", "emit_site_clear",
+        "coverage", "features",
     ]  # fmt: skip
     steps = m["steps"]
     assert steps["emit"]["pulls"] == 2 and steps["emit"]["files_checked"] == 2

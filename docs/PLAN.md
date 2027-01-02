@@ -181,9 +181,10 @@ One row per (site, instrument, observation day), not per scene. Same-day repeat 
 | acquired_utc | timestamp | first acquisition that day |
 | scene_ids | list[str] | |
 | coverage_frac | float | fraction of site polygon inside the footprint |
-| valid_frac | float | fraction cloud-free / unmasked. Sentinel-2: Sen2Cor's clear share over the central 5.08 km around the site (ADR 0014), else the tile figure |
+| valid_frac | float | fraction cloud-free / unmasked. Sentinel-2: Sen2Cor's clear share over the central 5.08 km around the site (ADR 0014), else the tile figure. EMIT: the clear share of the landfill's outline once its windows are read (ADR 0062), until then the scene figure |
 | valid_frac_tile | float | Sentinel-2 only: the tile-level figure (`1 − eo:cloud_cover/100`), kept for comparison |
-| valid_frac_source | enum | `site-sen2cor`, `tile` (Sentinel-2 pass with no Sen2Cor share), `scene` (other instruments) |
+| valid_frac_source | enum | `site-sen2cor`, `tile` (Sentinel-2 pass with no Sen2Cor share), `site-emit` (EMIT, clear share over the landfill), `scene` (other instruments, and EMIT until then) |
+| valid_frac_scene | float | EMIT only, once its windows are read: the scene figure, kept for comparison |
 | usable | bool | `coverage_frac ≥ 0.8 and valid_frac ≥ 0.7` (config) |
 | coverage_source | enum | `stac-footprint`, `cmr-granule`, `s2-scene`, `inferred` |
 
@@ -269,7 +270,7 @@ One row per (site, instrument, observation day), not per scene. Same-day repeat 
 - Granule footprints give EMIT's overpass coverage directly. That makes EMIT the most reliable denominator, even though EMIT plumes are manually reviewed before release.
 
 **2c. Coverage (`coverage/`)**: builds `overpasses`:
-- EMIT: CMR granule polygons ∩ site polygons, with the EMIT cloud mask where available.
+- EMIT: CMR granule polygons ∩ site polygons, with NASA's per-pixel cloud mask over the outline once `mw ingest emit-clear` has read it (ADR 0062).
 - Carbon Mapper instruments (Tanager-1, aircraft): from footprints if the API or STAC exposes them. **If not, use the fallback ladder:**
   1. Ask Carbon Mapper for acquisition lists. This is outreach step 5 in the project plan.
   2. Use Tanager/aircraft detections for the rate distribution only (μ, σ). Estimate f from instruments with known coverage (EMIT, Sentinel-2).
@@ -929,6 +930,15 @@ Carbon Mapper's aircraft campaigns from before the project's window (section 17.
 - **Assumption.** A missing rate says nothing about the plume's size. Not confirmed.
 - **Status.** Built. It turns 29 of 2,287 usable passes from "no plume" into detections. Gate 3 passes with one rate in six missing. The three named fits have to be remade, checked and named.
 - **Open.** On 52 passes some plumes have a rate and some do not, and the pass's rate counts only those that do.
+
+### 18.12 The cloud over each landfill on EMIT passes (ADR 0062)
+
+- **Why:** 646 of the 688 EMIT passes set aside fail only on one cloud figure for a scene about 72 km across.
+- **Step:** `mw ingest emit-clear` saves a small window of NASA's methane file per landfill and scene, and takes the share of the outline that has data. NASA has already masked cloud, cirrus and water there. Points that are blank far more often than the rest are taken as water and not scored. `--offline` rebuilds from the saved windows, and `--trial` shows the effect at the five pilots without a login.
+- **Status:** in use from the next `mw coverage build`. The read for all 52 landfills finished on 2027-01-02 (UTC): 1,421 windows, 1,229 passes.
+- **Very cloudy scenes:** a pass in a scene listed above 85% cloud keeps the scene figure and does not count (`coverage.emit_max_scene_cloud`, the owner's choice of 2027-01-01). 85% is the cloudiest scene with a published plume at a landfill; a cloudier scene may never have been searched.
+- **Result:** usable EMIT passes go from 583 to 983. 419 are gained, 19 are lost to cloud over the landfill in a clear scene, and 46 are kept out by the limit. All 34 passes with a listed plume are usable, ten of them gained. At the pilots, 41 becomes 106 with none lost.
+- **Next:** both named models must be fitted and checked again. Five outlines are partly scored because of water (American Canyon, Burlingame, Sunnyvale, Third Avenue, West Contra Costa) and need replacing.
 
 ### 18.14 EPA's operator-reported figures for every landfill that reports (ADR 0065)
 
