@@ -1,7 +1,8 @@
 /* The site's look (decision record 0054): a white page, blue as the main colour, green for what is
    measured or done, two pale bands and one black stretch on the home page, one plain sans-serif
    typeface (decision record 0056), thin grey lines and square boxes. Only buttons and small pop-up boxes are rounded.
-   Almost nothing moves: links and buttons change colour when pointed at, and that is all. */
+   Motion is gentle and the same everywhere but the map (decision record 0067): blocks fade and rise
+   into place as they come into view, cards lift when pointed at, and opened sections slide down. */
 
 /* ---- The palette. Each colour is named once here and reused through the variables below. ---- */
 :root {
@@ -255,6 +256,46 @@ dl.facts dd { margin: 0; }
   .site-nav a { padding: 0 0.45rem; }
   dl.facts { grid-template-columns: 1fr; gap: 0.1rem; }
   dl.facts dt { margin-top: 0.5rem; }
+}
+
+/* ==== Motion (decision record 0067) ===========================================================
+   Every page but the map carries data-motion on <html>; the map page has none of this.
+   1. Links, buttons and section toggles change colour over a fifth of a second.
+   2. Cards that are links lift a little when pointed at.
+   3. An opened "Details" section slides down into place.
+   4. Blocks fade and rise into place as they come into view. The script in layouts/Base.astro
+      adds .reveal-on before the page is drawn and .is-in to each block as it arrives; the list of
+      blocks here is the same as its TARGETS. Without scripts there is no .reveal-on and every
+      block is simply there. */
+[data-motion="on"] :is(a, .button, summary) {
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+[data-motion="on"] :is(.stat, .site-card, .card.link) {
+  transition: transform 0.3s ease, box-shadow 0.3s ease, color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+}
+[data-motion="on"] :is(.stat, .site-card, .card.link):hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px rgba(12, 26, 46, 0.14);
+}
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: none; }
+}
+[data-motion="on"] details[open] > :not(summary) { animation: slide-down 0.3s ease; }
+
+/* On screens only: a printed page shows every block. */
+@media screen {
+  .reveal-on :is(main.wrap > :not(astro-island), .band > .wrap > :not(.stats, .points, .site-cards, .steps), .stats > li, .points > li, .site-cards > li, .steps > li):not(.is-settled) {
+    transition:
+      opacity 1s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 1s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal-on :is(main.wrap > :not(astro-island), .band > .wrap > :not(.stats, .points, .site-cards, .steps), .stats > li, .points > li, .site-cards > li, .steps > li):not(.is-in) {
+    opacity: 0;
+    transform: translateY(2rem) scale(0.97);
+    filter: blur(4px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
