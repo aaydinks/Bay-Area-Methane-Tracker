@@ -57,6 +57,9 @@ class Coverage(_Strict):
     min_valid_frac: float = Field(ge=0, le=1)
     # Registry tiers whose sites get Sentinel-2 passes (coverage step and ``mw s2 site-clear``)
     sentinel2_site_tiers: tuple[str, ...] = ("pilot",)
+    # An EMIT pass in a scene listed above this cloud share keeps the scene figure, however
+    # clear the landfill was: nobody may have searched such a scene for plumes (ADR 0062)
+    emit_max_scene_cloud: float = Field(default=0.85, ge=0, le=1)
 
 
 class PlaceboSettings(_Strict):

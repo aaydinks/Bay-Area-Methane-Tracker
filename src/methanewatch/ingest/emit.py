@@ -153,8 +153,9 @@ def footprints(records: list[dict]) -> gpd.GeoDataFrame:
     """EMIT scene footprints in the layout ``coverage.overpasses.from_footprints`` expects.
 
     ``valid_frac`` comes from the scene-level ``CloudCover`` percentage. That is a
-    scene average, not the cloud share over a site; replace it with the per-pixel
-    mask once Earthdata access is set up.
+    scene average, not the cloud share over a site; ``emit_clear`` gives that share
+    from the per-pixel mask, and the coverage step uses it once it has been read
+    (decision record 0062).
     """
     rows = []
     for r in records:

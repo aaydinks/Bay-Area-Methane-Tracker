@@ -116,6 +116,38 @@ def apply_site_clear(
     return schemas.overpasses.validate(ov)
 
 
+def scene_too_cloudy(valid_frac_scene: pd.Series, max_scene_cloud: float) -> pd.Series:
+    """True where a scene is listed above ``max_scene_cloud`` cloud (ADR 0062)."""
+    return (1 - valid_frac_scene) > max_scene_cloud + 1e-9
+
+
+def apply_emit_clear(
+    overpasses: pd.DataFrame, emit_clear: pd.DataFrame | None, coverage: Coverage
+) -> pd.DataFrame:
+    """EMIT passes take the clear share over the landfill as ``valid_frac`` (ADR 0062).
+
+    ``emit_clear`` is ``ingest/emit_clear``'s table. The scene figure is kept in
+    ``valid_frac_scene``. An EMIT pass with no share keeps the scene figure, still marked
+    ``"scene"``. So does a pass in a scene listed above ``coverage.emit_max_scene_cloud``:
+    such a scene may never have been searched for plumes, so a clear landfill in it is not a
+    look that saw nothing. With no table the passes are returned as they came.
+    """
+    if emit_clear is None or emit_clear.empty:
+        return overpasses
+    ov = overpasses.copy()
+    is_emit = ov["instrument"] == "emit"
+    share = ov["overpass_id"].map(emit_clear.set_index("overpass_id")["valid_frac_site"])
+    searched = ~scene_too_cloudy(ov["valid_frac"], coverage.emit_max_scene_cloud)
+    has = is_emit & share.notna() & searched
+    ov["valid_frac_scene"] = ov["valid_frac"].where(is_emit)
+    ov.loc[has, "valid_frac"] = share[has]
+    ov.loc[has, "valid_frac_source"] = schemas.VALID_FRAC_EMIT
+    ov["usable"] = (ov["coverage_frac"] >= coverage.min_coverage_frac) & (
+        ov["valid_frac"] >= coverage.min_valid_frac
+    )
+    return schemas.overpasses.validate(ov)
+
+
 def _empty() -> pd.DataFrame:
     cols = [
         "overpass_id",
