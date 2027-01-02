@@ -1,7 +1,8 @@
 # 0061: NASA's reviewed EMIT plumes count as detections where Carbon Mapper has none
 
-- **Status:** accepted; NASA's emission rates are not read yet, because the project's Earthdata
-  token expired on 2026-12-16
+- **Status:** accepted and in use. NASA's files were read on 2027-01-02 (UTC) with a new Earthdata
+  token: 1 of the 18 complexes still listed has a rate and 17 say "NA". Four passes changed from
+  no plume to a plume with no rate (Forward three, Kiefer one), as expected below.
 - **Date:** 2026-12-30
 
 ## Context

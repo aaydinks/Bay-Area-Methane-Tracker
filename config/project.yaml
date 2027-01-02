@@ -134,17 +134,19 @@ publish:
   # The checked fit whose estimates `mw scheduled-run` carries into review copies (a run in
   # data/processed/runs). Change it only after a new fit has been checked; a scheduled run
   # leaves review alone while the refreshed detections differ from this fit's.
-  # fit-20261231T015026Z: the five studied landfills on 103 passes, refitted after a plume with
-  # no published rate began to count as a detection (ADR 0064), at 2000 draws per chain.
-  official_model_run: fit-20261231T015026Z
+  # fit-20270102T081635Z: the five studied landfills on 168 passes, refitted after EMIT passes
+  # began to be judged by the cloud over the landfill (ADR 0062) and NASA's own EMIT plumes
+  # began to count (ADR 0061), at 2000 draws per chain.
+  official_model_run: fit-20270102T081635Z
   # Optional second fit for sites the official fit does not cover (for example the screening
   # tier). A site's estimate comes from the official fit when that fit has the site, otherwise
   # from this run, marked provisional; with neither, the site has no estimate. Unset: only the
   # official fit is carried.
-  # fit-20261231T015038Z: all 52 sites with the region term (ADR 0023) on 953 passes, refitted
-  # after a plume with no published rate began to count as a detection (ADR 0064), at 6000 draws
-  # per chain (config/model.yaml). It supplies the 47 sites the official fit does not cover.
-  screening_model_run: fit-20261231T015038Z
+  # fit-20270102T081656Z: all 52 sites with the region term (ADR 0023) on 1,353 passes, refitted
+  # after EMIT passes began to be judged by the cloud over the landfill (ADR 0062) and NASA's
+  # own EMIT plumes began to count (ADR 0061), at 6000 draws per chain (config/model.yaml). It
+  # supplies the 47 sites the official fit does not cover.
+  screening_model_run: fit-20270102T081656Z
   # The fit of the earlier period, Carbon Mapper's aircraft passes from before `ingest.start`
   # (ADR 0060). `mw model earlier-rows` writes its estimates as review-only rows beside the older
   # pass counts; it never supplies a landfill's own estimate.
