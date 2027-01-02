@@ -1,6 +1,6 @@
 # PR #135: A tested way to search NASA's AVIRIS-3 images
 
-**Status:** open · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/135)
+**Status:** merged 2027-01-02 · [pull request](https://github.com/aaydinks/Bay-Area-Methane-Tracker/pull/135)
 
 ## In one sentence
 
